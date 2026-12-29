@@ -59,3 +59,16 @@ State briefly what was missing in WoWUI when you resort to the web.
 - When hooking or replacing Blizzard UI, read the target frame’s `.lua` / `.xml` in WoWUI first.
 - Reuse patterns already in workspace addons when they match the Blizzard source.
 - At the end note down change/fixes/features in ChangelogData.lua with similar language as is written there. If change after the tagged version also add new version there by increaseing patch version. 
+
+# Testing with Mecha
+
+Mecha runs the addon outside the game, in a simulated Retail client.
+
+- Before working on the addon, read Mecha's own guide: `mecha/AGENTS.md` inside the folder that `npm root -g` prints. If it or the `mecha` command is missing, ask where Mecha is.
+- After every change run both from the repository root, and judge by the exit code (0 is ok; 4 from `test` means that there are no tests yet):
+  - `mecha check ExalityUI --json`
+  - `mecha test ExalityUI --json`
+- For visual changes take a picture with `mecha shot ExalityUI -o <file outside the repository>` and look at it.
+- For code that runs in combat, repeat the check with `--scenario combat`.
+- Add a test in `ExalityUI/tests/` for new behaviour and fixed bugs.
+- Report results as "checked in the simulator", never as checked in the game. Forever is not simulated, so Forever behaviour still needs an in-game check.

@@ -27,6 +27,7 @@ ignore:
   - fetch-libs.sh
   - README.md
   - Logos
+  - ExalityUI/tests
 
 move-folders:
   ExalityUI/ExalityUI: ExalityUI
