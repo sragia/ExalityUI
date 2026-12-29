@@ -201,6 +201,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'New default layout and settings for Unit Frames, Minimap, Chat, Notifications, Objective Tracker, Damage Meters, Mythic+ Timer and Raid Tools. Party frames show a status text, Arena and Boss frames show power' },
                         { 'Improved', "Minimap: Blizzard's event button shows around the minimap, and button options only list loaded addons. ExalityUI's own button starts outside the drawer" },
                         { 'New',      'Talents: progress bar with remaining time above Apply Changes when switching specializations or applying talent changes' },
+                        { 'Improved', 'Marked as compatible with 12.2.0, so it no longer shows as out of date there' },
                         { 'Fixed',    'General: UI Scale being set to 1 on new characters and profiles' },
                         { 'Fixed',    'Skins: Lua error and missing skin in the Professions Book on 12.2' },
                         { 'Fixed',    "Bags: \"AddOn 'ExalityUI' tried to call the protected function\" errors in combat while the housing decor bag tip is shown" },

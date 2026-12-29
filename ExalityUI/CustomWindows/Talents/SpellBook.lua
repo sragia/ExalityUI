@@ -619,8 +619,8 @@ local function ClassIcon()
 end
 
 local function SpecIcon(specID, fallback)
-    if (specID and C_SpecializationInfo.GetSpecializationInfoForSpecID) then
-        local _, _, _, icon = C_SpecializationInfo.GetSpecializationInfoForSpecID(specID)
+    if (specID) then
+        local _, _, _, icon = GetSpecializationInfoForSpecID(specID)
         if (icon and icon ~= 0) then
             return icon
         end
