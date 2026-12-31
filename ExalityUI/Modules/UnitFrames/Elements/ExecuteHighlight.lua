@@ -125,9 +125,7 @@ function executeHighlight:Apply(frame, host, styleID, db, unit, cur, max)
 
     local alpha = color.a or 1
     if EXUI.IsRetail() and C_CurveUtil and C_CurveUtil.CreateColorCurve and UnitHealthPercent then
-        local pct = UnitHealthPercent(unit, true)
-        local curve = getCurve(threshold, alpha)
-        holder:SetAlpha(select(4, curve:Evaluate(pct):GetRGBA()))
+        holder:SetAlpha(select(4, UnitHealthPercent(unit, true, getCurve(threshold, alpha)):GetRGBA()))
         return
     end
 

@@ -3603,10 +3603,6 @@ function display:ShouldHideInMythicPlus(db)
     return db.hideInMythicPlus and trackerData:IsInMythicPlus() and not objectiveTracker.editorShowing
 end
 
-function display:ShouldHideInTrainingRoom()
-    return EXUI.IsRetail() and C_TrainingRoom.IsInTrainingRoom() and not objectiveTracker.editorShowing
-end
-
 function display:ShouldHideOnEncounter(db)
     local hideOnEncounter = db.hideOnEncounter
     if hideOnEncounter == nil then
@@ -3657,7 +3653,7 @@ function display:ApplyTrackerVisibility(db, categories)
         return
     end
 
-    if self:ShouldHideInMythicPlus(db) or self:ShouldHideInTrainingRoom() then
+    if self:ShouldHideInMythicPlus(db) then
         self.frame:Hide()
         return
     end
@@ -3708,7 +3704,7 @@ function display:Update()
         return
     end
 
-    if self:ShouldHideInMythicPlus(db) or self:ShouldHideInTrainingRoom() then
+    if self:ShouldHideInMythicPlus(db) then
         self.frame:Hide()
         self:StopChallengeModeTimerWatch()
         self:StopQuestTimerWatch()
@@ -3847,10 +3843,6 @@ function display:RegisterEvents()
     self.eventFrame = CreateFrame('Frame')
     for _, event in ipairs(self.EVENTS) do
         self.eventFrame:RegisterEvent(event)
-    end
-    if EXUI.IsRetail() then
-        self.eventFrame:RegisterEvent('ENTERED_TRAINING_ROOM')
-        self.eventFrame:RegisterEvent('EXITED_TRAINING_ROOM')
     end
     self.eventFrame:SetScript('OnEvent', function(_, event, ...)
         if not objectiveTracker.enabled then

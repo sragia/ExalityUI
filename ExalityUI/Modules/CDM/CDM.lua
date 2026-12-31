@@ -627,10 +627,10 @@ function cdm:ApplyItem(frame, node)
     self:ApplyPosition(frame, node)
     local look
     if node.display == 'bar' then
-        look = data:ResolveBar(node, true)
+        look = data:ResolveBar(node)
         element:ApplyBar(frame, look)
     else
-        look = data:ResolveIcon(node, true)
+        look = data:ResolveIcon(node)
         element:ApplyIcon(frame, look)
     end
     local texts = data:ResolveTexts(node)

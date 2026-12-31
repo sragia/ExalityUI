@@ -15,70 +15,18 @@ local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 local RDCore = EXUI:GetModule('resource-displays-core')
 
--- Forever's curves refuse secrets from addons, so secret stagger keeps one colour there.
-local SECRET_CURVES = EXUI.IsRetail()
-
-local function toColor(color)
-    return CreateColor(color.r, color.g, color.b, color.a)
-end
-
-local function getSecretCurves(frame, maxHealth)
-    local curves = frame.staggerCurves
-    if curves and curves.maxHealth == maxHealth then
-        return curves
-    end
-    local db = frame.db
-    local lightThreshold = (db.staggerLightThreshold or 30) / 100
-    local heavyThreshold = (db.staggerHeavyThreshold or 60) / 100
-
-    local color = C_CurveUtil.CreateColorCurve()
-    color:SetType(Enum.LuaCurveType.Step)
-    color:AddPoint(0, toColor(db.lightStaggerColor))
-    if lightThreshold < heavyThreshold then
-        color:AddPoint(maxHealth * lightThreshold, toColor(db.moderateStaggerColor))
-        color:AddPoint(maxHealth * heavyThreshold, toColor(db.heavyStaggerColor))
-    else
-        color:AddPoint(maxHealth * lightThreshold, toColor(db.heavyStaggerColor))
-    end
-
-    local percent = C_CurveUtil.CreateCurve()
-    percent:SetType(Enum.LuaCurveType.Linear)
-    percent:AddPoint(0, 0)
-    percent:AddPoint(maxHealth * 10, 1000)
-
-    -- Alpha setters only take Color secrets, so hiding at zero rides in a colour curve's alpha.
-    local alpha = C_CurveUtil.CreateColorCurve()
-    alpha:SetType(Enum.LuaCurveType.Step)
-    alpha:AddPoint(0, CreateColor(1, 1, 1, 0))
-    alpha:AddPoint(0.001, CreateColor(1, 1, 1, 1))
-
-    curves = { maxHealth = maxHealth, color = color, percent = percent, alpha = alpha }
-    frame.staggerCurves = curves
-    return curves
-end
-
+-- Curves refuse secrets from addons, so secret stagger keeps one colour and has no percent text.
 local function applySecretStagger(frame, amount, maxHealth)
     local db = frame.db
-    local curves = SECRET_CURVES and maxHealth > 0 and getSecretCurves(frame, maxHealth)
-    if curves then
-        if frame:KeepsAlpha() then
-            frame:SetAlpha(select(4, curves.alpha:Evaluate(amount):GetRGBA()))
-        else
-            frame:SetAlpha(1)
-        end
-        frame.StatusBar:SetStatusBarColor(curves.color:Evaluate(amount):GetRGBA())
-    else
-        frame:SetAlpha(1)
-        frame.StatusBar:SetStatusBarColor(db.moderateStaggerColor.r, db.moderateStaggerColor.g, db.moderateStaggerColor.b, db.moderateStaggerColor.a)
-    end
+    local color = db.moderateStaggerColor
+    frame:SetAlpha(1)
+    frame.StatusBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
 
     if db.showText then
-        if not db.staggerShowPercent then
-            textElement:SetPowerText(frame, amount, maxHealth)
-        elseif curves then
-            textElement:SetPowerText(frame, curves.percent:Evaluate(amount), 100, nil, 'abbreviated')
-        else
+        if db.staggerShowPercent then
             frame.Text:SetText('')
+        else
+            textElement:SetPowerText(frame, amount, maxHealth)
         end
     end
 end
@@ -150,7 +98,6 @@ stagger.Create = function(self, frame)
 end
 
 stagger.Update = function(frame)
-    frame.staggerCurves = nil
     frame:OnChange('UNIT_ABSORB_AMOUNT_CHANGED')
 end
 

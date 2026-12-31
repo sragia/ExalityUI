@@ -83,34 +83,9 @@ local function getReactionMarkup(unit)
     return markup
 end
 
-local perhpDecimalFormatter
-
-local function getPerhpDecimalFormatter()
-    if perhpDecimalFormatter == nil then
-        perhpDecimalFormatter = false
-        -- Forever's formatters refuse secrets from addons.
-        if EXUI.IsRetail() and C_StringUtil and C_StringUtil.CreateNumericRuleFormatter then
-            local formatter = C_StringUtil.CreateNumericRuleFormatter()
-            formatter:SetBreakpoints({
-                { threshold = 100, format = '%.5g', step = 0.01 },
-                { threshold = 10,  format = '%.4g', step = 0.01 },
-                { threshold = 1,   format = '%.3g', step = 0.01 },
-                { threshold = 0.1, format = '%.2g', step = 0.01 },
-                { threshold = 0,   format = '%.1g', step = 0.01 },
-            })
-            perhpDecimalFormatter = formatter
-        end
-    end
-    return perhpDecimalFormatter
-end
-
 local function formatPerhpDecimal(unit)
     local pct = UnitHealthPercent(unit, true, CurveConstants.ScaleTo100)
     if issecretvalue(pct) then
-        local formatter = getPerhpDecimalFormatter()
-        if formatter then
-            return formatter:FormatNumber(pct)
-        end
         return string.format('%.2f', pct)
     end
     local text = string.format('%.2f', pct):gsub('0+$', ''):gsub('%.$', '')

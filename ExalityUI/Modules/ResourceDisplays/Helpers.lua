@@ -403,9 +403,8 @@ function helpers:ApplyPowerFadeAlpha(frame, current, max, powerType)
     end
     if issecretvalue(current) or issecretvalue(max) then
         if EXUI.IsRetail() and C_CurveUtil and C_CurveUtil.CreateColorCurve and UnitPowerPercent and powerType ~= nil then
-            local pct = UnitPowerPercent('player', powerType, false)
             local curve = getPowerAlphaCurve(frame, fadeEmpty, fadeFull, fadedAlpha)
-            frame:SetAlpha(select(4, curve:Evaluate(pct):GetRGBA()))
+            frame:SetAlpha(select(4, UnitPowerPercent('player', powerType, false, curve):GetRGBA()))
         else
             frame:SetAlpha(1)
         end

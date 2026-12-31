@@ -566,35 +566,7 @@ function data:InheritsFrom(node, section)
     return parent
 end
 
-local function dispelColor(spellIDs)
-    local displayInfo = AuraUtil.GetDebuffDisplayInfoTable()
-    for _, spellID in ipairs(spellIDs) do
-        local dispelTypeID = C_Spell.GetSpellDispelType(spellID)
-        if dispelTypeID then
-            local _, invariantName = C_Spell.GetSpellDispelTypeInfo(dispelTypeID)
-            local info = invariantName ~= 'None' and displayInfo[invariantName]
-            if info then
-                return info.color
-            end
-        end
-    end
-end
-
--- Aura items can take their border color from the aura's dispel type; the stored look stays untouched.
-local function withDispelBorder(node, look)
-    if not look.dispelBorder or not EXUI.IsRetail() or node.source.type ~= 'aura' then
-        return look
-    end
-    local color = dispelColor(node.source.spellIDs or {})
-    if not color then
-        return look
-    end
-    local copy = CopyTable(look, true)
-    copy.borderColor = { r = color.r, g = color.g, b = color.b, a = look.borderColor.a }
-    return copy
-end
-
-function data:ResolveIcon(node, forDisplay)
+function data:ResolveIcon(node)
     local resolved = {}
     local look = node.iconAppearance
     local inheritLook = self:InheritsFrom(node, 'icon')
@@ -613,13 +585,12 @@ function data:ResolveIcon(node, forDisplay)
         resolved.width = inheritSize.iconAppearance.width
         resolved.height = inheritSize.iconAppearance.height
     end
-    return forDisplay and withDispelBorder(node, resolved) or resolved
+    return resolved
 end
 
-function data:ResolveBar(node, forDisplay)
+function data:ResolveBar(node)
     local parent = self:InheritsFrom(node, 'bar')
-    local look = parent and parent.barAppearance or node.barAppearance
-    return forDisplay and withDispelBorder(node, look) or look
+    return parent and parent.barAppearance or node.barAppearance
 end
 
 function data:ResolveFade(node)
