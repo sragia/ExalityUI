@@ -7,7 +7,7 @@ local EXUI = select(2, ...)
 local optionsController = EXUI:GetModule('options-controller')
 
 optionsController.modules = {}
-optionsController.selectedModule = 'General'
+optionsController.selectedModule = 'Home'
 
 optionsController.Init = function(self)
     EXUI.utils.addObserver(self)

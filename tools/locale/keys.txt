@@ -2,6 +2,7 @@
 %d down
 %d left
 %d of %d
+%d of %d on
 %d right
 %d settings changed. Reload UI to apply changes.
 %d up
@@ -167,8 +168,11 @@ Bar and class resource
 Bar color at maximum stacks.
 Bar only
 Bars
+Bars above enemies' heads.
+Bars for mana, energy, combo points and similar.
 Battle Res
 Battle res counter, ready check and pull timer.
+Battle resurrections, ready check and pull timer.
 Battleground
 Before Groups
 Below
@@ -178,7 +182,9 @@ Below, on the left
 Below, on the right
 Beside Message
 Beside the middle
+Best Fit
 Big Defensive
+Bigger or Smaller
 Blank or square samples usually mean a wrong file name, or new files that need a game restart.
 Blend
 Bling When Ready
@@ -213,6 +219,7 @@ Buff
 Buff / Debuff
 Bugfixes
 Build your UI step by step. Pick how things look and where they go, and see it on a small screen as you choose.
+Build your UI step by step. Your current one is kept as a profile.
 Built-in
 Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.
 Built-in style. Duplicate it to make your own version.
@@ -245,6 +252,7 @@ Center
 Center on Screen
 Change
 Change Color
+Change the Look
 Change the bar color with how full the resource is, using the color points below.
 Changed your mind?
 Changelog
@@ -403,6 +411,7 @@ Distance
 Dont Load On Player
 Down
 Drag anything to move it, click it to resize.
+Drag bars, frames and icons to where you want them.
 Drag it where you want it
 Drag things on this small screen, or later on the real one: type /exui and press Edit Mode.
 Draw a soft glow band around a cutout that matches your shape.
@@ -568,6 +577,7 @@ Glow band around a cutout. The cutout must match the shape and start Glow Band p
 Glow, border and what happens while it is missing are set under Conditions.
 Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up. So is Icon Color of an Is Active rule when the aura draws an icon (Aura Icon, Full Color Icon or Take Over).
 Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.
+Go back to a saved setup, or to the game's own look. Nothing gets deleted.
 Gold
 Gradient
 Gradient Colors
@@ -608,10 +618,12 @@ Healing Meter
 Health
 Health Absorbs
 Health Bar
+Health Bars
 Health Colors (for Smooth Health Color)
 Health Curve
 Health Fill
 Health bars
+Health bars for you, your target, your group and bosses.
 Health color
 Health text
 Heavy Stagger
@@ -636,8 +648,10 @@ Hide It
 Hide Objective Tracker During M+
 Hide Objectives Header
 Hide On Encounter
+Hide Party
 Hide Permanent
 Hide Quest POI Buttons
+Hide Raid
 Hide Tank
 Hide Tooltip In Combat
 Hide When Inactive
@@ -651,6 +665,7 @@ Highlights attackable units when their health drops below the threshold.
 Highlights the aura while refreshing it keeps the remaining duration (pandemic window).
 Hold to keep moving, hold Shift for bigger steps.
 Holy Power
+Home
 Honor
 Horizontal
 Horizontal Padding
@@ -675,6 +690,8 @@ Icon Size
 Icon Style
 Icon Zoom
 Icons
+Icons for buffs and debuffs, placed anywhere.
+Icons that show when your abilities are ready again.
 Ignore Global Cooldown
 Images are cut into 9 parts: corners keep their size, the middle stretches.
 Import
@@ -745,6 +762,7 @@ Level %d
 Light Stagger
 Light Threshold %
 Line Direction
+Lines everything up for the new size.
 Linked Auras
 List on the left
 Load
@@ -812,6 +830,7 @@ Minimal map window with quest log. Replaces the Blizzard window, so other addons
 Minimap
 Minimap Button Appearance
 Misc Info
+Mixed
 Mode
 Model
 Moderate Stagger
@@ -828,6 +847,7 @@ Move Down
 Move Here
 Move Left
 Move Right
+Move Things Around
 Move Up
 Move on Screen
 Moved: %s
@@ -846,6 +866,7 @@ Nameplates
 Names
 Neck
 Need
+Needs our Action Bars, which are turned off. Click to turn them on.
 Neutral
 New Data Broker
 New Profile
@@ -903,11 +924,13 @@ On Mouseover
 On the edge: %s
 On your frame
 On, the cast bar moves together with the unit frame. Off, it can go anywhere on the screen.
+One Color
 One at a time is fine
 One color
 One combined bag and bank window.
 One style covers frames, bars and icons. Add your own on the Styles page, or give a single frame a different one.
 One window
+One window for all your bags and your bank.
 Only Load On Player
 Only Mine
 Only When Active
@@ -935,6 +958,7 @@ Orientation
 Other
 Other Characters
 Other addons can add their own, like durability or mail. Place them on the Data Brokers page.
+Our own character, talent, vendor, map and loot windows.
 Out Of Combat Only
 Out of Combat
 Out of Range
@@ -962,6 +986,7 @@ Pandemic
 Panel Background Color
 Panel Border Color
 Panel Border Thickness
+Parts of Your UI
 Party
 Pass
 Paste Conditions from %s
@@ -990,6 +1015,7 @@ Play Sound
 Play Sound On Whisper
 Player
 Player, target, party, raid and other unit frames.
+Point at an action button and press the key you want for it.
 Portrait
 Portraits, custom texts, auras and cast bars are set for each unit on the Unit Frames page.
 Position
@@ -1024,6 +1050,7 @@ Quest Category Title
 Quest Log Side
 Quest Title
 Quests
+Quick answers, and every part of your UI in one list.
 Quick keybinds
 Raid
 Raid Encounters Only
@@ -1059,6 +1086,7 @@ Replaces the Blizzard action bars.
 Replaces the character window.
 Replaces the chat window.
 Replaces the default Objective Tracker with a custom ExalityUI tracker. Use Edit Mode to move it when enabled.
+Replaces the font most of your texts use. Texts you gave another font keep it.
 Replaces the loot window.
 Replaces the need / greed roll frames.
 Replaces the talents and spellbook window.
@@ -1069,6 +1097,7 @@ Reputation
 Requires a UI reload. While disabled, nameplates do nothing at runtime.
 Reset
 Reset to Default
+Resizes the whole interface, including this window.
 Resource Bar
 Resource Color Curve
 Resource Display
@@ -1100,6 +1129,7 @@ Row in the middle
 Rows
 Rules
 Rules are checked top to bottom. When two rules change the same thing, the higher one wins. Showing and hiding the item is under General.
+Run the Guided Setup
 Run the first time setup
 Runes
 STEP %d OF %d
@@ -1117,6 +1147,7 @@ Seconds
 Seconds (2)
 Seconds between meter updates. Lower values update faster but cost more performance.
 Seconds between updates of the remaining time. Lower values update more smoothly but cost more performance.
+See Your Group Frames
 Segment %d
 Segment color while Holy Power is full.
 Select All
@@ -1129,10 +1160,12 @@ Selected Frame
 Session only. Stays enabled until you exit the game.
 Set Alpha
 Set Alpha only fades the item; it keeps its spot in groups. It is not applied while the item is previewed.
+Set Up Keybinds
 Sets
 Sets the default style. Units and aura groups with their own style keep it.
 Sets the fill texture of every bar in the selected modules. Shared Media textures from other addons show up here too. Needs a reload.
 Sets the font of every text setting in the selected modules. Shared Media fonts from other addons show up here too. Needs a reload.
+Settings
 Setup
 Setup closed. Type /exui setup to run it any time.
 Setup skipped. Type /exui setup to run it any time.
@@ -1141,10 +1174,13 @@ Shadow Color
 Shadow X
 Shadow Y
 Shape
+Shapes, fonts and bar textures for every module.
+Shapes, health bars and text, for everything at once.
 Shard Text Format
 Shared
 Shared by your characters
 Shared layout: look and position are the same on every character. The items are for %s.
+Short pop-up messages, such as low durability.
 Shoulder
 Show
 Show / Hide Text
@@ -1176,8 +1212,10 @@ Show Max Timer
 Show Over Damage Absorb Indicator
 Show Over Heal Absorb Indicator
 Show Pandemic Glow
+Show Party
 Show Preview
 Show Quest Level
+Show Raid
 Show Rank
 Show Realm
 Show Segment Text
@@ -1209,6 +1247,7 @@ Shows a bar with flight progress, intermediate stops and time left while on a fl
 Shows current / max combo points below the display.
 Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).
 Shows fine tuning settings like offsets, spacing and strata.
+Shows made-up players while this window is open. Drag it aside if it covers them.
 Shows only while the spell's buff or totem is up, read from Blizzard's Cooldown Manager (Essential or Utility, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload.
 Shows the Blizzard dispel-type icon. Can be combined with Border.
 Shows who has aggro. Bosses, elites and casters get their own colors.
@@ -1219,7 +1258,9 @@ Size
 Size & Position
 Size and look come from the group. Turn on Own Look to set them here.
 Size and look come from the group. Turn on what this item should set itself.
+Size in %
 Size of everything in %
+Size, fonts, language and the look of the game's own windows.
 Skill-ups
 Skins
 Skip
@@ -1229,12 +1270,15 @@ Slot Size
 Small
 Small alerts used by other features, like low durability.
 Small canvases like `16x16` or `32x32` work well for masks and borders.
+Small extras and fixes for the game itself.
 Small texts like the time or your gold.
+Small texts such as gold, FPS and friends.
 Smooth Fill
 Snap
 Solar
 Solid
 Solo
+Something Looks Wrong
 Sort Direction
 Sort Method
 Sort Quest Categories By Distance
@@ -1293,6 +1337,7 @@ Super-Track Highlight
 Swipe
 Swipe Color
 Switch & Reload
+Switch Profile
 Switch on as many as you like.
 Switch profile when changing specialization
 Switch to a profile you already have.
@@ -1334,17 +1379,25 @@ The Preview button on the Party and Raid pages shows sample players, so you can 
 The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger displays with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the display goes back to its own position.
 The Resource Display this item placed was deleted. Pick another one.
 The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it.
+The buttons you press to use your abilities.
+The chat window, its tabs and its text.
+The color of health bars on Unit Frames. By health turns them red as health drops.
 The desaturated icon shown while the aura is not up.
+The frames you turned on appear after a reload.
 The game's Cooldown Manager has nothing for you yet, so these come from your action bars.
 The glow image must be `512x96`. It uses the style's margins plus the band.
+The list of quests and goals you are following.
 The nameplate target glow sits outside the plate, so it needs its own image.
 The new profile is loaded right away. This reloads the UI.
+The outline of frames, bars and icons, for everything at once.
 The part of the frame behind it that it is held to. The offsets move it from there.
 The part of the screen it is held to. The offsets move it from there.
 The part of this element that is held in place.
 The preset could not be read.
 The setup Exality plays with, added as a new profile.
 The shape itself: white where things stay visible, transparent where they get cut away.
+The size that looks sharpest on your screen.
+The small map in the corner of the screen.
 There are no Resource Displays yet. Create one under Resource Displays first.
 There is nothing to add for this specialization.
 These changes are saved when you press Finish, then the UI reloads.
@@ -1364,6 +1417,7 @@ Threshold %
 Time Format
 Time Left
 Time Left Below
+Time, enemies left and deaths in Mythic+ dungeons.
 Timer Bar
 Timer Direction
 Timer Position
@@ -1394,6 +1448,8 @@ Transmog
 Transparent inside. Make it from the mask so the two line up.
 Trinket
 Try it without a group
+Turn On Party
+Turn On Raid
 Turn every module off and restore the game settings from before ExalityUI. Also available in General options.
 Turn off: %s
 Turn on: %s
@@ -1472,6 +1528,7 @@ Warband
 Watched reputation
 Weapons
 Welcome to ExalityUI
+What Do You Want to Do?
 What do your frames show?
 What else should be on screen?
 What goes in the lower corners?
@@ -1497,6 +1554,7 @@ While you tank in a dungeon, caster and miniboss colors take priority over threa
 Whisper
 Whisper Sound
 White shape on a transparent canvas. Everything inside the shape stays visible.
+Who does how much damage and healing.
 Who gets this item. The group around it is shared by every character on this profile.
 Who uses this. A group for all characters shares its look and position, while every class and specialization has its own items in it.
 Widget
@@ -1531,6 +1589,7 @@ Your buffs and debuffs
 Your cast bar
 Your choices are saved when you press Finish, then the UI reloads. Open this setup again any time with /exui setup.
 Your choices go into the profile you already use.
+Your experience and reputation progress.
 Zone Text
 Zoom
 Zoom %

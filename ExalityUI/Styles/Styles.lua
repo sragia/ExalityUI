@@ -9,6 +9,8 @@ local data = EXUI:GetModule('data')
 local styles = EXUI:GetModule('styles')
 
 styles.NONE = 'default'
+-- What a target's get() returns when its parts use different styles
+styles.MIXED = '__mixed'
 styles.CUSTOM_PATH = [[Interface\Styles\]]
 styles.Data = data:GetControlsForKey('styles')
 
@@ -154,7 +156,7 @@ end
 
 local targets = {}
 
--- def: label, order, get() returning the style ID in use, set(styleID)
+-- def: label, order, get() returning the style ID in use, MIXED or nil with nothing set up yet, set(styleID)
 styles.RegisterTarget = function(self, id, def)
     def.id = id
     targets[id] = def
@@ -169,15 +171,15 @@ styles.GetTargets = function(self)
     return list
 end
 
--- The style everything uses, or nil when it differs
+-- The style everything uses, or nil when it differs. Modules with nothing set up yet don't count.
 styles.GetShared = function(self)
     local shared
     for _, target in ipairs(self:GetTargets()) do
         local id = target.get()
-        if shared and shared ~= id then
+        if id == self.MIXED or (id and shared and shared ~= id) then
             return nil
         end
-        shared = id
+        shared = shared or id
     end
     return shared
 end

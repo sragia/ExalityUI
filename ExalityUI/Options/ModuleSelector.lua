@@ -12,6 +12,9 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIOptionsNavIcons
 local navIcons = EXUI:GetModule('options-nav-icons')
 
+---@class EXUIOptionsModuleInfo
+local moduleInfo = EXUI:GetModule('options-module-info')
+
 ---@class ExalityFramesPanelFrame
 local panel = EXFrames:GetFrame('panel-frame')
 
@@ -39,7 +42,7 @@ local categoryItems = {
 }
 
 local COMPACT_GAP = 3
-local ITEM_GAP = 3
+local ITEM_GAP = 2
 local CATEGORY_TOP_GAP = 14
 local CATEGORY_AFTER_GAP = 2
 local CATEGORY_HEADER_HEIGHT = 16
@@ -51,6 +54,9 @@ local COMPACT_SIZE = menuItemFrame.COMPACT_SIZE or 26
 local OFF_ICON_SIZE = 14
 local OFF_ICON_ALPHA = 1
 local OFF_COMPACT_ALPHA = 0.4
+local TOOLTIP_DELAY = 0.35
+local TOOLTIP_MAX_WIDTH = 280
+local TOOLTIP_GAP = 16
 
 local function CategoryTitleColor()
     local bright = EXFrames.Theme.white
@@ -107,6 +113,65 @@ local function CreateOffIcon(item)
     icon:SetPoint('RIGHT', -6, 0)
     icon:SetAlpha(OFF_ICON_ALPHA)
     return icon
+end
+
+optionsModuleSelector.HideTooltip = function(self)
+    if self.tooltipTimer then
+        self.tooltipTimer:Cancel()
+        self.tooltipTimer = nil
+    end
+    if self.tooltip and self.tooltip:IsShown() then
+        self.tooltip:HideTooltip()
+    end
+end
+
+---What the module is, right of its sidebar entry. The compact sidebar shows no names, so they go first.
+optionsModuleSelector.ShowTooltip = function(self, item)
+    local module = item._navModule
+    local text = module and moduleInfo:GetDescription(module.name)
+    if self.isCompact and module then
+        text = text and L[module.name] .. '\n' .. text or L[module.name]
+    end
+    if not text then
+        return
+    end
+    if not self.tooltip then
+        self.tooltip = EXFrames:GetFrame('tooltip'):Get({ text = '' })
+        self.tooltip:SetParent(UIParent)
+        self.tooltip:SetFrameStrata('TOOLTIP')
+    end
+    local tooltip = self.tooltip
+    tooltip:SetTextWidth(0)
+    tooltip:SetText(text)
+    local width = math.min(TOOLTIP_MAX_WIDTH, math.ceil(tooltip.text:GetUnboundedStringWidth()) + 2)
+    tooltip:SetTextWidth(width)
+    tooltip:ClearAllPoints()
+    tooltip:SetPoint('CENTER', item.main, 'RIGHT', TOOLTIP_GAP + width / 2, 0)
+    tooltip:ShowTooltip()
+end
+
+local function AddTooltip(item)
+    -- The widget's own tooltip only repeats the name and covers the entries above it.
+    item.tooltipText = nil
+    if item.exuiHasTooltip then
+        return
+    end
+    item.exuiHasTooltip = true
+    item.main:HookScript('OnEnter', function()
+        optionsModuleSelector:HideTooltip()
+        optionsModuleSelector.tooltipTimer = C_Timer.NewTimer(TOOLTIP_DELAY, function()
+            optionsModuleSelector.tooltipTimer = nil
+            if item.main:IsVisible() then
+                optionsModuleSelector:ShowTooltip(item)
+            end
+        end)
+    end)
+    local function hide()
+        optionsModuleSelector:HideTooltip()
+    end
+    item.main:HookScript('OnLeave', hide)
+    item.main:HookScript('OnClick', hide)
+    item.main:HookScript('OnHide', hide)
 end
 
 optionsModuleSelector.Init = function(self)
@@ -314,6 +379,7 @@ optionsModuleSelector.ConfigureItem = function(self, item, module)
     item._navModule = module
     item:SetIcon(navIcons:Get(module.name, module.data))
     item:SetText(L[module.name])
+    AddTooltip(item)
     item:SetLabelInset(LABEL_LEFT)
     item:SetExpandable(false)
     item:SetOnClick(module.onClick)
