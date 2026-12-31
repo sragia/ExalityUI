@@ -26,7 +26,7 @@ microMenuOptions.GetOptions = function(self, mod)
     local db = mod.Data:GetDB()
 
     local header = {
-        { type = 'title', label = 'Micro Menu', width = 100 },
+        { type = 'title', label = 'Game Menu Buttons', width = 100 },
         {
             type = 'toggle',
             label = 'Enable',

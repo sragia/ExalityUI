@@ -31,7 +31,7 @@ local OFF_PENALTY = 2
 local ADVANCED_PENALTY = 1
 local LENGTH_PENALTY = 0.02
 
-local SKIPPED_TYPES = { spacer = true, description = true, disclaimer = true, info = true, title = true }
+local SKIPPED_TYPES = { ['module-tile'] = true, spacer = true, description = true, disclaimer = true, info = true, title = true }
 
 local IGNORED_WORDS = {
     a = true, an = true, the = true, my = true, i = true, of = true, to = true, on = true, ['in'] = true,
@@ -46,7 +46,7 @@ local function GetSynonyms()
     return {
         { L['hp, life'], 'hp, life', 'health' },
         { L['mana, energy, rage'], 'mana, energy, rage', 'power, resource' },
-        { L['buff, debuff, dot'], 'buff, debuff, dot', 'aura' },
+        { L['buff, debuff, dot'], 'buff, debuff, dot, aura', 'buff, debuff, aura' },
         { L['move, place, location'], 'move, place, location', 'position, edit mode' },
         { L['hide, show, invisible'], 'hide, show, invisible', 'hide, show, visibility, enable' },
         { L['size, big, bigger, small, smaller'], 'size, big, bigger, small, smaller', 'size, scale, width, height' },
@@ -56,13 +56,45 @@ local function GetSynonyms()
         { L['dps, hps'], 'dps, hps', 'damage meters' },
         { L['letters, writing'], 'letters, writing', 'font, text' },
         { L['inventory, backpack'], 'inventory, backpack', 'bags' },
-        { L['level, experience'], 'level, experience', 'xp bar' },
+        { L['level, experience'], 'level, experience', 'experience bar' },
+        { L['round, corner, corners'], 'round, corner, corners', 'shape, style' },
         { L['group, team'], 'group, team', 'party, raid' },
         { L['skull'], 'skull', 'marker' },
         { L['off, disable, remove'], 'off, disable, remove', 'enable, hide' },
         { L['backup, export, import'], 'backup, export, import', 'profiles' },
     }
 end
+
+-- Names that settings had before, or have in other addons.
+local FORMER_LABELS = {
+    ['Same as All Bars'] = 'Use Global Settings',
+    ['Vehicle Bar'] = 'Override Bar',
+    ['Game Menu Buttons'] = 'Micro Menu',
+    ['Key Binding Text'] = 'Hotkey Text, Keybind Text',
+    ['Item & Charge Count'] = 'Stack Text',
+    ['Macro Name'] = 'Macro Text',
+    ['Glow When a Spell Lights Up'] = 'Action Proc Glow',
+    ['Who & Where'] = 'Load',
+    ['Limit Who & Where'] = 'Enable Load Conditions',
+    ['What to Show'] = 'Filter Tokens',
+    ['Only These Spells'] = 'Include SpellIDs',
+    ['Never These Spells'] = 'Exclude SpellIDs',
+    ['Refresh Reminder'] = 'Pandemic',
+    ['Glow When Worth Refreshing'] = 'Show Pandemic Glow',
+    ['Size of This Window'] = 'Options Window Scale',
+    ['Darken the Bottom of the Screen'] = 'Add Bottom Vignette',
+    ['Show Addon Menu Button'] = 'Show Addon Compartment',
+    ['Map Icon Size'] = 'POI Scale',
+    ['Compare with Best Times'] = 'Splits',
+    ['Low Health Highlight'] = 'Execute Range',
+    ['Clickable Area'] = 'Hit Box',
+    ['Shields'] = 'Absorbs',
+    ['Raid Marker'] = 'Raid Target',
+    ['Hide in Boss Fights'] = 'Hide On Encounter',
+    ['Fight Timer'] = 'Encounter Timer',
+    ['Color by Amount'] = 'Resource Color Curve',
+    ['Faded Opacity'] = 'Faded Alpha',
+}
 
 -- Split names and other spellings, before the text is cut into words.
 local SPELLINGS = {
@@ -160,8 +192,10 @@ end
 
 local function AddEntry(entry)
     entry.index = #search.entries + 1
-    entry.labelText = SearchText(entry.label)
-    entry.pathText = SearchText(unpack(entry.path))
+    local isModule = entry.kind == 'place' and #entry.path == 0
+    entry.labelText = SearchText(entry.label, isModule and entry.module or FORMER_LABELS[entry.label])
+    -- The former name of the module is found too.
+    entry.pathText = SearchText(entry.module, unpack(entry.path))
     entry.key = entry.key or string.format('%s|%s|%s', entry.kind, entry.module or '', EnglishText(entry.label))
     table.insert(search.entries, entry)
 end
@@ -338,8 +372,9 @@ end
 local function ReadModule(step)
     local module, name = step.source, step.module
     local isOff = optionsController:IsModuleOff(module)
-    local path = { name }
-    AddPlace({ module = name }, {}, name, isOff)
+    local plainName = EXUI:GetModule('options-catalog'):GetPlainName(name)
+    local path = { plainName }
+    AddPlace({ module = name }, {}, plainName, isOff)
     for _, tab in ipairs(module.useTabs and module:GetTabs() or { false }) do
         local tabPath = path
         local tabID = tab and tab.ID or nil

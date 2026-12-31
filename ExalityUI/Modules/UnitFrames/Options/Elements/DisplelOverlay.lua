@@ -43,7 +43,7 @@ dispelOverlay.GetOptions = function(self, unit)
     local fields = {
         {
             type = 'description',
-            label = 'Show indicator for dispellable auras',
+            label = 'Marks the frame while it has a debuff that can be removed.',
             width = 100
         },
         {
@@ -85,7 +85,7 @@ dispelOverlay.GetOptions = function(self, unit)
         },
         {
             type = 'range',
-            label = 'Alpha',
+            label = 'Opacity',
             name = 'dispelOverlayAlpha',
             min = 0,
             max = 1,
@@ -112,7 +112,7 @@ dispelOverlay.GetOptions = function(self, unit)
         },
         {
             type = 'toggle',
-            label = 'Overlay',
+            label = 'Color the Frame',
             name = 'dispelOverlayShowOverlay',
             currentValue = function()
                 return ShowOverlay(unit)

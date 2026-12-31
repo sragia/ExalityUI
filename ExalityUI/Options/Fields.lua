@@ -9,6 +9,9 @@ local L = EXUI.L
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
+---@class EXUIOptionsPlainWords
+local plainWords = EXUI:GetModule('options-plain-words')
+
 ---@class ExalityFramesTooltipInput
 local tooltip = EXFrames:GetFrame('tooltip')
 
@@ -242,8 +245,12 @@ optionsFields.AddSplitView = function(self, module)
         self.splitView:SetItemStyle(module.splitViewItemStyle or 'simple')
     end
 
-    if (module.splitViewExtraButton) then
-        self.splitView:AddExtraButton(module.splitViewExtraButton)
+    local extraButton = module.splitViewExtraButton
+    if type(extraButton) == 'function' then
+        extraButton = extraButton(module)
+    end
+    if (extraButton) then
+        self.splitView:AddExtraButton(extraButton)
     else
         self.splitView:DisableExtraButton()
     end
@@ -951,6 +958,12 @@ optionsFields.AdaptToTree = function(self, fields)
     return result
 end
 
+-- Hover text for a group whose title needs explaining.
+local function titleInfo(label)
+    local explained = plainWords:GetTooltip(label)
+    return explained and { { label = explained.text } } or {}
+end
+
 -- Module options may still declare `type = 'title'`; NormalizeOptions converts them to optionGroup trees.
 local function isSubTitleField(field)
     if field.type ~= 'title' then
@@ -983,7 +996,7 @@ local function titleFieldToOptionGroup(field)
     if field.size then
         group.titleSize = field.size
     end
-    group.info = {}
+    group.info = titleInfo(field.label)
     if field.flex then
         group.flex = field.flex
     elseif field.width == 100 then
@@ -1052,6 +1065,7 @@ optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
                 table.insert(pendingInfo, field)
             end
         elseif type(field) == 'table' and self:IsLayoutNode(field) then
+            field.info = field.info or titleInfo(field.label)
             if field.children then
                 field.children = self:ConvertTitleFieldsToGroups(field.children)
             end
@@ -1227,7 +1241,7 @@ optionsFields.IsAdvancedField = function(self, node)
     if node.isFontDropdown then
         return true
     end
-    return node.type ~= 'title' and isAdvancedName(node.name)
+    return node.type ~= 'title' and (isAdvancedName(node.name) or plainWords:IsAdvancedName(node.name))
 end
 
 --- Copies of `fields` (functions expanded) that only show while isOn() returns true. Their own depends still apply.
@@ -1357,7 +1371,7 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
         elseif self:ShouldMountOptionNode(node) then
             local fieldFrame = self:AcquireField(node, cachedFields, parentLayout, mountPath)
             if fieldFrame then
-                self:CreateOrUpdateTooltip(fieldFrame, node.tooltip)
+                self:CreateOrUpdateTooltip(fieldFrame, node.tooltip or plainWords:GetTooltip(node.label))
                 if fieldFrame.SetOptionData then
                     fieldFrame.suppressOnChange = true
                     fieldFrame:SetOptionData(self:LocalizeOption(node))
@@ -1570,7 +1584,7 @@ optionsFields.GetPageOptions = function(self, module)
     return page or {
         {
             type = 'description',
-            label = L['%s is turned off.']:format(L[module:GetName()]),
+            label = L['%s is turned off.']:format(optionsController:GetDisplayName(module:GetName())),
             width = 100,
         },
         {
@@ -1875,6 +1889,9 @@ optionsFields.GetField = function(self, field)
         end,
         ['icon-input'] = function()
             return EXFrames:GetFrame('icon-input'):Create({})
+        end,
+        ['style-gallery'] = function()
+            return EXUI:GetModule('options-style-gallery'):Create()
         end,
         ['cdm-designer'] = function()
             return EXUI:GetModule('cdm-designer'):Create()

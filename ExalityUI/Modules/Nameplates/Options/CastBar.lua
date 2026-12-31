@@ -122,8 +122,8 @@ function castBar:GetMenu()
                     width = 50,
                     refreshOptions = refreshOptions,
                 })
-                EXUI.utils.append(fields, barColor('Interruptible', 'castbarForegroundColor', 25))
-                table.insert(fields, helpers.Color('Uninterruptible', 'castbarUninterruptibleColor', 25))
+                EXUI.utils.append(fields, barColor('Can Be Interrupted', 'castbarForegroundColor', 25))
+                table.insert(fields, helpers.Color('Cannot Be Interrupted', 'castbarUninterruptibleColor', 25))
                 EXUI.utils.append(fields, barColor('Interrupted', 'castbarInterruptBarColor', 25))
                 return EXUI.utils.append(fields, {
                     helpers.Color('Background', 'castbarBackgroundColor', 25),

@@ -329,7 +329,7 @@ microMenu.Apply = function(self, db)
 
     if not self.editorRegistered and config.enable ~= false then
         local actionBars = EXUI:GetModule('action-bars')
-        editor:RegisterFrameForEditor(MicroMenuContainer, EXUI.L['Micro Menu'], function(movedFrame)
+        editor:RegisterFrameForEditor(MicroMenuContainer, EXUI.L['Game Menu Buttons'], function(movedFrame)
             if movedFrame:GetNumPoints() == 0 then
                 return
             end

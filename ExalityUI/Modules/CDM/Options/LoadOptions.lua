@@ -107,17 +107,17 @@ function loadOptions:GetOptions(id)
         return data:GetValue(id, 'load.hasLoadConditions')
     end
     local fields = {
-        B:Toggle(id, { path = 'load.hasLoadConditions', label = 'Enable Load Conditions', width = 100, refresh = true }),
+        B:Toggle(id, { path = 'load.hasLoadConditions', label = 'Limit Who & Where', width = 100, refresh = true }),
         B:Edit(id, {
             path = 'load.onlyLoadOnPlayer',
-            label = 'Only Load On Player',
+            label = 'Only for These Characters',
             width = 50,
             depends = enabled,
             tooltip = { text = 'Comma separated list of player names.' },
         }),
         B:Edit(id, {
             path = 'load.dontLoadOnPlayer',
-            label = 'Dont Load On Player',
+            label = 'Not for These Characters',
             width = 50,
             depends = enabled,
             tooltip = { text = 'Comma separated list of player names.' },

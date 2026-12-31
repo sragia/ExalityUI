@@ -52,15 +52,15 @@ core.Init = function(self)
         self:UpdateFrameForUnit('arena')
     end)
     for order, target in ipairs({
-        { 'uf-frames', 'Unit Frames', 'frameStyle' },
-        { 'uf-castbars', 'Unit Frame Cast Bars', 'castbarStyle' },
+        { id = 'uf-frames', label = 'Player & Group', key = 'frameStyle' },
+        { id = 'uf-castbars', label = 'Player & Group Cast Bars', key = 'castbarStyle' },
     }) do
-        styles:RegisterTarget(target[1], {
-            label = target[2],
+        styles:RegisterTarget(target.id, {
+            label = target.label,
             order = order,
-            get = function() return self:GetValueForUnit('general', target[3]) end,
+            get = function() return self:GetValueForUnit('general', target.key) end,
             set = function(styleID)
-                self:UpdateValueForUnit('general', target[3], styleID)
+                self:UpdateValueForUnit('general', target.key, styleID)
                 self:UpdateAllFrames()
                 self:UpdateFrameForUnit('arena')
             end,

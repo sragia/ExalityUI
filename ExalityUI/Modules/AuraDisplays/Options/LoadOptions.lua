@@ -214,7 +214,7 @@ function loadOptions:GetOptions(displayID, groupID)
     append(fields, {
         { type = 'title', label = 'General', width = 100 },
         {
-            type = 'toggle', label = 'Enable Load Conditions', name = 'hasLoadConditions', width = 100,
+            type = 'toggle', label = 'Limit Who & Where', name = 'hasLoadConditions', width = 100,
             currentValue = function() return auraDisplays:GetGroupLoad(displayID, groupID, 'hasLoadConditions') end,
             onChange = function(v)
                 auraDisplays:UpdateGroupLoad(displayID, groupID, 'hasLoadConditions', v)
@@ -223,14 +223,14 @@ function loadOptions:GetOptions(displayID, groupID)
             end,
         },
         {
-            type = 'edit-box', label = 'Only Load On Player', name = 'onlyLoadOnPlayer', width = 50,
+            type = 'edit-box', label = 'Only for These Characters', name = 'onlyLoadOnPlayer', width = 50,
             tooltip = { text = 'Comma separated list of players to load the group on.' },
             depends = function() return auraDisplays:GetGroupLoad(displayID, groupID, 'hasLoadConditions') end,
             currentValue = function() return auraDisplays:GetGroupLoad(displayID, groupID, 'onlyLoadOnPlayer') end,
             onChange = function(v) auraDisplays:UpdateGroupLoad(displayID, groupID, 'onlyLoadOnPlayer', v); auraDisplays:RefreshDisplay(displayID) end,
         },
         {
-            type = 'edit-box', label = 'Dont Load On Player', name = 'dontLoadOnPlayer', width = 50,
+            type = 'edit-box', label = 'Not for These Characters', name = 'dontLoadOnPlayer', width = 50,
             tooltip = { text = 'Comma separated list of players to not load the group on.' },
             depends = function() return auraDisplays:GetGroupLoad(displayID, groupID, 'hasLoadConditions') end,
             currentValue = function() return auraDisplays:GetGroupLoad(displayID, groupID, 'dontLoadOnPlayer') end,

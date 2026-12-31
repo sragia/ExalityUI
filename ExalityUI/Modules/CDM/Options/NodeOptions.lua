@@ -88,7 +88,7 @@ local SOURCE_TYPES = {
     item = { label = 'Item', order = 2 },
     equipment = { label = 'Equipment Slot', order = 3 },
     aura = { label = 'Buff / Debuff', order = 4 },
-    resourceDisplay = { label = 'Resource Display', order = 5 },
+    resourceDisplay = { label = 'Resource Bar', order = 5 },
 }
 
 local ORIENTATIONS = {
@@ -216,7 +216,7 @@ function nodeOptions:GetScopeFields(id)
     local fields = {
         {
             type = 'dropdown',
-            label = 'Scope',
+            label = 'Used By',
             name = 'scopeMode',
             width = 50,
             tooltip = { text = 'Who uses this. A group for all characters shares its look and position, while every class and specialization has its own items in it.' },
@@ -444,7 +444,7 @@ local function resourceDisplayFields(id, node)
     local first = {
         {
             type = 'dropdown',
-            label = 'Resource Display',
+            label = 'Resource Bar',
             name = 'source.displayID',
             width = 50,
             getOptions = function() return (resourceDisplay:GetDisplayOptions()) end,
@@ -462,26 +462,26 @@ local function resourceDisplayFields(id, node)
     }
     local exists = resourceDisplay:GetDisplay(displayID) ~= nil
     if exists then
-        first[#first + 1] = B:Button('openResourceDisplay', 'Open Resource Display', function()
+        first[#first + 1] = B:Button('openResourceDisplay', 'Open Resource Bar', function()
             resourceDisplay:OpenDisplay(displayID)
         end, 33)
     end
     local fields = row(first)
     append(fields, {
         B:Info('resourceDisplayInfo',
-            'The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger displays with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the display goes back to its own position.'),
+            'The resource bar is moved into this spot and keeps its own look, Who & Where and visibility settings. Its size comes from the bar. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger bars with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the bar goes back to its own position.'),
     })
     if not next(options) then
-        append(fields, { B:Disclaimer('resourceDisplayNone', 'There are no Resource Displays yet. Create one under Resource Displays first.') })
+        append(fields, { B:Disclaimer('resourceDisplayNone', 'There are no resource bars yet. Create one under Class Resources first.') })
     elseif not displayID then
-        append(fields, { B:Disclaimer('resourceDisplayPick', 'Pick the Resource Display to place here.') })
+        append(fields, { B:Disclaimer('resourceDisplayPick', 'Pick the resource bar to place here.') })
     elseif not exists then
-        append(fields, { B:Disclaimer('resourceDisplayMissing', 'The Resource Display this item placed was deleted. Pick another one.') })
+        append(fields, { B:Disclaimer('resourceDisplayMissing', 'The resource bar this item placed was deleted. Pick another one.') })
     else
         local owner = cdm().displayOwners[displayID]
         if owner and owner ~= id then
             append(fields, { B:Disclaimer('resourceDisplayTaken', string.format(
-                L['%s already places this Resource Display, so this spot stays empty.'], data:GetValue(owner, 'name') or '')) })
+                L['%s already places this resource bar, so this spot stays empty.'], data:GetValue(owner, 'name') or '')) })
         end
     end
     return fields
@@ -980,7 +980,7 @@ local function textFields(id, listPath, index, text, nested)
     append(fields, row({
         B:Range(id, spec('fontSize', 'Font Size', 25), 6, 64, 1),
         B:Color(id, spec('color', 'Color', 25)),
-        B:Dropdown(id, spec('justify', 'Justify', 25), JUSTIFY),
+        B:Dropdown(id, spec('justify', 'Alignment', 25), JUSTIFY),
     }))
     append(fields, row({
         B:Font(id, spec('font', 'Font', 25)),
@@ -1182,7 +1182,7 @@ local function cooldownVisibilityFields(id, node)
     end
     local fields = row({
         B:Dropdown(id, { path = 'visibility.combat', label = 'Combat', width = 50 }, COMBAT),
-        B:Dropdown(id, { path = 'visibility.cooldownState', label = 'State', width = 50, refresh = true },
+        B:Dropdown(id, { path = 'visibility.cooldownState', label = 'Show When', width = 50, refresh = true },
             isSpell and STATE or ITEM_STATE),
     })
     append(fields, row({ hiddenAlphaField(id, 50) }))
@@ -1206,7 +1206,7 @@ local function auraVisibilityFields(id, node)
     local active = node.visibility.auraState == 'active'
     local fields = row({
         B:Dropdown(id, { path = 'visibility.combat', label = 'Combat', width = 50 }, COMBAT),
-        B:Dropdown(id, { path = 'visibility.auraState', label = 'State', width = 50, refresh = true, list = true },
+        B:Dropdown(id, { path = 'visibility.auraState', label = 'Show When', width = 50, refresh = true, list = true },
             AURA_STATE),
     })
     local second = { hiddenAlphaField(id, 50) }
@@ -1237,7 +1237,7 @@ function nodeOptions:GetVisibilityFields(id)
     if resourceDisplay:IsLinked(node) then
         return {
             section('Visibility'),
-            B:Description("Shown and hidden by the Resource Display's own Visibility and Load settings, and with its group. In groups with Close Gaps its spot closes while it is hidden."),
+            B:Description("Shown and hidden by the resource bar's own Visibility and Who & Where settings, and with its group. In groups with Close Gaps its spot closes while it is hidden."),
         }
     end
     local fields = { section('Visibility') }

@@ -26,10 +26,13 @@ NAME_FIELD = re.compile(r'\.NAME\s*=\s*' + S)
 END = r'(?!\s*\.\.)'
 OPTION_LITERALS = [
     re.compile(r'\b(?:label|description|buttonText)\s*=\s*' + S + END),
-    re.compile(r'\btooltip\s*=\s*\{\s*text\s*=\s*' + S + END),
+    re.compile(r'\btooltip\s*=\s*(?:\{\s*text\s*=\s*)?' + S + END),
     re.compile(r'\bspec\(\s*' + S + r'\s*,\s*' + S + END),
     re.compile(r'\bB:(?:Title|Description)\(\s*' + S + END),
     re.compile(r'\bB:(?:Disclaimer|Info|Button)\([^,()]*,\s*' + S + END),
+    re.compile(r'\bhelpers\.(?:CVar|Texture)?(?:Toggle|Range|Dropdown|Color)\(\s*' + S + END),
+    re.compile(r'\bname\s*=\s*' + S + r'\s*,\s*(?:id|module|options)\s*='),
+    re.compile(r'\b(?:colorFields\([^,()]*,|(?:barColor|colorWhen)\()\s*' + S + END),
     re.compile(r'\boverrideToggle\([^,()]*,\s*' + S + r'\s*,\s*' + S + END),
 ]
 SECOND_STRING = (OPTION_LITERALS[2], OPTION_LITERALS[-1])

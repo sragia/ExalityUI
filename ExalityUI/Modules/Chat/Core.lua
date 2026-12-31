@@ -849,7 +849,7 @@ chat.GetOptions = function(self, currTabID)
         },
         {
             type = 'dropdown',
-            label = 'Tab Side',
+            label = 'Tabs Position',
             name = 'tabSide',
             width = 50,
             depends = enabled,
@@ -864,7 +864,7 @@ chat.GetOptions = function(self, currTabID)
         },
         {
             type = 'dropdown',
-            label = 'Edit Box Side',
+            label = 'Typing Box Position',
             name = 'editBoxSide',
             width = 50,
             depends = enabled,

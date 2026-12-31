@@ -53,10 +53,6 @@ mythicPlusTimer.GetName = function(self)
     return 'M+ Timer'
 end
 
-mythicPlusTimer.GetCategory = function(self)
-    return 'Quality of Life'
-end
-
 mythicPlusTimer.GetOrder = function(self)
     return 35
 end

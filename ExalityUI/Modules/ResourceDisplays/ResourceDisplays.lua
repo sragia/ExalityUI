@@ -186,7 +186,7 @@ core.Init = function(self)
         self:RefreshAllFrames()
     end)
     styles:RegisterTarget('resource-displays', {
-        label = 'Resource Displays',
+        label = 'Class Resources',
         order = 25,
         get = function() return self:GetSharedStyle() end,
         set = function(styleID)
@@ -412,7 +412,7 @@ core.GetSectionTabs = function(self, itemId)
 
         { ID = 'display', label = 'Display' },
 
-        { ID = 'load', label = 'Load' },
+        { ID = 'load', label = 'Who & Where' },
 
     }
 

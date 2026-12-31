@@ -48,18 +48,31 @@ defaults.FILTER_TOKEN_COL_WIDTH = 33
 defaults.FILTER_TOKENS = {
     'HELPFUL',
     'HARMFUL',
-    'RAID',
     'PLAYER',
+    'DISPELLABLE',
+    'CROWD_CONTROL',
+    'BIG_DEFENSIVE',
+    'EXTERNAL_DEFENSIVE',
+    'IMPORTANT',
+    'RAID_IN_COMBAT',
+    'RAID',
     'CANCELABLE',
     'INCLUDE_NAME_PLATE_ONLY',
     'MAW',
-    'EXTERNAL_DEFENSIVE',
-    'CROWD_CONTROL',
-    'RAID_IN_COMBAT',
     'RAID_PLAYER_DISPELLABLE',
-    'BIG_DEFENSIVE',
-    'IMPORTANT',
-    'DISPELLABLE',
+}
+-- The filters most players need, in plain words. They come first in FILTER_TOKENS, the others are Advanced
+-- until they are set.
+defaults.FILTER_TOKEN_LABELS = {
+    HELPFUL = { label = 'Buffs' },
+    HARMFUL = { label = 'Debuffs' },
+    PLAYER = { label = 'Cast by You' },
+    DISPELLABLE = { label = 'Can Be Removed' },
+    CROWD_CONTROL = { label = 'Stuns & Other Control' },
+    BIG_DEFENSIVE = { label = 'Big Defensives' },
+    EXTERNAL_DEFENSIVE = { label = 'Defensives from Allies' },
+    IMPORTANT = { label = 'Important' },
+    RAID_IN_COMBAT = { label = 'For Raid Frames' },
 }
 
 defaults.FILTER_TOKEN_TOOLTIPS = {

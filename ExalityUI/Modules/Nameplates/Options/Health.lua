@@ -108,8 +108,8 @@ function health:GetMenu()
                 local colorMode = helpers.Dropdown('Color Mode', 'healthColorMode', function()
                     return {
                         custom = 'Custom',
-                        reaction = 'Reaction',
-                        curve = 'Health Curve',
+                        reaction = { label = 'Friend or Enemy' },
+                        curve = 'Health Left',
                     }
                 end, 25)
                 local setMode = colorMode.onChange
@@ -129,11 +129,11 @@ function health:GetMenu()
                     }),
                     { type = 'spacer', width = 25 },
                     customColor,
-                    helpers.Color('Backdrop', 'healthBackdropColor', 25),
+                    helpers.Color('Background', 'healthBackdropColor', 25),
                     gradientEnd('Reaction Gradient End', 'reactionGradientEnd', 25, function()
                         return helpers.Get('healthColorMode') == 'reaction'
                     end),
-                    { type = 'title', label = 'Health Curve', width = 100 },
+                    { type = 'title', label = 'Health Left', width = 100 },
                     curveColor('0%', 'healthCurve0', 0),
                     curveColor('25%', 'healthCurve025', 0.25),
                     curveColor('50%', 'healthCurve05', 0.5),
@@ -180,7 +180,7 @@ function health:GetMenu()
                     { type = 'title', label = 'State', width = 100 },
                     helpers.Toggle('Color Tapped', 'colorTapped', 50),
                     colorWhen('Color', 'tappedColor', 'colorTapped'),
-                    helpers.Toggle('Color Quest', 'colorQuest', 50),
+                    helpers.Toggle('Color Quest Enemies', 'colorQuest', 50),
                     colorWhen('Color', 'questColor', 'colorQuest'),
                     helpers.Toggle('Color While Casting', 'colorCasting', 50),
                     colorWhen('Color', 'castingColor', 'colorCasting'),
@@ -191,7 +191,7 @@ function health:GetMenu()
                     colorWhen('No Aggro', 'threatNoAggro', 'colorThreat'),
                     toggleWhen('Color Co-Tank Aggro', 'colorCoTank', 50, 'colorThreat'),
                     colorWhen('Co-Tank Aggro', 'threatCoTank', 'colorThreat', 'colorCoTank'),
-                    colorWhen('Overaggroing', 'threatPullingTank', 'colorThreat', 'colorCoTank'),
+                    colorWhen('Taking Aggro', 'threatPullingTank', 'colorThreat', 'colorCoTank'),
                     rankOverThreat,
                     { type = 'title', label = 'Units', width = 100 },
                     helpers.Toggle('Color Encounter Boss', 'colorEncounterBoss', 50),
@@ -222,10 +222,10 @@ function health:GetMenu()
                     colorWhen('World Boss', 'classificationWorldBoss', 'colorClassification'),
                     colorWhen('Minus', 'classificationMinus', 'colorClassification'),
                     colorWhen('Trivial', 'classificationTrivial', 'colorClassification'),
-                    { type = 'title', label = 'Execute Range', width = 100 },
+                    { type = 'title', label = 'Low Health Highlight', width = 100 },
                     helpers.Toggle('Enable', 'executeEnable', 100),
                     (function()
-                        local field = helpers.Range('Threshold %', 'executeThreshold', 5, 50, 1, 33)
+                        local field = helpers.Range('Below Health %', 'executeThreshold', 5, 50, 1, 33)
                         field.depends = when('executeEnable')
                         return field
                     end)(),
@@ -249,7 +249,7 @@ function health:GetMenu()
         },
         {
             id = 'absorbs',
-            name = 'Absorbs',
+            name = 'Shields',
             options = function()
                 local function when(key, field)
                     field.depends = function()
@@ -264,7 +264,7 @@ function health:GetMenu()
                         AT_START = 'At the Start of the Health Bar',
                     }
                 end, 50))
-                local overDamage = helpers.Toggle('Over Absorb Indicator', 'damageAbsorbShowOverIndicator', 50)
+                local overDamage = helpers.Toggle('Mark Larger Shields', 'damageAbsorbShowOverIndicator', 50)
                 overDamage.depends = function()
                     return helpers.Get('damageAbsorbEnable') and helpers.Get('damageAbsorbShowAt') == 'AS_EXTENSION'
                 end
@@ -274,7 +274,7 @@ function health:GetMenu()
                     refreshView()
                 end
                 return {
-                    { type = 'title', label = 'Damage Absorb', width = 100 },
+                    { type = 'title', label = 'Shields', width = 100 },
                     helpers.Toggle('Enable', 'damageAbsorbEnable', 50),
                     when('damageAbsorbEnable', helpers.Color('Color', 'damageAbsorbColor', 25)),
                     when('damageAbsorbEnable', helpers.TextureDropdown('Texture', 'damageAbsorbTexture', 25)),
@@ -284,7 +284,7 @@ function health:GetMenu()
                     helpers.Toggle('Enable', 'healAbsorbEnable', 50),
                     when('healAbsorbEnable', helpers.Color('Color', 'healAbsorbColor', 25)),
                     when('healAbsorbEnable', helpers.TextureDropdown('Texture', 'healAbsorbTexture', 25)),
-                    when('healAbsorbEnable', helpers.Toggle('Over Absorb Indicator', 'healAbsorbShowOverIndicator', 50)),
+                    when('healAbsorbEnable', helpers.Toggle('Mark Larger Heal Absorbs', 'healAbsorbShowOverIndicator', 50)),
                 }
             end,
         },

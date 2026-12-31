@@ -46,9 +46,10 @@ Options/Changelog.lua
 Options/ReloadDialog.lua
 Options/CopyLinkDialog.lua
 Options/Share.lua
+Options/Catalog.lua
+Options/PlainWords.lua
 Options/Controller.lua
 Options/NavIcons.lua
-Options/ModuleInfo.lua
 Options/Editor.lua
 Options/EditorSettings.lua
 Options/EditorHistory.lua
@@ -62,6 +63,7 @@ Options/Frames/PositionPicker.lua
 Options/Frames/TaskCard.lua
 Options/Frames/ModuleTile.lua
 Options/TextChoices.lua
+Options/Frames/StyleGallery.lua
 Options/Fields.lua
 Options/Home.lua
 Options/Frames/TextChoicePicker.lua

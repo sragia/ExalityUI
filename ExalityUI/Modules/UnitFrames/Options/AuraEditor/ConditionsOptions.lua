@@ -134,12 +134,14 @@ end
 
 function conditionsOptions:GetFilterFields(displayID, groupID)
     local fields = {
-        { type = 'title', label = 'Filter Tokens', width = 100 }
+        { type = 'title', label = 'What to Show', width = 100 }
     }
     defaults:AppendFilterTokenOptionFields(fields, function(token, colWidth)
+        local plain = defaults.FILTER_TOKEN_LABELS[token]
         return {
             type = 'tri-state-checkbox',
-            label = token,
+            label = plain and not optionsFields:IsAdvancedMode() and plain.label or token,
+            advanced = plain == nil and self:GetFilterTokenState(displayID, groupID, token) == 0,
             name = 'filter_' .. token,
             width = colWidth,
             tooltip = {
@@ -244,6 +246,7 @@ function conditionsOptions:GetOptions(displayID, groupID)
         table.insert(auraFlagChildren, {
             type = 'tri-state-checkbox',
             label = defaults.BOOL_CONDITION_LABELS[entry] or entry,
+            advanced = getCondition(entry) == nil,
             name = entry,
             width = 33,
             tooltip = {
@@ -290,7 +293,7 @@ function conditionsOptions:GetOptions(displayID, groupID)
         },
         {
             type = 'spell-id-input',
-            label = 'Include SpellIDs',
+            label = 'Only These Spells',
             name = 'includeSpellIDs',
             width = 50,
             align = 'TOP',
@@ -303,7 +306,7 @@ function conditionsOptions:GetOptions(displayID, groupID)
         },
         {
             type = 'spell-id-input',
-            label = 'Exclude SpellIDs',
+            label = 'Never These Spells',
             name = 'excludeSpellIDs',
             width = 50,
             align = 'TOP',
@@ -341,6 +344,7 @@ function conditionsOptions:GetOptions(displayID, groupID)
         {
             type = 'title',
             label = 'Aura Flags',
+            advanced = not defaults:ShouldExpandAuraFlagsSection(getCondition),
             width = 100,
             expanded = defaults:ShouldExpandAuraFlagsSection(getCondition),
         },

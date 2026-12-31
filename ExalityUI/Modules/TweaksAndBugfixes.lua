@@ -37,10 +37,6 @@ tweaksAndBugfixes.GetName = function(self)
     return 'Tweaks/Bugfixes'
 end
 
-tweaksAndBugfixes.GetCategory = function(self)
-    return 'Quality of Life'
-end
-
 tweaksAndBugfixes.GetOrder = function(self)
     return 90
 end
@@ -123,7 +119,7 @@ tweaksAndBugfixes.GetOptions = function(self)
     if (#tweakOptions > 0) then
         table.insert(options, {
             type = 'title',
-            label = 'Tweaks',
+            label = 'Handy Extras',
             width = 100
         })
         table.insert(options, {

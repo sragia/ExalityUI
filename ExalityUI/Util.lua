@@ -499,7 +499,7 @@ EXUI.utils = {
         local fields = {
             {
                 type = 'dropdown',
-                label = L['Frame Strata'],
+                label = 'Frame Strata',
                 name = strataKey,
                 width = width,
                 flex = opts.flex,
@@ -514,7 +514,7 @@ EXUI.utils = {
             },
             {
                 type = 'range',
-                label = L['Frame Level'],
+                label = 'Frame Level',
                 name = levelKey,
                 min = 0,
                 max = 100,
@@ -522,7 +522,7 @@ EXUI.utils = {
                 width = width,
                 flex = opts.flex,
                 depends = opts.depends,
-                tooltip = { text = L['0 keeps the default frame level.'] },
+                tooltip = { text = '0 keeps the default frame level.' },
                 currentValue = function()
                     return getValue(levelKey) or 0
                 end,

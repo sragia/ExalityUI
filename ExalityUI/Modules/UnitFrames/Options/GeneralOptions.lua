@@ -140,7 +140,7 @@ local generalOption = {
                 {
                     type = 'dropdown',
                     name = 'statusBarTexture',
-                    label = 'Status Bar Texture',
+                    label = 'Bar Texture',
                     getOptions = function()
                         local list = LSM:List('statusbar')
                         local options = {}
@@ -270,10 +270,10 @@ local generalOption = {
                 },
                 {
                     type = 'toggle',
-                    label = 'Use Smooth Health Color',
+                    label = 'Color by Health Left',
                     name = 'useSmoothHealthColor',
                     tooltip = {
-                        text = 'This overrides Custom Color.'
+                        text = 'The color changes as health drops, for example from green to red. It replaces Custom Color.'
                     },
                     currentValue = function()
                         return ufCore:GetValueForUnit('general', 'useSmoothHealthColor')
@@ -291,7 +291,7 @@ local generalOption = {
                 },
                 {
                     type = 'toggle',
-                    label = 'Use Class Colored Backdrop',
+                    label = 'Use Class Color for Background',
                     name = 'useClassColoredBackdrop',
                     currentValue = function()
                         return ufCore:GetValueForUnit('general', 'useClassColoredBackdrop')
@@ -304,7 +304,7 @@ local generalOption = {
                 },
                 {
                     type = 'toggle',
-                    label = 'Use Custom Backdrop Color',
+                    label = 'Use Custom Background Color',
                     name = 'useCustomBackdropColor',
                     currentValue = function()
                         return ufCore:GetValueForUnit('general', 'useCustomBackdropColor')
@@ -318,19 +318,19 @@ local generalOption = {
                 },
                 {
                     type = 'description',
-                    label = 'Health Colors (for Smooth Health Color)',
+                    label = 'Color for each amount of health',
                     name = 'healthCurveDescription',
                     depends = usesSmoothHealthColor,
                     width = 100
                 },
                 {
                     type = 'title',
-                    label = 'Health Absorbs',
+                    label = 'Shields',
                     width = 100
                 },
                 {
                     type = 'color-picker',
-                    label = 'Damage Absorb Color',
+                    label = 'Shield Color',
                     name = 'damageAbsorbColor',
                     currentValue = function()
                         return ufCore:GetValueForUnit('general', 'damageAbsorbColor')
@@ -473,7 +473,7 @@ for _, menu in ipairs(generalOption.menu) do
             colorFields('health', 'customHealthColor', 'Custom Color', function() end, 25,
                 function() return generalGet('useCustomHealthColor') end))
         EXUI.utils.insertAfterField(options, 'useCustomBackdropColor',
-            colorFields('health', 'customBackdropColor', 'Custom Backdrop Color', function() end, 25,
+            colorFields('health', 'customBackdropColor', 'Custom Background Color', function() end, 25,
                 function() return generalGet('useCustomBackdropColor') end))
         local healthColors = healthCurveFields()
         table.insert(healthColors, healthColorGroup('class', 'Class Colors'))

@@ -121,10 +121,6 @@ raidToolsModule.GetName = function(self)
     return 'Raid Tools'
 end
 
-raidToolsModule.GetCategory = function(self)
-    return 'Quality of Life'
-end
-
 raidToolsModule.GetOrder = function(self)
     return 10
 end
@@ -209,7 +205,7 @@ raidToolsModule.GetSplitViewItems = function(self)
         },
         {
             ID = 'encounterTimer',
-            label = 'Encounter Timer',
+            label = 'Fight Timer',
         }
     }
     for _, item in ipairs(items) do
@@ -1483,7 +1479,7 @@ raidToolsModule.CreateEncounterTimer = function(self)
     end
     frame:SetScript('OnEvent', frame.OnEvent)
 
-    editor:RegisterFrameForEditor(frame, EXUI.L['Encounter Timer'], function(frame)
+    editor:RegisterFrameForEditor(frame, EXUI.L['Fight Timer'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         data:SetDataByKey('encounterTimerAnchor', point)
         data:SetDataByKey('encounterTimerRelativePoint', relativePoint)

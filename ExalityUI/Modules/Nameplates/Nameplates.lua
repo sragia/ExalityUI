@@ -38,15 +38,15 @@ nameplates.Init = function(self)
         end
     end)
     for order, target in ipairs({
-        { 'np-frames', 'Nameplates', 'frameStyle' },
-        { 'np-castbars', 'Nameplate Cast Bars', 'castbarStyle' },
+        { id = 'np-frames', label = 'Nameplates', key = 'frameStyle' },
+        { id = 'np-castbars', label = 'Nameplate Cast Bars', key = 'castbarStyle' },
     }) do
-        styles:RegisterTarget(target[1], {
-            label = target[2],
+        styles:RegisterTarget(target.id, {
+            label = target.label,
             order = 10 + order,
-            get = function() return npCore:GetValue(target[3]) end,
+            get = function() return npCore:GetValue(target.key) end,
             set = function(styleID)
-                npCore:SetValue(target[3], styleID)
+                npCore:SetValue(target.key, styleID)
                 if self.enabled then
                     npCore:UpdateAllPlates()
                 end

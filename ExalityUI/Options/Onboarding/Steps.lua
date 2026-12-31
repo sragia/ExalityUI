@@ -685,10 +685,10 @@ steps.LIST = {
     },
     {
         id = 'frames',
-        label = function() return L['Unit Frames'] end,
+        label = function() return L['Player & Group'] end,
         title = function() return L['Where do your unit frames go?'] end,
         tip = function() return L['Frames hold more than health'] end,
-        tipText = function() return L['Portraits, custom texts, auras and cast bars are set for each unit on the Unit Frames page.'] end,
+        tipText = function() return L['Portraits, custom texts, buffs and cast bars are set for each frame on the Player & Group page.'] end,
         summary = function()
             return wizard.pending.features.unitFrames and picked(FRAMES) or L['Keep Blizzard\'s']
         end,
@@ -855,7 +855,7 @@ steps.LIST = {
         id = 'auras',
         label = function() return L['Auras'] end,
         title = function() return L['Which auras matter to you?'] end,
-        tip = function() return L['Each of these is an Aura Display'] end,
+        tip = function() return L['You find these under Buffs & Debuffs'] end,
         tipText = function() return L['Make your own for any unit, with filters by type, spell or who cast it.'] end,
         summary = function()
             local count = 0
@@ -889,7 +889,7 @@ steps.LIST = {
         label = function() return L['Nameplates'] end,
         title = function() return L['How should nameplates look?'] end,
         tip = function() return L['Colors tell you more'] end,
-        tipText = function() return L['Bosses, casters, quest targets and others can each have a color. Auras on nameplates are Aura Displays too.'] end,
+        tipText = function() return L['Bosses, casters, quest targets and others can each have a color. The buffs and debuffs shown on nameplates have their own settings there.'] end,
         summary = function()
             return wizard.pending.features.nameplates and picked(PLATE_COLORS) or L['Keep Blizzard\'s']
         end,
@@ -982,7 +982,7 @@ steps.LIST = {
         label = function() return L['Info Bars'] end,
         title = function() return L['Anything along the edges?'] end,
         tip = function() return L['Info texts are data brokers'] end,
-        tipText = function() return L['Other addons can add their own, like durability or mail. Place them on the Data Brokers page.'] end,
+        tipText = function() return L['Other addons can add their own, like durability or mail. Place them on the Info Texts page.'] end,
         summary = function()
             local parts = {}
             if wizard.pending.features.xpBar then

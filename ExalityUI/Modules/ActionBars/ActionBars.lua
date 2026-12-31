@@ -136,7 +136,7 @@ actionBars.GetSplitViewItems = function(self)
         table.insert(items, { ID = barId, label = definitions:Get(barId).label })
     end
     table.insert(items, { type = 'category', label = L['Menu & Bags'], spacingAbove = 8 })
-    table.insert(items, { ID = 'microMenu', label = 'Micro Menu' })
+    table.insert(items, { ID = 'microMenu', label = 'Game Menu Buttons' })
     table.insert(items, { ID = 'bags', label = 'Bag Bar' })
     return items
 end

@@ -324,7 +324,7 @@ function displayOptions:GetOptions(displayID)
             },
             {
                 type = 'range',
-                label = 'Faded Alpha',
+                label = 'Faded Opacity',
                 name = 'fadedAlpha',
                 tooltip = { text = 'Opacity when empty or full. Set to 0 to hide completely.' },
                 min = 0,

@@ -298,7 +298,7 @@ function generalOptions:GetOptions()
         },
         {
             type = 'toggle',
-            label = 'Hide On Encounter',
+            label = 'Hide in Boss Fights',
             name = 'hideOnEncounter',
             depends = enabled,
             onChange = function(value)
@@ -350,7 +350,7 @@ function generalOptions:GetOptions()
         },
         {
             type = 'toggle',
-            label = 'Show Category Filter Chips',
+            label = 'Show Filter Buttons',
             name = 'showCategoryChips',
             depends = enabled,
             onChange = function(value)

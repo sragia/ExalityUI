@@ -76,7 +76,7 @@ core:AddOption({
             }
         },
         {
-            name = 'Absorbs',
+            name = 'Shields',
             id = 'absorbs',
             options = {
                 function()
@@ -120,12 +120,12 @@ core:AddOption({
             }
         },
         {
-            name = 'Auras',
+            name = 'Buffs & Debuffs',
             id = 'auras',
             options = {
                 {
                     type = 'button',
-                    label = 'Open Aura Editor',
+                    label = 'Set Up Buffs & Debuffs',
                     name = 'openAuraEditor',
                     width = 100,
                     color = { 249 / 255, 95 / 255, 9 / 255, 1 },
@@ -136,7 +136,7 @@ core:AddOption({
             }
         },
         {
-            name = 'Marker Icon',
+            name = 'Raid Marker',
             id = 'markericon',
             allowPreview = true,
             options = {

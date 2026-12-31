@@ -14,7 +14,7 @@ absorbs.GetOptions = function(self, unit)
     return {
         {
             type = 'title',
-            label = 'Damage Absorb',
+            label = 'Shields',
             width = 100
         },
         {
@@ -33,7 +33,7 @@ absorbs.GetOptions = function(self, unit)
         },
         {
             type = 'dropdown',
-            label = 'Show Damage Absorb',
+            label = 'Shield Position',
             name = 'damageAbsorbShowAt',
             getOptions = function()
                 return {
@@ -57,7 +57,7 @@ absorbs.GetOptions = function(self, unit)
         },
         {
             type = 'toggle',
-            label = 'Show Over Damage Absorb Indicator',
+            label = 'Mark Larger Shields',
             name = 'damageAbsorbShowOverIndicator',
             depends = function()
                 return core:GetValueForUnit(unit, 'damageAbsorbEnable') and
@@ -93,7 +93,7 @@ absorbs.GetOptions = function(self, unit)
         },
         {
             type = 'toggle',
-            label = 'Show Over Heal Absorb Indicator',
+            label = 'Mark Larger Heal Absorbs',
             name = 'healAbsorbShowOverIndicator',
             depends = function()
                 return core:GetValueForUnit(unit, 'healAbsorbEnable')

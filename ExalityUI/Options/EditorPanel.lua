@@ -268,7 +268,7 @@ local function rebuild(panel, entry)
     stack.y = stack.y - 18
     panel.module:SetShown(page ~= nil)
     if page then
-        panel.module:SetText(L[page.module])
+        panel.module:SetText(EXUI:GetModule('options-catalog'):GetLabel(page.module))
         stack:Add(LABEL_HEIGHT, ROW_GAP, panel.module)
     end
 

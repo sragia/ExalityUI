@@ -18,7 +18,7 @@ local textOptions = EXUI:GetModule('damage-meters-text-options')
 local TEXT_SECTIONS = {
     { key = 'name', label = 'Name' },
     { key = 'value', label = 'Value', collapsed = true },
-    { key = 'secondary', label = 'Secondary', collapsed = true },
+    { key = 'secondary', label = 'Second Value', collapsed = true },
     { key = 'percent', label = 'Percent', collapsed = true },
 }
 

@@ -621,7 +621,7 @@ function core:GetSectionTabs(itemId)
     return {
         { ID = 'general', label = 'General' },
         { ID = 'display', label = 'Display' },
-        { ID = 'load', label = 'Load' },
+        { ID = 'load', label = 'Who & Where' },
     }
 end
 
@@ -644,12 +644,12 @@ function core:GetOptions(currTabID, currItemID)
         return {
             {
                 type = 'description',
-                label = 'No resource displays yet.',
+                label = 'No resource bars yet.',
                 width = 100,
             },
             {
                 type = 'button',
-                label = 'Create Resource Display',
+                label = 'Create Resource Bar',
                 name = 'emptyCreate',
                 width = 50,
                 onClick = createAndSelectDisplay,

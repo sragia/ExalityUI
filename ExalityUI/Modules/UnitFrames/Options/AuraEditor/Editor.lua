@@ -49,10 +49,10 @@ editor._suppressItemChange = false
 editor._suppressUnitChange = false
 
 local SECTION_TABS = {
-    { ID = 'container', label = 'Container' },
-    { ID = 'visual', label = 'Visual' },
+    { ID = 'container', label = 'General' },
+    { ID = 'visual', label = 'Appearance' },
     { ID = 'conditions', label = 'Conditions' },
-    { ID = 'load', label = 'Load' },
+    { ID = 'load', label = 'Who & Where' },
 }
 
 function editor:CreateWindow()

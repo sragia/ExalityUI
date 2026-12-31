@@ -9,11 +9,11 @@ local L = EXUI.L
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
+---@class EXUIOptionsCatalog
+local catalog = EXUI:GetModule('options-catalog')
+
 ---@class EXUIOptionsNavIcons
 local navIcons = EXUI:GetModule('options-nav-icons')
-
----@class EXUIOptionsModuleInfo
-local moduleInfo = EXUI:GetModule('options-module-info')
 
 ---@class ExalityFramesPanelFrame
 local panel = EXFrames:GetFrame('panel-frame')
@@ -34,16 +34,10 @@ optionsModuleSelector.flyoutItems = nil
 optionsModuleSelector.flyoutAnchor = nil
 optionsModuleSelector.flyoutClickCatcher = nil
 
-local categoryItems = {
-    {
-        name = 'Quality of Life',
-        order = 80
-    }
-}
-
 local COMPACT_GAP = 3
+local ITEM_HEIGHT = 26
 local ITEM_GAP = 2
-local CATEGORY_TOP_GAP = 14
+local CATEGORY_TOP_GAP = 10
 local CATEGORY_AFTER_GAP = 2
 local CATEGORY_HEADER_HEIGHT = 16
 local CATEGORY_TITLE_BLEND = 0.42
@@ -79,7 +73,7 @@ local function CreateCategoryHeader(parent, name)
     text:SetTextColor(unpack(CategoryTitleColor()))
     text:SetPoint('LEFT', LABEL_LEFT, 0)
     text:SetJustifyH('LEFT')
-    text:SetText(L[name])
+    text:SetText(name)
     header.label = text
 
     return header
@@ -128,12 +122,19 @@ end
 ---What the module is, right of its sidebar entry. The compact sidebar shows no names, so they go first.
 optionsModuleSelector.ShowTooltip = function(self, item)
     local module = item._navModule
-    local text = module and moduleInfo:GetDescription(module.name)
-    if self.isCompact and module then
-        text = text and L[module.name] .. '\n' .. text or L[module.name]
+    if not module then
+        return
+    end
+    local text, formerName = catalog:GetTooltip(module.name)
+    if self.isCompact then
+        local label = catalog:GetLabel(module.name)
+        text = text and label .. '\n' .. text or label
     end
     if not text then
         return
+    end
+    if formerName then
+        text = text .. '\n' .. formerName
     end
     if not self.tooltip then
         self.tooltip = EXFrames:GetFrame('tooltip'):Get({ text = '' })
@@ -172,6 +173,11 @@ local function AddTooltip(item)
     item.main:HookScript('OnLeave', hide)
     item.main:HookScript('OnClick', hide)
     item.main:HookScript('OnHide', hide)
+end
+
+local function ApplyItemHeight(item)
+    item:SetHeight(ITEM_HEIGHT)
+    item.main:SetHeight(ITEM_HEIGHT)
 end
 
 optionsModuleSelector.Init = function(self)
@@ -353,7 +359,7 @@ optionsModuleSelector.ToggleFlyout = function(self, anchorItem)
         local item = EXFrames:GetFrame('menu-item'):Create(flyout)
         item._navModule = nil
         item:SetIcon(navIcons:Get(sub.name, sub.data))
-        item:SetText(L[sub.name])
+        item:SetText(catalog:GetLabel(sub.name))
         item:SetData(sub.data)
         item:SetCompact(true)
         item:SetOnClick(function(clicked)
@@ -378,9 +384,10 @@ end
 optionsModuleSelector.ConfigureItem = function(self, item, module)
     item._navModule = module
     item:SetIcon(navIcons:Get(module.name, module.data))
-    item:SetText(L[module.name])
+    item:SetText(catalog:GetLabel(module.name))
     AddTooltip(item)
     item:SetLabelInset(LABEL_LEFT)
+    ApplyItemHeight(item)
     item:SetExpandable(false)
     item:SetOnClick(module.onClick)
     item:SetData(module.data)
@@ -390,6 +397,7 @@ end
 optionsModuleSelector.RestoreExpandedItem = function(self, item, module)
     item:SetOnClick(nil)
     item:SetExpandable(false)
+    ApplyItemHeight(item)
     item:SetOnClick(module.onClick)
     item:SetData(module.data)
     item:SetSelected(optionsController.selectedModule)
@@ -438,21 +446,25 @@ optionsModuleSelector.SetCompactMode = function(self, compact)
 end
 
 optionsModuleSelector.BuildNavList = function(self)
-    local tree = self:BuildTree()
+    local modules = optionsController:GetAllModules()
     local list = {}
-
-    for _, node in EXUI.utils.spairs(tree, function(t, a, b) return t[a].order < t[b].order end) do
-        if (node.subMenu and #node.subMenu > 0) then
-            table.insert(list, { kind = 'category', name = node.name })
-            table.sort(node.subMenu, function(a, b) return a.order < b.order end)
-            for _, sub in ipairs(node.subMenu) do
-                table.insert(list, { kind = 'item', module = sub })
-            end
-        elseif (node.data) then
-            table.insert(list, { kind = 'item', module = node })
+    for _, group in ipairs(catalog:GetGroups(modules)) do
+        if group.label then
+            table.insert(list, { kind = 'category', name = group.label })
+        end
+        for _, name in ipairs(group.modules) do
+            table.insert(list, {
+                kind = 'item',
+                module = {
+                    name = name,
+                    data = modules[name].module,
+                    onClick = function(item)
+                        optionsController:SetSelectedModule(item.data:GetName())
+                    end,
+                },
+            })
         end
     end
-
     return list
 end
 
@@ -478,46 +490,4 @@ optionsModuleSelector.Populate = function(self)
     end
 
     self:Relayout()
-end
-
-optionsModuleSelector.BuildTree = function(self)
-    local tree = {}
-    for _, category in pairs(categoryItems) do
-        tree[category.name] = {
-            order = category.order,
-            name = category.name,
-            subMenu = {}
-        }
-    end
-    local modules = optionsController:GetAllModules()
-    for _, module in pairs(modules) do
-        if (module.module.hideFromMenu) then
-            -- Opened from elsewhere, e.g. a footer link
-        elseif (module.module.GetCategory) then
-            local category = module.module:GetCategory()
-            if (tree[category]) then
-                table.insert(tree[category].subMenu, {
-                    order = module.module:GetOrder(),
-                    name = module.module:GetName(),
-                    isExpandable = false,
-                    data = module.module,
-                    onClick = function(self)
-                        optionsController:SetSelectedModule(self.data:GetName())
-                    end
-                })
-            end
-        else
-            tree[module.module:GetName()] = {
-                order = module.module:GetOrder(),
-                name = module.module:GetName(),
-                isExpandable = false,
-                data = module.module,
-                onClick = function(self)
-                    optionsController:SetSelectedModule(self.data:GetName())
-                end
-            }
-        end
-    end
-
-    return tree
 end

@@ -240,7 +240,7 @@ function generalOptions:GetOptions()
         },
         {
             type = 'toggle',
-            label = 'Hide Objective Tracker During M+',
+            label = 'Hide Quest Tracker in Mythic+',
             name = 'hideObjectiveTracker',
             depends = function()
                 return selfModule.Data:GetValue('enable')
@@ -256,7 +256,7 @@ function generalOptions:GetOptions()
         },
         {
             type = 'title',
-            label = 'Splits',
+            label = 'Compare with Best Times',
             width = 100,
             depends = function()
                 return selfModule.Data:GetValue('enable')
@@ -264,7 +264,7 @@ function generalOptions:GetOptions()
         },
         {
             type = 'toggle',
-            label = 'Show Split Comparison',
+            label = 'Show Time Difference',
             name = 'showSplitComparison',
             depends = function()
                 return selfModule.Data:GetValue('enable')

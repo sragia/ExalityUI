@@ -257,7 +257,7 @@ statusBar.GetOptions = function(self, displayID)
         },
         {
             type = 'toggle',
-            label = 'Resource Color Curve',
+            label = 'Color by Amount',
             name = 'resourceColorCurveEnabled',
             tooltip = { text = 'Change the bar color with how full the resource is, using the color points below.' },
             currentValue = function()

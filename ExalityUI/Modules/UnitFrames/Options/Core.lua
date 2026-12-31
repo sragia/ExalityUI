@@ -26,7 +26,7 @@ local ELEMENT_GROUPS = {
     { label = 'Bars', ids = { 'power', 'castbar', 'absorbs' } },
     { label = 'Texts', ids = { 'name', 'health', 'healthperc', 'customtexts' } },
     {
-        label = 'Auras & Icons',
+        label = 'Buffs & Icons',
         ids = {
             'auras', 'dispeloverlay', 'portrait', 'markericon', 'raidroles', 'grouproleindicator', 'combatindicator',
             'offline', 'resurrectindicator', 'summonindicator', 'phaseindicator',
@@ -182,7 +182,7 @@ core.GetSplitViewItems = function(self)
     for _, item in ipairs(tab.menu) do
         local entry = {
             ID = item.id,
-            label = item.name,
+            label = L[item.name],
             contextMenuItems = clipboard:GetItemMenu(tab, item),
         }
         if item.allowPreview then

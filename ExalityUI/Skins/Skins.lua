@@ -21,14 +21,14 @@ skins.list = {
     { key = 'PVEFrame',         label = 'Group Finder' },
     {
         key = 'BuffFrame',
-        label = 'Hide Buff/Debuff Frames',
+        label = 'Hide Blizzard\'s Buffs & Debuffs',
         defaultEnabled = false,
         tooltip =
-        'Hides Blizzard\'s default player buff and debuff frames. Enable this only if you replace them with your own Aura Displays.',
+        'Hides the buffs and debuffs that Blizzard shows next to the minimap. Turn this on only if you replace them on the Buffs & Debuffs page.',
     },
     {
         key = 'CooldownViewer',
-        label = 'Hide Cooldown Manager',
+        label = 'Hide Blizzard\'s Cooldown Manager',
         defaultEnabled = false,
         tooltip =
         'Hides Blizzard\'s Cooldown Manager. It keeps running in the background, so ExalityUI\'s Cooldown Manager can still read aura and cooldown states from it.',

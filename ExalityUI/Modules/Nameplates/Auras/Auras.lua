@@ -28,6 +28,10 @@ npAuras.skipScreenPosition = true
 function npAuras:Init()
     self:EnsureDB()
     EXUI:GetModule('np-auras-preview'):Init()
+    EXUI:GetModule('aura-displays-button-style'):RegisterStyleTarget('np-auras', self, {
+        label = 'Nameplate Buffs & Debuffs',
+        order = 13,
+    })
 end
 
 function npAuras:GetDB()

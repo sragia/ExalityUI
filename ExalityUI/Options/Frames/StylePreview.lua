@@ -67,6 +67,38 @@ local function CreateBar(sample, value)
     return bar
 end
 
+local function CreateIcon(sample)
+    sample.state.isIcon = true
+    local icon = sample:CreateTexture(nil, 'ARTWORK')
+    icon:SetAllPoints()
+    icon:SetTexture(PREVIEW_ICON)
+    EXUI.utils.zoomIcon(icon)
+    sample.icon = icon
+end
+
+---A bar or an icon that ApplyStyle can shape.
+stylePreview.CreateBarSample = function(self, parent, width, height, value)
+    local sample = CreateSample(parent, width, height)
+    CreateBar(sample, value)
+    return sample
+end
+
+stylePreview.CreateIconSample = function(self, parent, size)
+    local sample = CreateSample(parent, size, size)
+    CreateIcon(sample)
+    return sample
+end
+
+stylePreview.ApplyStyle = function(self, sample, styleID)
+    local shape = EXUI:GetModule('uf-element-shape')
+    local enabled = shape:SelectStyle(sample.state, styleID)
+    if sample.bar then
+        shape:SetBarMasked(sample.state, sample.bar, enabled)
+    end
+    shape:SetMasked(sample.state, sample.icon, enabled)
+    sample.state.Border:SetShown(enabled)
+end
+
 stylePreview.CreateHost = function(self, window)
     local host = CreateFrame('Frame', nil, UIParent)
     host:SetSize(WIDTH, HEIGHT)
@@ -90,23 +122,15 @@ stylePreview.CreateHost = function(self, window)
     title:SetPoint('TOP', 0, -10)
     title:SetText(L['Preview'])
 
-    host.Frame = CreateSample(content, 200, 40)
-    CreateBar(host.Frame, 0.7)
+    host.Frame = self:CreateBarSample(content, 200, 40, 0.7)
     host.Frame:SetPoint('TOP', 0, -50)
     CreateLabel(content, host.Frame, 'Unit Frame')
 
-    host.Icon = CreateSample(content, 40, 40)
-    host.Icon.state.isIcon = true
-    local icon = host.Icon:CreateTexture(nil, 'ARTWORK')
-    icon:SetAllPoints()
-    icon:SetTexture(PREVIEW_ICON)
-    EXUI.utils.zoomIcon(icon)
-    host.Icon.icon = icon
+    host.Icon = self:CreateIconSample(content, 40)
     host.Icon:SetPoint('TOP', host.Frame, 'BOTTOM', 0, -50)
     CreateLabel(content, host.Icon, 'Icon')
 
-    host.Plate = CreateSample(content, 200, 24)
-    CreateBar(host.Plate, 0.45)
+    host.Plate = self:CreateBarSample(content, 200, 24, 0.45)
     host.Plate:SetPoint('TOP', host.Icon, 'BOTTOM', 0, -60)
     CreateLabel(content, host.Plate, 'Targeted Nameplate')
 
@@ -126,16 +150,9 @@ stylePreview.Refresh = function(self)
     if not host or not host:IsShown() then
         return
     end
-    local shape = EXUI:GetModule('uf-element-shape')
     local styleID = self.styleID
-
     for _, sample in ipairs({ host.Frame, host.Icon, host.Plate }) do
-        local enabled = shape:SelectStyle(sample.state, styleID)
-        if sample.bar then
-            shape:SetBarMasked(sample.state, sample.bar, enabled)
-        end
-        shape:SetMasked(sample.state, sample.icon, enabled)
-        sample.state.Border:SetShown(enabled)
+        self:ApplyStyle(sample, styleID)
     end
 
     EXUI:GetModule('np-element-target-highlight'):ApplyGlow(host.Plate, host.Plate, styleID, GLOW_COLOR)

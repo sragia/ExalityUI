@@ -15,15 +15,26 @@ function behavior:GetMenu()
             options = function()
                 local behindDistance = helpers.CVarRange('Target Behind Distance', 'targetBehindMaxDistance', 0, 60, 1, 50)
                 behindDistance.advanced = true
-                local occludedAlpha = helpers.CVarRange('Occluded Alpha', 'occludedAlphaMult', 0, 1, 0.05, 25)
+                local occludedAlpha = helpers.CVarRange('Opacity Behind Walls', 'occludedAlphaMult', 0, 1, 0.05, 25)
                 occludedAlpha.tooltip = { text = 'Opacity of nameplates for units out of line of sight, for example behind a wall.' }
+                local offscreen = helpers.CVarToggle('Show Off-screen', 'showOffscreen')
+                offscreen.tooltip = UNIT_NAMEPLATES_SHOW_OFFSCREEN_TOOLTIP and { text = UNIT_NAMEPLATES_SHOW_OFFSCREEN_TOOLTIP }
+                local targetRadial = helpers.CVarDropdown('Target Radial', 'targetRadialPosition', function()
+                    return {
+                        [0] = 'Off',
+                        [1] = 'Target only',
+                        [2] = 'All in combat',
+                    }
+                end, 50)
+                targetRadial.advanced = true
+                targetRadial.tooltip = { text = 'Blizzard\'s setting nameplateTargetRadialPosition.' }
                 return {
                     { type = 'title', label = 'Visibility', width = 100 },
                     helpers.CVarToggle('Always Show Nameplates', 'showAll'),
                     { type = 'title', label = 'Enemy', width = 100, size = 14 },
                     helpers.CVarToggle('Enemies', 'showEnemies', 33),
                     helpers.CVarToggle('Minions', 'showEnemyMinions', 33),
-                    helpers.CVarToggle('Minor', 'showEnemyMinus', 33),
+                    helpers.CVarToggle('Weak Enemies', 'showEnemyMinus', 33),
                     helpers.CVarToggle('Pets', 'showEnemyPets', 33),
                     helpers.CVarToggle('Guardians', 'showEnemyGuardians', 33),
                     helpers.CVarToggle('Totems', 'showEnemyTotems', 33),
@@ -37,14 +48,8 @@ function behavior:GetMenu()
                     helpers.CVarRange('Overlap Horizontal', 'overlapH', 0.1, 3, 0.05, 50),
                     helpers.CVarRange('Overlap Vertical', 'overlapV', 0.1, 3, 0.05, 50),
                     { type = 'title', label = 'Off-screen', width = 100 },
-                    helpers.CVarToggle('Show Off-screen', 'showOffscreen'),
-                    helpers.CVarDropdown('Target Radial', 'targetRadialPosition', function()
-                        return {
-                            [0] = 'Off',
-                            [1] = 'Target only',
-                            [2] = 'All in combat',
-                        }
-                    end, 50),
+                    offscreen,
+                    targetRadial,
                     behindDistance,
                     { type = 'title', label = 'Distance', width = 100 },
                     helpers.CVarRange('NPC Distance', 'maxDistance', 1, 100, 1, 50),

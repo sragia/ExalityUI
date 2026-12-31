@@ -470,7 +470,7 @@ end
 
 local function moduleTiles()
     local tiles = {}
-    local moduleInfo = EXUI:GetModule('options-module-info')
+    local catalog = EXUI:GetModule('options-catalog')
     local navIcons = EXUI:GetModule('options-nav-icons')
     for _, entry in ipairs(EXUI:GetModule('options-module-selector'):BuildNavList()) do
         local module = entry.kind == 'item' and entry.module.data
@@ -480,8 +480,8 @@ local function moduleTiles()
             table.insert(tiles, {
                 type = 'module-tile',
                 name = 'module' .. name,
-                label = name,
-                description = moduleInfo:GetDescription(name),
+                label = catalog:GetPlainName(name),
+                description = (catalog:GetTooltip(name)),
                 icon = navIcons:Get(name, module),
                 toggle = module.GetModuleToggle and module:GetModuleToggle() or nil,
                 status = on and L['%d of %d on']:format(on, total) or nil,

@@ -530,7 +530,7 @@ function helpers:GradientFields(displayID, prefix, textureKey, previewColor)
         function(key) return RDCore:GetValueForDisplay(displayID, key) end,
         function(key, value) RDCore:UpdateValueForDisplay(displayID, key, value) end,
         {
-            label = 'Fill',
+            label = 'Bar Fill',
             texture = function() return RDCore:GetValueForDisplay(displayID, textureKey) end,
             previewColor = previewColor,
             onChange = function() RDCore:RefreshDisplayByID(displayID) end,

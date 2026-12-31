@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUINameplatesOptions
 local options = EXUI:GetModule('np-options')
 
@@ -14,8 +16,8 @@ local TABS = {
     { id = 'health', name = 'Health', module = 'np-options-health' },
     { id = 'castbar', name = 'Cast Bar', module = 'np-options-cast-bar' },
     { id = 'texts', name = 'Texts', module = 'np-options-texts' },
-    { id = 'indicators', name = 'Indicators', module = 'np-options-indicators' },
-    { id = 'auras', name = 'Auras', module = 'np-options-auras' },
+    { id = 'indicators', name = 'Highlights', module = 'np-options-indicators' },
+    { id = 'auras', name = 'Buffs & Debuffs', module = 'np-options-auras' },
 }
 
 options.tabs = nil
@@ -88,7 +90,7 @@ function options:GetSplitViewItems()
     local driver = EXUI:GetModule('np-driver')
     local items = {}
     for _, item in ipairs(menu) do
-        local entry = { ID = item.id, label = item.name }
+        local entry = { ID = item.id, label = L[item.name] }
         if item.id == 'hitbox' then
             entry.preview = {
                 enabled = driver.hitBoxPreview and true or false,

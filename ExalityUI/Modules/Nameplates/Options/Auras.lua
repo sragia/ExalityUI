@@ -14,7 +14,7 @@ function auras:GetMenu()
                     {
                         type = 'button',
                         name = 'openAuraEditor',
-                        label = 'Open Aura Editor',
+                        label = 'Set Up Buffs & Debuffs',
                         width = 50,
                         color = { 249 / 255, 95 / 255, 9 / 255, 1 },
                         onClick = function()

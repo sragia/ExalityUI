@@ -1931,6 +1931,38 @@ local function invalidateHardSignatures()
     end
 end
 
+-- Makes the icon style of every group in an aura module a style target. Groups shown as bars have no icon style.
+-- def: label, order
+---@param module { GetDB: function, SaveDB: function, RefreshAll: function }
+function buttonStyle:RegisterStyleTarget(id, module, def)
+    local styles = EXUI:GetModule('styles')
+    local function forEachIconGroup(callback)
+        for _, display in pairs(module:GetDB().displays or {}) do
+            for _, group in pairs(display.groups or {}) do
+                if group.visual and group.visual.displayStyle ~= 'bar' then
+                    callback(group.visual)
+                end
+            end
+        end
+    end
+    def.get = function()
+        local shared
+        forEachIconGroup(function(visual)
+            local style = visual.iconStyle or styles.NONE
+            shared = (shared == nil or shared == style) and style or styles.MIXED
+        end)
+        return shared
+    end
+    def.set = function(styleID)
+        forEachIconGroup(function(visual)
+            visual.iconStyle = styleID
+        end)
+        module:SaveDB(module:GetDB())
+        module:RefreshAll()
+    end
+    styles:RegisterTarget(id, def)
+end
+
 -- Shaped icons are set up with their containers, so a style change rebuilds them.
 EXUI:GetModule('styles'):RegisterCallback(function()
     buttonStyle:InvalidateStyleSignatures()

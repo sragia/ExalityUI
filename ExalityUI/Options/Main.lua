@@ -15,8 +15,8 @@ local optionsModuleSelector = EXUI:GetModule('options-module-selector')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
----@class EXUIOptionsModuleInfo
-local moduleInfo = EXUI:GetModule('options-module-info')
+---@class EXUIOptionsCatalog
+local catalog = EXUI:GetModule('options-catalog')
 
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
@@ -163,9 +163,9 @@ optionsMain.UpdateNavToggleLayout = function(self)
     self:UpdateNavToggleIcon()
 end
 
-optionsMain.SetPageTitle = function(self, title)
+optionsMain.SetPageTitle = function(self, moduleName)
     if self.window then
-        self.window:SetTitle(title and L[title] or '')
+        self.window:SetTitle(moduleName and optionsController:GetDisplayName(moduleName) or '')
         self:UpdatePageHint()
     end
 end
@@ -185,7 +185,7 @@ optionsMain.UpdatePageHint = function(self)
         window.exuiPageHint = hint
     end
     local isSimple = data:GetOptionsMode() == 'simple'
-    hint:SetText(isSimple and moduleInfo:GetDescription(optionsController:GetSelectedModuleName()) or '')
+    hint:SetText(isSimple and catalog:GetTooltip(optionsController:GetSelectedModuleName()) or '')
 end
 
 optionsMain.GetScale = function(self)
@@ -472,7 +472,7 @@ optionsMain.CreateWindow = function(self)
 
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = LAYOUT.window,
-        title = L[optionsController:GetSelectedModuleName() or 'General'],
+        title = optionsController:GetDisplayName(optionsController:GetSelectedModuleName()),
         versionBottom = true,
         onVersionClick = function()
             changelog:Show()
@@ -533,12 +533,6 @@ optionsMain.CreateWindow = function(self)
         label = L['Setup'],
         onClick = function()
             EXUI:GetModule('onboarding'):Show()
-        end,
-    })
-    window:AddFooterLink({
-        label = L['Styles'],
-        onClick = function()
-            EXUI:GetModule('styles-options'):Open()
         end,
     })
     self:CreateModeToggle(window)

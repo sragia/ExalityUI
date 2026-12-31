@@ -11,6 +11,9 @@ local LSM = LibStub('LibSharedMedia-3.0')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+---@class EXUIOptionsCatalog
+local catalog = EXUI:GetModule('options-catalog')
+
 ---@class EXUIStylesTypography
 local typography = EXUI:GetModule('styles-typography')
 
@@ -133,7 +136,8 @@ local function apply(kind)
         return
     end
     local ids, all = checkedTargets(kind)
-    local fromName = current.from ~= ALL and current.from or nil
+    -- Simple mode has no From dropdown
+    local fromName = optionsFields:IsAdvancedMode() and current.from ~= ALL and current.from or nil
     local changed = typography:Apply(kind, current.pick, not all and ids or nil, fromName)
     current.from = ALL
     optionsFields:RefreshItemList()
@@ -149,7 +153,7 @@ end
 local function usageFields(kind)
     local total, counts = typography:Scan(kind)
     local fields = {
-        { type = 'title', label = L['Current Usage'], width = 100, size = 14 },
+        { type = 'title', label = L['Current Usage'], width = 100, size = 14, advanced = true },
     }
     if total == 0 then
         table.insert(fields, { type = 'description', label = L['No settings found.'], width = 100 })
@@ -169,6 +173,10 @@ end
 local function pickerFields(kind)
     local current = getState(kind)
     local isFont = kind == typography.KIND_FONT
+    local pickLabel = isFont and L['Font'] or L['Bar Texture']
+    if optionsFields:IsAdvancedMode() then
+        pickLabel = L['To']
+    end
     return {
         { type = 'title', label = L['Replace'], width = 100, size = 14 },
         {
@@ -176,6 +184,7 @@ local function pickerFields(kind)
             label = L['From'],
             name = 'media-from',
             width = 50,
+            advanced = true,
             getOptions = function()
                 local _, counts = typography:Scan(kind)
                 local options = {
@@ -195,7 +204,7 @@ local function pickerFields(kind)
         },
         {
             type = 'dropdown',
-            label = L['To'],
+            label = pickLabel,
             name = 'media-to',
             width = 50,
             advanced = false,
@@ -221,7 +230,7 @@ end
 local function targetFields(kind)
     local current = getState(kind)
     local fields = {
-        { type = 'title', label = L['Modules'], width = 100, size = 14 },
+        { type = 'title', label = L['Where to Use It'], width = 100, size = 14 },
         {
             type = 'button',
             label = L['Select All'],
@@ -246,12 +255,14 @@ local function targetFields(kind)
         },
         { type = 'spacer', width = 50 },
     }
+    local showCount = optionsFields:IsAdvancedMode()
     for _, target in ipairs(typography:GetTargets()) do
         local count = typography:Scan(kind, { target.id })
+        local name = catalog:GetLabel(target.name)
         if count > 0 then
             table.insert(fields, {
                 type = 'checkbox',
-                label = string.format('%s (%d)', L[target.name], count),
+                label = showCount and string.format('%s (%d)', name, count) or name,
                 name = 'media-target-' .. target.id,
                 width = 33,
                 currentValue = function()
