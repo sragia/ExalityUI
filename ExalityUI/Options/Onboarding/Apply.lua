@@ -517,11 +517,16 @@ local function saveTargetBars(ufAuras, choices, target)
         showSpellName = true,
         spellNameAnchorPoint = 'LEFT',
         spellNameRelativePoint = 'LEFT',
-        spellNameXOff = height + 4,
+        spellNameXOff = 4,
         spellNameYOff = 0,
         durationAnchorPoint = 'RIGHT',
         durationRelativePoint = 'RIGHT',
         durationXOff = -4,
+        -- In the corner of the icon, which is left of the bar
+        stackAnchorPoint = 'BOTTOMRIGHT',
+        stackRelativePoint = 'BOTTOMLEFT',
+        stackXOff = 0,
+        stackYOff = 0,
     }
     for groupID in pairs(ufAuras:GetDisplay(TARGET_DEBUFFS_ID).groups) do
         ufAuras:UpdateGroupConditions(TARGET_DEBUFFS_ID, groupID, 'maxFrameCount', MAX_TARGET_BARS)
@@ -759,14 +764,19 @@ end
 apply.Save = function(self, pending, context)
     local choices = pending.choices
     local pieces, shown = {}, {}
+    local trackerRoom = math.huge
     context.keepAbsent = true
     for _, group in ipairs({ 'raid40', 'solo', 'party', 'raid' }) do
         for _, piece in ipairs(layout:Build(choices, context, group)) do
             pieces[piece.id] = piece
             table.insert(shown, piece)
+            trackerRoom = math.min(trackerRoom, piece.maxHeight or trackerRoom)
         end
     end
     context.keepAbsent = nil
+    if pieces.tracker then
+        pieces.tracker.maxHeight = trackerRoom
+    end
     if context.features.unitFrames then
         saveUnitFrames(choices, context, pieces)
     end

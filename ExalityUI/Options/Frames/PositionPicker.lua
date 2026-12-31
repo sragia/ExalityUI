@@ -687,6 +687,13 @@ local function configure(f)
         self:Refresh()
     end
 
+    -- A slider that is held while the window closes never gets its mouse up.
+    f:SetScript('OnHide', function(self)
+        for _, slider in pairs(self.sliders) do
+            slider.isDragging = false
+        end
+    end)
+
     f.Destroy = function(self)
         positionPicker.pool:Release(self)
     end

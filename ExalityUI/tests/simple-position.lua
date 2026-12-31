@@ -386,6 +386,10 @@ test('position: sliders move further than the arrows and follow them', function(
     assertEquals('LEFT', store.point)
     Click(widget.nudges[4])
     assertEquals(43, x.value)
+    x.isDragging = true
+    widget:Hide()
+    widget:Show()
+    assertFalse(x.isDragging)
     Click(widget.resetButton)
     assertEquals(0, x.value)
     assertEquals(0, y.value)

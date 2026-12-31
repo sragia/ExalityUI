@@ -551,6 +551,19 @@ test('the quest tracker ends above what is below it', function()
     end
 end)
 
+test('the quest tracker leaves room for the menu and bags of the game', function()
+    local context = Context(1920, 1080)
+    context.features.actionBars = false
+    local choices = layout:NewChoices()
+    choices.meters = false
+    for _, piece in ipairs(layout:Build(choices, context, 'raid')) do
+        if piece.id == 'tracker' then
+            local _, _, _, top = layout:GetEdges(piece)
+            assertTrue(top - piece.maxHeight * piece.scale >= -540 + 85)
+        end
+    end
+end)
+
 test('bars that the preview does not show get a free place', function()
     local HIDDEN = { 'stance', 'petBar', 'vehicleBar', 'leaveVehicle', 'extraAbilities' }
     for _, screen in ipairs(SCREENS) do
@@ -612,6 +625,7 @@ test('player and target frames match, target debuffs and the clock are not doubl
         local visual = debuffs.groups[debuffs.groupOrder[1]].visual
         assertTrue(debuffs.enable)
         assertEquals('bar', visual.displayStyle)
+        assertTrue(visual.stackRelativePoint ~= visual.durationRelativePoint and visual.stackRelativePoint == 'BOTTOMLEFT')
         assertTrue(math.abs(visual.barWidth + visual.barHeight - target.width * target.scale) <= 1)
         for id, display in pairs(displays:GetDB()) do
             if displays:IsDisplayEntry(id, display) then

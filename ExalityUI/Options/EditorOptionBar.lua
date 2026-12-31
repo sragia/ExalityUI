@@ -19,7 +19,8 @@ local GROUP_GAP = 18
 local BUTTON_HEIGHT = 26
 local BUTTON_PADDING = 26
 local CENTER_LINE_PIXELS = 3
-local CENTER_LINE_LEVEL = 4000
+-- Above the frames and their arrows, below the right-click menu
+local CENTER_LINE_LEVEL = 2200
 
 local function createToggle(bar, label, value, onChange)
     local toggle = EXFrames:GetFrame('checkbox'):Create()

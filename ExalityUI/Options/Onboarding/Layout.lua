@@ -32,6 +32,7 @@ local INFO_HEIGHT = 18
 local INFO_WIDTH = 100
 local METER_GAP = 8
 local CHAT_TABS = 24
+local MENU_WIDTH = 356
 local MENU_HEIGHT = 40
 local BAGS_HEIGHT = 45
 local PIECE_GAP = 6
@@ -443,7 +444,7 @@ layout.Build = function(self, choices, context, group)
     end
     local menuTop = -halfH + 4
     if features.actionBars then
-        add('menu', halfW - 4 - 178, -halfH + 4 + (MENU_HEIGHT + BAGS_HEIGHT) / 2, 356, MENU_HEIGHT + BAGS_HEIGHT,
+        add('menu', halfW - 4 - MENU_WIDTH / 2, -halfH + 4 + (MENU_HEIGHT + BAGS_HEIGHT) / 2, MENU_WIDTH, MENU_HEIGHT + BAGS_HEIGHT,
             { kind = 'menu', menuHeight = MENU_HEIGHT, bagsHeight = BAGS_HEIGHT })
         menuTop = menuTop + MENU_HEIGHT + BAGS_HEIGHT + 8
     end
@@ -643,6 +644,10 @@ layout.GetTrackerRoom = function(self, pieces, tracker, context)
     local fit = self:GetFit(context)
     local left, right, _, top = self:GetEdges(tracker)
     local floor = -context.height / 2 + EDGE * fit
+    if not context.features.actionBars and right > context.width / 2 - MENU_WIDTH then
+        -- Blizzard's own menu and bags stay in the corner.
+        floor = floor + MENU_HEIGHT + BAGS_HEIGHT
+    end
     for _, piece in ipairs(pieces) do
         local otherLeft, otherRight, _, otherTop = self:GetEdges(piece)
         if piece ~= tracker and otherTop < top and otherLeft < right and otherRight > left then
