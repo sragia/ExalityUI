@@ -28,12 +28,13 @@ end
 customTexts.CreateText = function(self, frame)
     local textContainer = self.pool:Acquire()
     textContainer:SetSize(1, 1)
-    local text = textContainer:CreateFontString(nil, 'OVERLAY')
-    text:SetPoint('CENTER')
-    text:SetWidth(0)
-    textContainer.Text = text
+    if not textContainer.Text then
+        textContainer.Text = textContainer:CreateFontString(nil, 'OVERLAY')
+        textContainer.Text:SetWidth(0)
+    end
     textContainer:SetParent(frame.ElementFrame)
     textContainer.Destroy = function(container)
+        container.Text:SetText('')
         customTexts.pool:Release(container)
     end
     textContainer:Show()
