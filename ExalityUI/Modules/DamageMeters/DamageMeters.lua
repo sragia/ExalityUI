@@ -265,7 +265,6 @@ function meters:GetModuleToggle()
 end
 
 function meters:GetOptions(currTabID, currItemID)
-    self.optionsItemID = currItemID
     if not currItemID or currItemID == self.GENERAL_ITEM_ID then
         return generalOptions:GetModuleOptions()
     end
@@ -284,7 +283,14 @@ function meters:GetOptions(currTabID, currItemID)
     return generalOptions:GetOptions(currItemID)
 end
 
-function meters:UpdateOptionsChrome()
+function meters:UpdateOptionsChrome(optionsFields)
+    local window = EXUI:GetModule('options-main').window
+    self.optionsItemID = window and window:IsShown() and optionsFields.currItemID or nil
+    self:UpdateAll()
+end
+
+function meters:OnOptionsClosed()
+    self.optionsItemID = nil
     self:UpdateAll()
 end
 

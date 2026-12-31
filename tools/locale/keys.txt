@@ -1,6 +1,7 @@
 %d displays
 %d down
 %d left
+%d more
 %d of %d
 %d of %d on
 %d right
@@ -219,6 +220,7 @@ Broker Name
 Buff
 Buff / Debuff
 Bugfixes
+Build your UI step by step.
 Build your UI step by step. Pick how things look and where they go, and see it on a small screen as you choose.
 Build your UI step by step. Your current one is kept as a profile.
 Built-in
@@ -472,6 +474,7 @@ End
 Enemy
 Enter Keybind Mode
 Enter a name for the new profile.
+Enter opens the first result
 Equipment
 Equipment Slot
 Essence
@@ -788,6 +791,7 @@ Log out to the character select screen to apply font changes (including damage n
 Logic
 Logic Options WIP
 Look
+Looking through all settings...
 Loot Pickup Notifications
 Loot Rolls
 Loot Window
@@ -865,6 +869,7 @@ Move Left
 Move Right
 Move Things Around
 Move Up
+Move and resize everything on your screen.
 Move on Screen
 Moved: %s
 Music
@@ -916,6 +921,7 @@ Not Usable
 Not all of it is always visible
 Not loaded in your current specialization.
 Not now
+Nothing found for "%s".
 Nothing has changed yet
 Nothing is set up for this character yet.
 Nothing to change, your current settings stay as they are.
@@ -968,6 +974,8 @@ Open Settings
 Open World
 Open in Cooldown Manager
 Open options
+Opens the switch for it
+Opens this page
 Options Window Scale
 Options closed because you entered combat.
 Options: %s
@@ -1133,6 +1141,7 @@ Resting
 Restyled nameplates with auras and cast bars.
 Restyled quest and objective tracker.
 Restyles Blizzard windows to match ExalityUI.
+Results: %d
 Reverse Fill
 Reverse Order
 Reverse Swipe
@@ -1160,6 +1169,7 @@ Runes
 STEP %d OF %d
 Same as Status Bar
 Save to
+Save, copy and share your settings.
 Saved as "%s". Your current profile stays as it is.
 Say
 Scale
@@ -1167,6 +1177,8 @@ Scales quest, node, and point-of-interest icons drawn on the minimap. Addon butt
 Scenario
 Scope
 Screen Position
+Search
+Search settings
 Secondary
 Seconds
 Seconds (2)
@@ -1233,6 +1245,7 @@ Show Icon
 Show Icon Border
 Show Icon Shadow
 Show Item Counts In Tooltip
+Show Less
 Show Max Timer
 Show Over Damage Absorb Indicator
 Show Over Heal Absorb Indicator
@@ -1473,12 +1486,15 @@ Translations are in progress. Some options are still in English.
 Transmog
 Transparent inside. Make it from the mask so the two line up.
 Trinket
+Try fewer or other words, for example "health" or "font size".
 Try it without a group
 Turn On Party
 Turn On Raid
 Turn every module off and restore the game settings from before ExalityUI. Also available in General options.
 Turn off: %s
 Turn on: %s
+Turned Off
+Turns on Advanced Options
 Tweaks
 Tweaks/Bugfixes
 Two rows
@@ -1621,7 +1637,24 @@ Your experience and reputation progress.
 Zone Text
 Zoom
 Zoom %
+backup, export, import
+buff, debuff, dot
+dps, hps
+group, team
+hide, show, invisible
+hp, life
+inventory, backpack
+key, keybind, shortcut
+letters, writing
+level, experience
+mana, energy, rage
+move, place, location
 none
+off, disable, remove
+size, big, bigger, small, smaller
+skin, look, theme
+skull
+transparent, transparency
 |cffdb4900Note:|r %s
 |cffffffffLeft-click:|r Open options
 |cffffffffRight-click:|r Toggle Edit Mode

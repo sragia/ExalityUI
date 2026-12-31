@@ -30,6 +30,9 @@ local profiles = EXUI:GetModule('profiles')
 ---@class EXUIChangelog
 local changelog = EXUI:GetModule('changelog')
 
+---@class EXUIOptionsSearchPanel
+local searchPanel = EXUI:GetModule('options-search-panel')
+
 ---@class EXUICopyLinkDialog
 local copyLinkDialog = EXUI:GetModule('copy-link-dialog')
 
@@ -63,7 +66,7 @@ local NAV_TOGGLE_WIDTH = 17
 local NAV_TOGGLE_HEIGHT = 71
 local NAV_TOGGLE_ICON_SIZE = 14
 local SIDEBAR_GAP = 0
-local SIDEBAR_VERTICAL_INSET = 30
+local SIDEBAR_VERTICAL_INSET = 20
 local DISCORD_INVITE_URL = 'https://discord.gg/F8bhZUvQfz'
 
 local HEADER_ICON_SIZE = 18
@@ -149,13 +152,14 @@ optionsMain.UpdateNavToggleLayout = function(self)
     self.menuScroll:ClearAllPoints()
     local sideInset = self.isNavCompact and COMPACT_SCROLL_INSET or 0
     local rightInset = self.isNavCompact and COMPACT_SCROLL_INSET or NAV_PANEL_INSET
-    self.menuScroll:SetPoint('TOPLEFT', sideInset, -NAV_PANEL_INSET)
+    self.menuScroll:SetPoint('TOPLEFT', sideInset, -NAV_PANEL_INSET - searchPanel.HEIGHT)
     self.menuScroll:SetPoint('BOTTOMRIGHT', -rightInset, NAV_PANEL_INSET)
     self.menuScroll.hideScrollbar = self.isNavCompact and true or false
     if self.menuScroll.UpdateScrollbar then
         self.menuScroll:UpdateScrollbar()
     end
 
+    searchPanel:SetCompact(self.isNavCompact)
     self:UpdateNavToggleIcon()
 end
 
@@ -206,14 +210,18 @@ optionsMain.SetScale = function(self, scale)
     self:ApplyScale(scale)
 end
 
-optionsMain.SetNavCompact = function(self, compact, animate)
+---@param isTemporary? boolean Leaves the saved preference alone
+optionsMain.SetNavCompact = function(self, compact, animate, isTemporary)
     if self.isNavCompact == compact then
         return
     end
     self.isNavCompact = compact
 
-    ExalityUICharData.optionsNavCompact = compact
-    data:Save()
+    if not isTemporary then
+        searchPanel.compactAfter = nil
+        ExalityUICharData.optionsNavCompact = compact
+        data:Save()
+    end
 
     local fromWidth = compact and LAYOUT.expanded.nav or LAYOUT.compact.nav
     local toWidth = compact and LAYOUT.compact.nav or LAYOUT.expanded.nav
@@ -312,6 +320,7 @@ optionsMain.CreateModeToggle = function(self, window)
         data:SetOptionsMode(value and 'advanced' or 'simple')
         self:UpdatePageHint()
         optionsFields:Refresh()
+        searchPanel:Rebuild()
     end
     AddHeaderTooltip(toggle, L['Shows fine tuning settings like offsets, spacing and strata.'])
     self.modeToggle = toggle
@@ -498,6 +507,7 @@ optionsMain.CreateWindow = function(self)
     self:ApplyHeaderButtonChrome(window)
 
     self:CreateSidebar(window)
+    searchPanel:Create(window, self.sidebar)
     self:ApplySidebarLayout(navWidth)
     self:UpdateNavToggleLayout()
     self:ApplyScale()
@@ -517,6 +527,13 @@ optionsMain.CreateWindow = function(self)
         optionsMain:Show()
         optionsController:SetSelectedModule(optionsController:GetSelectedModuleName())
     end
+
+    window:HookScript('OnHide', function()
+        local selected = optionsController:GetSelectedModule()
+        if not window:IsShown() and selected and selected.module.OnOptionsClosed then
+            selected.module:OnOptionsClosed()
+        end
+    end)
 
     self:RegisterEscapeClose(window, 'ExalityUIOptionsEscape')
     self:RegisterCombatClose(window)

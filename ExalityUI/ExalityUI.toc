@@ -62,6 +62,8 @@ Options/TextChoices.lua
 Options/Fields.lua
 Options/Home.lua
 Options/Frames/TextChoicePicker.lua
+Options/Search.lua
+Options/SearchPanel.lua
 Options/Onboarding/Onboarding.xml
 
 # Styles

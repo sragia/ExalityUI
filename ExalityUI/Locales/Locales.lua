@@ -65,6 +65,17 @@ EXUI.GetClientLocale = function(self)
     return self:IsSupportedLocale(code) and code or 'enUS'
 end
 
+--- Translation to English text of the active language, for matching texts that are only known translated.
+EXUI.GetReverseLocale = function(self)
+    local reverse = {}
+    for key, text in pairs(active) do
+        if not reverse[text] or key < reverse[text] then
+            reverse[text] = key
+        end
+    end
+    return reverse
+end
+
 ---@return string|nil code Saved override, nil means follow the client
 EXUI.GetSavedLocale = function(self)
     local store = ExalityUIData or self:GetModule('data').data
