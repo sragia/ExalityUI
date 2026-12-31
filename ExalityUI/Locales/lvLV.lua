@@ -367,6 +367,8 @@ EXUI:RegisterLocale('lvLV', {
     ['Arena Specialization'] = 'Arēnas specializācija',
     ['Status'] = 'Statuss',
     ['Dead, Ghost or Offline'] = 'Miris, spoks vai bezsaistē',
+    ['Dead, Offline or Resting'] = 'Miris, bezsaistē vai atpūšas',
+    ['Unknown or unfinished tag, not saved'] = 'Nezināms vai nepabeigts tags, nav saglabāts',
     ['Offline'] = 'Bezsaistē',
     ['Resting'] = 'Atpūšas',
     ['Group Leader'] = 'Grupas vadītājs',

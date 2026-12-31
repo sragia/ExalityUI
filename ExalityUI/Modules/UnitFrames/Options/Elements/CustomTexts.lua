@@ -30,11 +30,12 @@ customTexts.GetOptions = function(self, unit)
         if (db) then
             table.insert(options, {
                 type = 'custom-texts-list-item',
+                textID = id,
                 getTag = function()
                     return ctCore:GetValue(unit, id, 'tag')
                 end,
-                onEdit = function(listItem)
-                    EXUI:GetModule('custom-texts-editor'):Show(unit, id, listItem)
+                onEdit = function()
+                    EXUI:GetModule('custom-texts-editor'):Show(unit, id)
                 end,
                 onDelete = function()
                     EXUI:GetModule('custom-texts-editor'):CloseText(id)

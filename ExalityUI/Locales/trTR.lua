@@ -367,6 +367,8 @@ EXUI:RegisterLocale('trTR', {
     ['Arena Specialization'] = 'Arena uzmanlığı',
     ['Status'] = 'Durum',
     ['Dead, Ghost or Offline'] = 'Ölü, hayalet veya çevrimdışı',
+    ['Dead, Offline or Resting'] = 'Ölü, çevrimdışı veya dinleniyor',
+    ['Unknown or unfinished tag, not saved'] = 'Bilinmeyen veya eksik etiket, kaydedilmedi',
     ['Offline'] = 'Çevrimdışı',
     ['Resting'] = 'Dinleniyor',
     ['Group Leader'] = 'Grup lideri',

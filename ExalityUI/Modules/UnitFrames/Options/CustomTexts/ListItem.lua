@@ -87,7 +87,7 @@ local function ConfigureFrame(f)
     editButton:SetOptionData({
         label = L['Edit'],
         onClick = function(self)
-            self:GetParent().optionData.onEdit(self:GetParent())
+            self:GetParent().optionData.onEdit()
         end,
         color = { 219 / 255, 73 / 255, 0, 1 },
     })
@@ -128,4 +128,13 @@ listItem.Create = function(self)
     end
     f:Show()
     return f
+end
+
+---Updates the row of a custom text. Rows are reused when the list is rebuilt, so they are looked up by the text's id.
+listItem.RefreshText = function(self, id)
+    for f in self.pool:EnumerateActive() do
+        if (f.optionData and f.optionData.textID == id) then
+            f:RefreshTag()
+        end
+    end
 end

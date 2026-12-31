@@ -358,6 +358,7 @@ Damage and healing meters built on the game's meter data.
 Dark
 Data Brokers
 Dead, Ghost or Offline
+Dead, Offline or Resting
 Death Counter
 Death Penalty
 Death Recap
@@ -1411,6 +1412,7 @@ Unit frames are off, so there is nothing to choose here.
 Unit frames: %s
 Units
 Unknown command: %s
+Unknown or unfinished tag, not saved
 Up
 Update Every (sec)
 Update Interval

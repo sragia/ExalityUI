@@ -21,7 +21,6 @@ local editor = EXUI:GetModule('np-custom-texts-editor')
 editor.window = nil
 editor.fields = {}
 editor.currentID = nil
-editor.currentListItem = nil
 
 editor.CreateWindow = function(self)
     local window = EXFrames:GetFrame('window-frame'):Create({
@@ -41,7 +40,7 @@ editor.GetOptions = function(self, id)
         set = function(value)
             ctCore:UpdateValue(id, 'tag', value)
             npCore:UpdateAllPlates()
-            self.currentListItem:RefreshTag()
+            EXUI:GetModule('custom-texts-list-item'):RefreshText(id)
         end,
         refresh = function()
             C_Timer.After(0, function()
@@ -203,7 +202,7 @@ editor.Populate = function(self, id)
     optionsFields:LayoutWidgets(self.window.container, self.fields, 10, 10, 10)
 end
 
-editor.Show = function(self, id, listItem)
+editor.Show = function(self, id)
     if not self.window then
         self.window = self:CreateWindow()
     end
@@ -211,7 +210,6 @@ editor.Show = function(self, id, listItem)
         return
     end
     self.currentID = id
-    self.currentListItem = listItem
     self:Populate(id)
     self.window:ShowWindow()
 end

@@ -13,6 +13,15 @@ local npTexts = EXUI:GetModule('np-custom-texts')
 
 local UNITS = { 'player', 'target', 'targettarget', 'focus', 'pet', 'boss', 'arena', 'party', 'raid' }
 
+-- Mecha.Click fails in the simulated Forever client.
+local function Click(button)
+    if EXUI.IsForever() then
+        button:GetScript('OnClick')(button, 'LeftButton')
+    else
+        Mecha.Click(button)
+    end
+end
+
 local function Open(module, tab, item)
     main:Show()
     controller:SetSelectedModule(module)
@@ -46,7 +55,7 @@ end
 local function Pick(tag)
     for row in picker.menu.rows:EnumerateActive() do
         if row.tag == tag then
-            Mecha.Click(row)
+            Click(row)
             Mecha.AdvanceTime(0.5)
             return
         end
@@ -125,10 +134,10 @@ test('simple mode picks a text by name and hides the tag', function()
         ufCore:UpdateValueForUnit('target', 'healthEnable', true)
         fields:RefreshOptions()
     end
-    assertNil(FindField('edit-box'))
+    assertNil(FindField('tag-input'))
     local field = FindField('text-choice')
     assertEquals('Health', field.value:GetText())
-    Mecha.Click(field)
+    Click(field)
     Pick('[curhp:formatted] ([perhp]%)')
     assertEquals('[curhp:formatted] ([perhp]%)', ufCore:GetValueForUnit('target', 'healthTag'))
     assertEquals('Health and Health %', field.value:GetText())
@@ -142,12 +151,12 @@ test('a custom tag shows as Custom and is kept', function()
     Open('Unit Frames', 'target', 'name')
     local field = FindField('text-choice')
     assertEquals('Custom Text', field.value:GetText())
-    Mecha.Click(field)
+    Click(field)
     local custom
     for row in picker.menu.rows:EnumerateActive() do
         custom = custom or not row.tag and row
     end
-    Mecha.Click(custom)
+    Click(custom)
     assertEquals('[name] <[level]>', ufCore:GetValueForUnit('target', 'nameTag'))
     assertFalse(picker.menu:IsShown())
 end)
@@ -156,12 +165,12 @@ test('advanced mode keeps the tag box and the pick fills it', function()
     data:SetOptionsMode('advanced')
     Open('Nameplates', 'texts', 'name')
     local field = FindField('text-choice')
-    Mecha.Click(field)
+    Click(field)
     Pick('[level] [name]')
     assertEquals('[level] [name]', npCore:GetValue('nameTag'))
-    assertEquals('[level] [name]', FindField('edit-box').editBox:GetText())
+    assertEquals('[level] [name]', FindField('tag-input').editBox:GetText())
     assertNotNil(FindButton('nameTagInfo'))
-    FindField('edit-box').optionData.onChange('[name]!')
+    FindField('tag-input').optionData.onChange('[name]!')
     assertEquals('Custom Text', FindField('text-choice').value:GetText())
     data:SetOptionsMode('simple')
 end)
@@ -175,7 +184,7 @@ test('adding a custom text asks what to show and finds a free spot', function()
         Open(case[1], case[2], case[3])
         local before = CopyTable(case[4]())
         for _ = 1, 2 do
-            Mecha.Click(FindButton('addCustomText'))
+            Click(FindButton('addCustomText'))
             Pick('[level]')
         end
         local spots = {}
@@ -214,18 +223,18 @@ test('custom texts are edited and deleted from the list', function()
     fields:RefreshOptions()
     local item
     for _, field in ipairs(fields.fields) do
-        if field.optionData and field.optionData.getTag and field.optionData.getTag() == '[level]' then
+        if field.optionData and field.optionData.textID == id then
             item = field
         end
     end
-    Mecha.Click(item.EditButton)
+    Click(item.EditButton)
     Mecha.AdvanceTime(0.5)
     local editor = EXUI:GetModule('np-custom-texts-editor')
     assertTrue(editor.window:IsShown())
     local tag = item.optionData.getTag()
     for _, field in ipairs(editor.fields) do
         if field.optionData.type == 'text-choice' then
-            Mecha.Click(field)
+            Click(field)
         end
     end
     Pick('[classification]')
@@ -234,4 +243,72 @@ test('custom texts are edited and deleted from the list', function()
     Mecha.AdvanceTime(1)
     assertFalse(editor.window:IsShown())
     assertNotEquals(tag, item.optionData.getTag())
+end)
+
+test('the player status text leaves resting out', function()
+    local tags = EXUI:GetModule('oUF-Tags')
+    local entry = textChoices:Find('[status:short]')
+    assertEquals('Dead, Ghost or Offline', entry.label)
+    assertTrue(tags:IsValidTagString('[status:short]'))
+    local original = IsResting
+    IsResting = function() return true end
+    assertEquals('zzz', EXUI.oUF.Tags.Methods['status']('player'))
+    assertNil(EXUI.oUF.Tags.Methods['status:short']('player'))
+    IsResting = original
+    assertNotNil(textChoices:Find('[status]'))
+end)
+
+test('an unfinished or unknown tag is marked and not saved', function()
+    data:SetOptionsMode('advanced')
+    npCore:SetValue('nameTag', '[name]')
+    Open('Nameplates', 'texts', 'name')
+    local box = FindField('tag-input')
+    assertFalse(box.tagError:IsShown())
+    box.editBox:SetFocus()
+    box.editBox:SetCursorPosition(6)
+    for _, step in ipairs({
+        { ' [', '[name] ' }, { 'level', '[name] ' }, { ']', '[name] [level]' }, { '[nope]', '[name] [level]' },
+    }) do
+        Mecha.Type(step[1])
+        assertEquals(step[2], npCore:GetValue('nameTag'))
+        assertEquals(box.editBox:GetText() ~= step[2], box.tagError:IsShown())
+    end
+    box.editBox:ClearFocus()
+
+    local spare = picker:CreateTagInput()
+    spare:SetEditorValue('[nope')
+    Mecha.AdvanceTime(0.1)
+    assertTrue(spare.tagError:IsShown())
+    spare:Destroy()
+    assertFalse(spare.tagError:IsShown())
+    data:SetOptionsMode('simple')
+end)
+
+test('the list row follows its text after the list was rebuilt', function()
+    data:SetOptionsMode('simple')
+    local id = ufTexts:Create('pet', '[level]')
+    Open('Unit Frames', 'pet', 'customtexts')
+    local editor = EXUI:GetModule('custom-texts-editor')
+    editor:Show('pet', id)
+    Mecha.AdvanceTime(0.5)
+    ufTexts:Create('pet', '[curpp]')
+    ufTexts:Create('pet', '[perpp]%')
+    fields:Refresh()
+    Mecha.AdvanceTime(0.5)
+    for _, field in ipairs(editor.fields) do
+        if field.optionData.type == 'text-choice' then
+            Click(field)
+        end
+    end
+    Pick('[classification]')
+    local labels = {}
+    for _, field in ipairs(fields.fields) do
+        if field.optionData and field.optionData.textID then
+            labels[field.optionData.textID] = field.tagText:GetText()
+        end
+    end
+    for textID, text in pairs(ufTexts:List('pet')) do
+        assertEquals(textChoices:GetLabel(text.tag), labels[textID])
+    end
+    assertEquals('Elite, Rare or Boss', labels[id])
 end)

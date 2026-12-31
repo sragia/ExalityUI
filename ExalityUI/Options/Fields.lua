@@ -59,6 +59,7 @@ local BOTTOM_ALIGN_FIELD_TYPES = {
     editbox = true,
     ['anchor-point'] = true,
     ['text-choice'] = true,
+    ['tag-input'] = true,
 }
 
 local DISPLAY_TEXT_KEYS = { 'label', 'text', 'buttonText', 'description' }
@@ -1814,6 +1815,9 @@ optionsFields.GetField = function(self, field)
         end,
         ['text-choice'] = function()
             return EXUI:GetModule('text-choice-picker'):Create()
+        end,
+        ['tag-input'] = function()
+            return EXUI:GetModule('text-choice-picker'):CreateTagInput()
         end,
         ['title'] = function()
             return EXFrames:GetFrame('title'):Create()

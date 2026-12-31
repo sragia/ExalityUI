@@ -891,6 +891,8 @@ EXUI:RegisterLocale('koKR', {
     ['Arena Specialization'] = '투기장 전문화',
     ['Status'] = '상태',
     ['Dead, Ghost or Offline'] = '죽음, 유령 또는 오프라인',
+    ['Dead, Offline or Resting'] = '죽음, 오프라인 또는 휴식 중',
+    ['Unknown or unfinished tag, not saved'] = '알 수 없거나 미완성된 태그, 저장되지 않음',
     ['Offline'] = '오프라인',
     ['Resting'] = '휴식 중',
     ['Group Leader'] = '파티장',

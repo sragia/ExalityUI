@@ -891,6 +891,8 @@ EXUI:RegisterLocale('esES', {
     ['Arena Specialization'] = 'Especialización de arena',
     ['Status'] = 'Estado',
     ['Dead, Ghost or Offline'] = 'Muerto, fantasma o desconectado',
+    ['Dead, Offline or Resting'] = 'Muerto, desconectado o descansando',
+    ['Unknown or unfinished tag, not saved'] = 'Etiqueta desconocida o incompleta, no guardada',
     ['Offline'] = 'Desconectado',
     ['Resting'] = 'Descansando',
     ['Group Leader'] = 'Líder del grupo',

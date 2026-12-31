@@ -71,11 +71,12 @@ function texts:GetMenu()
                     table.insert(options, {
                         type = 'custom-texts-list-item',
                         width = 100,
+                        textID = id,
                         getTag = function()
                             return ctCore:GetValue(id, 'tag')
                         end,
-                        onEdit = function(listItem)
-                            EXUI:GetModule('np-custom-texts-editor'):Show(id, listItem)
+                        onEdit = function()
+                            EXUI:GetModule('np-custom-texts-editor'):Show(id)
                         end,
                         onDelete = function()
                             EXUI:GetModule('np-custom-texts-editor'):CloseText(id)

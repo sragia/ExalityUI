@@ -29,6 +29,7 @@ local TITLE_HEIGHT = 24
 local MIN_COLUMN_WIDTH = 210
 local ANCHOR_GAP = 4
 local EXAMPLE_ALPHA = 0.6
+local INVALID_COLOR = { 1, 0.35, 0.3, 1 }
 
 local function createText(parent, size, align)
     local text = parent:CreateFontString(nil, 'OVERLAY')
@@ -328,6 +329,36 @@ picker.Create = function(self)
     return f
 end
 
+local function updateTagError(f)
+    local isWrong = f.isTagInput and not EXUI:GetModule('oUF-Tags'):IsValidTagString(f.editBox:GetText())
+    f.tagError:SetShown(isWrong)
+    f.editBox:SetTextColor(unpack(isWrong and INVALID_COLOR or EXFrames.Theme.text))
+end
+
+---Edit box that marks tags which are unknown or not finished.
+picker.CreateTagInput = function(self)
+    local f = EXFrames:GetFrame('edit-box-input'):Create({})
+    f:SetHeight(40)
+    f.isTagInput = true
+    if not f.tagError then
+        f.tagError = createText(f, 10, 'RIGHT')
+        f.tagError:SetPoint('BOTTOMRIGHT', f.inputArea, 'TOPRIGHT', 0, 2)
+        f.tagError:SetTextColor(unpack(INVALID_COLOR))
+        f.tagError:SetText(L['Unknown or unfinished tag, not saved'])
+        f.editBox:HookScript('OnTextChanged', function()
+            updateTagError(f)
+        end)
+    end
+    updateTagError(f)
+    local destroy = f.Destroy
+    f.Destroy = function(frame)
+        frame.isTagInput = false
+        updateTagError(frame)
+        destroy(frame)
+    end
+    return f
+end
+
 ---Shows the current text again in every visible field, for example while its tag is typed.
 picker.RefreshFields = function(self)
     if not self.pool then
@@ -361,7 +392,7 @@ picker.GetFields = function(self, config)
             end,
         },
         {
-            type = 'edit-box',
+            type = 'tag-input',
             label = 'Tag',
             name = config.name,
             width = 92,

@@ -891,6 +891,8 @@ EXUI:RegisterLocale('zhCN', {
     ['Arena Specialization'] = '竞技场专精',
     ['Status'] = '状态',
     ['Dead, Ghost or Offline'] = '死亡、灵魂或离线',
+    ['Dead, Offline or Resting'] = '死亡、离线或休息中',
+    ['Unknown or unfinished tag, not saved'] = '未知或未完成的标签，未保存',
     ['Offline'] = '离线',
     ['Resting'] = '休息中',
     ['Group Leader'] = '队长',

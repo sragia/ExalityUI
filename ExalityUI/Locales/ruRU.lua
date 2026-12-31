@@ -891,6 +891,8 @@ EXUI:RegisterLocale('ruRU', {
     ['Arena Specialization'] = 'Специализация на арене',
     ['Status'] = 'Состояние',
     ['Dead, Ghost or Offline'] = 'Мертв, призрак или не в сети',
+    ['Dead, Offline or Resting'] = 'Мертв, не в сети или отдыхает',
+    ['Unknown or unfinished tag, not saved'] = 'Неизвестный или незаконченный тег, не сохранен',
     ['Offline'] = 'Не в сети',
     ['Resting'] = 'Отдых',
     ['Group Leader'] = 'Лидер группы',

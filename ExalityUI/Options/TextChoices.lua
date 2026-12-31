@@ -59,7 +59,13 @@ textChoices.GROUPS = {
         id = 'status',
         label = 'Status',
         entries = {
-            { label = 'Dead, Ghost or Offline', tag = '[status]' },
+            { label = 'Dead, Ghost or Offline', tag = '[status:short]' },
+            -- Frames of the player also show "zzz" for resting with this one.
+            {
+                label = 'Dead, Offline or Resting',
+                tag = '[status]',
+                units = { player = true, party = true, raid = true },
+            },
             { label = 'Offline', tag = '[offline]' },
             { label = 'Resting', tag = '[resting]', units = { player = true } },
             {
@@ -127,6 +133,7 @@ local function getSamples()
         ['smartclass'] = LOCALIZED_CLASS_NAMES_MALE.MAGE,
         ['arenaspec'] = 'Arcane',
         ['status'] = 'Dead',
+        ['status:short'] = 'Dead',
         ['dead'] = 'Dead',
         ['offline'] = 'Offline',
         ['resting'] = 'zzz',

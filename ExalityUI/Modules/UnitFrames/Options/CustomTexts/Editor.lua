@@ -19,7 +19,6 @@ local optionsFields = EXUI:GetModule('options-fields')
 local editor = EXUI:GetModule('custom-texts-editor')
 
 editor.window = nil
-editor.currentListItem = nil
 editor.fields = {}
 
 editor.CreateWindow = function(self)
@@ -42,7 +41,7 @@ editor.GetOptions = function(self, unit, id)
         set = function(value)
             ctCore:UpdateValue(unit, id, 'tag', value)
             UFCore:UpdateFrameForUnit(unit)
-            self.currentListItem:RefreshTag()
+            EXUI:GetModule('custom-texts-list-item'):RefreshText(id)
         end,
         refresh = function()
             C_Timer.After(0, function()
@@ -314,13 +313,12 @@ editor.Populate = function(self, unit, id)
     self:UpdateScroll()
 end
 
-editor.Show = function(self, unit, id, listItem)
+editor.Show = function(self, unit, id)
     if (not self.window) then
         self.window = self:CreateWindow()
     end
     local db = ctCore:Get(unit, id)
     if (not db) then return EXUI.utils.printOut('Custom text not found for unit: ' .. unit .. ' and id: ' .. id) end
-    self.currentListItem = listItem
     self.currentUnit = unit
     self.currentID = id
     self.window:ShowWindow()
