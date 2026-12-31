@@ -95,6 +95,8 @@ EXUI.GetChangelog = function()
                 {
                     title = 'Options & Edit Mode',
                     changes = {
+                        { 'New',      'Undo and Redo in the options header. Hover them to see what goes back, e.g. Width 200 > 240. They cover every setting on the options pages, but not buttons or the aura and text editors' },
+                        { 'New',      'Settings that differ from their default have a small arrow next to them, click it to put that one back. Reset this page does it for all of them, shows the list first and can be undone' },
                         { 'Improved', 'Redesigned color picker: rounded hue and alpha bars, larger current and previous colors with copy / paste on hover, recent colors next to them, and Cancel / Accept buttons' },
                         { 'New',      'Advanced Options toggle in the header of the options window. When off, fine tuning settings like offsets, spacing and strata are hidden. New installs start with it off' },
                         { 'New',      'Frame Strata and Frame Level options for unit frames, action bars, XP bar, notifications, data brokers, objective tracker, damage meters, raid tools, flight timer, bags and aura displays' },
