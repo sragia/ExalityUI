@@ -388,6 +388,27 @@ function conditions:SlotDrawsIcon(node, key)
     return watch ~= nil and (watch.takeover or watch.icon ~= 'none')
 end
 
+-- A linked aura without an icon recolours the item with a tinted copy of its icon in the slot, which works for auras
+-- Blizzard's Cooldown Manager does not track. The copy covers the item's icon, so it is not used where that would
+-- hide another rule or show through.
+function conditions:SlotTintsIcon(node, rule)
+    if node.source.type == 'aura' or (node.display == 'bar' and data:ResolveBar(node).iconPosition == 'none') then
+        return false
+    end
+    local above = true
+    for _, other in ipairs(node.conditions) do
+        local isRule = other == rule
+        for _, effect in ipairs((isRule or other.enable) and other.effects or {}) do
+            if effect.type == 'desaturate' or (effect.type == 'iconColor'
+                and (isRule and effect.color.a < 1 or not isRule and above)) then
+                return false
+            end
+        end
+        above = above and not isRule
+    end
+    return true
+end
+
 -- How an effect runs for this rule, nil when it cannot.
 function conditions:Support(node, rule, effectType)
     if not self.EFFECTS[effectType] then
@@ -398,7 +419,7 @@ function conditions:Support(node, rule, effectType)
     end
     local live = self:Live(rule)
     if effectType == 'iconColor' and live and live.key == 'aura' and live.state == 'active' and #rule.checks == 1
-        and self:SlotDrawsIcon(node, live.aura) then
+        and (self:SlotDrawsIcon(node, live.aura) or self:SlotTintsIcon(node, rule)) then
         return 'slot'
     end
     if BASE_LOOK[effectType] and node.source.type == 'aura'

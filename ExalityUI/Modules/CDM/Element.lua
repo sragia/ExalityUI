@@ -120,11 +120,11 @@ end
 local function applyFrame(frame, look)
     EXUI:SetSize(frame, look.width, look.height)
     frame.look = look
-    -- Border +2, rule glows / borders +3 to +11 with children, aura slots +12 and up, texts +30 (+11 under a
-    -- taking-over aura, see ApplyAuras).
+    -- Icon recoloured by an aura slot +1, swipe +2, border +3, rule glows / borders +4 to +12 with children, aura
+    -- slots +13 and up, texts +30 (+12 under a taking-over aura, see ApplyAuras).
     frame.Bar:SetFrameLevel(frame:GetFrameLevel() + 1)
-    frame.Cooldown:SetFrameLevel(frame:GetFrameLevel() + 1)
-    frame.BorderFrame:SetFrameLevel(frame:GetFrameLevel() + 2)
+    frame.Cooldown:SetFrameLevel(frame:GetFrameLevel() + 2)
+    frame.BorderFrame:SetFrameLevel(frame:GetFrameLevel() + 3)
     frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + 30)
 
     local isIcon = not frame.isBar
@@ -492,8 +492,8 @@ function element:ApplyAuras(frame, node, look, texts)
     end
     frame.auraArgs = { node = node, look = look, texts = texts, spellTexture = spellTexture }
     auras:Sync(frame, frame.slotAnchor, watches)
-    -- The item's own texts (in holders one level up) go under the aura slots (+12) so a taking-over aura hides them.
-    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + (takeover and 10 or 30))
+    -- The item's own texts (in holders one level up) go under the aura slots (+13) so a taking-over aura hides them.
+    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + (takeover and 11 or 30))
     local placeholderAlpha = 1
     if source.type == 'aura' then
         placeholderAlpha = node.visibility.auraState == 'active' and 0 or source.missingAlpha
@@ -609,8 +609,8 @@ function element:ApplyRules(frame, plan, look)
         local holder = frame.RuleOverlays[index] or createOverlay(frame)
         frame.RuleOverlays[index] = holder
         clearOverlay(holder)
-        -- Children sit up to 3 levels higher, so the top one stays below the aura slots (+12).
-        holder:SetFrameLevel(frame:GetFrameLevel() + 3 + math.min(5, count - index))
+        -- Children sit up to 3 levels higher, so the top one stays below the aura slots (+13).
+        holder:SetFrameLevel(frame:GetFrameLevel() + 4 + math.min(5, count - index))
         holder:SetAlpha(0)
         holder:Show()
         holder.candidate = candidate
