@@ -358,20 +358,20 @@ layout.Build = function(self, choices, context, group)
         playerY = playerY + overflow
     end
     local targetX = -playerX
+    local portraitRoom = choices.portrait and frameH + self.PORTRAIT_GAP or 0
     if choices.frames == 'wide' then
         targetX = math.max(430, half + frameW / 2 + 28)
         playerX, playerY = -targetX, -60
     elseif choices.frames == 'corner' then
         local top = halfH - EDGE - 60 - frameH / 2
         if choices.corner == 'TOPLEFT' then
-            playerX = -halfW + choices.minimapSize + 60 + frameW / 2
+            playerX = -halfW + choices.minimapSize + 60 + portraitRoom + frameW / 2
         else
-            playerX = -halfW + EDGE + 20 + frameW / 2
+            playerX = -halfW + EDGE + 20 + portraitRoom + frameW / 2
         end
         targetX, playerY = playerX + frameW + 30, top
     end
 
-    local portraitRoom = choices.portrait and frameH + self.PORTRAIT_GAP or 0
     if unitFrames then
         if units.player then
             add('player', playerX, playerY, frameW, frameH, { kind = 'unit', unit = 'player',
@@ -496,7 +496,8 @@ layout.Build = function(self, choices, context, group)
             add('meter', right - 130, menuTop + 82, 260, 164, { kind = 'meter', anchor = 'BOTTOMRIGHT' })
         end
     end
-    if features.objectiveTracker then
+    -- The Mythic+ timer takes the place of the tracker.
+    if features.objectiveTracker or features.mythicPlusTimer then
         local side = mapOn and mapTop and mapSide or 1
         local top = mapOn and mapTop and mapY - mapSize / 2 - 24 or topEdge - 10
         if not mapOn then
@@ -508,7 +509,8 @@ layout.Build = function(self, choices, context, group)
         end
         local x = side > 0 and rightEdge - 130 or -halfW + EDGE + 130
         add('tracker', x, top - 90, 260, 180, { kind = 'tracker', anchor = side > 0 and 'TOPRIGHT' or 'TOPLEFT',
-            maxHeight = math.max(180, top - (side > 0 and menuTop + 190 or -halfH + 230)) })
+            maxHeight = math.max(180, top - (side > 0 and menuTop + 190 or -halfH + 230)),
+            absent = not features.objectiveTracker })
     end
     if features.xpBar then
         local top = choices.xpBar == 'top'

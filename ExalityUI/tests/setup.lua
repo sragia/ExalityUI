@@ -459,3 +459,37 @@ test('Edit Mode opens once after a guided setup', function()
     assert(data.data.openEditMode == nil)
     editor:DisableEditor()
 end)
+
+test('frames in the corner keep their portraits on screen', function()
+    local choices = layout:NewChoices()
+    choices.frames, choices.portrait = 'corner', true
+    for _, corner in ipairs({ 'TOPLEFT', 'TOPRIGHT' }) do
+        choices.corner = corner
+        for _, piece in ipairs(layout:Build(choices, Context(1920, 1080), 'solo')) do
+            if piece.id == 'player' then
+                assert(piece.x - piece.width / 2 - piece.cover.left >= -960, corner)
+            end
+        end
+    end
+end)
+
+test('the Mythic+ timer goes beside the side bars', function()
+    if not EXUI.IsRetail() then
+        return
+    end
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Change(function(pending)
+        pending.choices.bars, pending.choices.barCount = 'sides', 5
+        pending.features.objectiveTracker = false
+    end)
+    local side
+    for _, piece in ipairs(layout:Build(wizard.pending.choices, wizard.context, 'solo')) do
+        assert(piece.id ~= 'tracker', 'the preview shows a tracker that is off')
+        side = piece.id == 'bar5' and piece or side
+    end
+    wizard:Finish()
+    local timer = EXUI:GetModule('mythic-plus-timer').Data
+    assert(timer:GetValue('anchorPoint') == 'TOPRIGHT')
+    assert(-timer:GetValue('xOffset') >= wizard.context.width / 2 - side.x + side.width * side.scale / 2 - 1)
+end)

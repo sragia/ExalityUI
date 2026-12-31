@@ -590,12 +590,15 @@ local function saveInterface(choices, context, pieces)
         })
     end
     local tracker = pieces.tracker
-    if tracker then
+    if tracker and context.features.objectiveTracker then
         place('objective-tracker', tracker, tracker.anchor, {
             width = scaled(tracker, 'width'),
             maxHeight = round(tracker.maxHeight * tracker.scale),
             textAlign = tracker.anchor == 'TOPRIGHT' and 'RIGHT' or 'LEFT',
         })
+    end
+    if tracker and context.features.mythicPlusTimer then
+        place('mythic-plus-timer', tracker, tracker.anchor, { barWidth = scaled(tracker, 'width') })
     end
     if pieces.xpBar then
         place('xp-bar', pieces.xpBar, pieces.xpBar.anchor, {
