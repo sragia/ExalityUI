@@ -198,7 +198,11 @@ layout.Build = function(self, choices, context, group)
         if choices.resource == 'points' then
             stack('points', cooldownWidth, 12, { kind = 'points', count = context.points, absent = not context.points }, 4)
         end
-        if choices.resource ~= 'off' and not barInFrame then
+        if choices.resource == 'class' then
+            -- Whichever of the two a character has goes here.
+            stack(context.points and 'points' or 'resource', cooldownWidth, 18,
+                { kind = context.points and 'points' or 'resource', count = context.points }, 6)
+        elseif choices.resource ~= 'off' and not barInFrame then
             stack('resource', cooldownWidth, 18, { kind = 'resource' }, 6)
         end
     end

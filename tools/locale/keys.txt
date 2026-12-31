@@ -14,8 +14,11 @@
 %s (setup)
 %s already places this resource bar, so this spot stays empty.
 %s also has contents for your other classes or specializations. Delete it for all of them?
+%s and %s
 %s is turned off.
 %s is turned off. Undo brings it back.
+%s only
+%s under your frame
 %s uses this profile. Click to clear.
 %s: %d settings
 %s: size in %%
@@ -178,9 +181,7 @@ Bar Style
 Bar Texture
 Bar Textures
 Bar Width
-Bar and class resource
 Bar color at maximum stacks.
-Bar only
 Bars
 Bars for mana, energy, combo points, runes and the like.
 Bars, health and meters always on screen, with buttons in the middle where you look. Good if you like to see it all.
@@ -296,6 +297,7 @@ Channel
 Channel Tags
 Character Frame
 Character frame with updated visuals without reskinning existing frames. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
+Characters without a class resource still get their bar.
 Charges / Stacks
 Chat
 Chat & Meters
@@ -1673,7 +1675,6 @@ Type
 Typing Box Position
 UI Scale
 Under the middle
-Under your frame
 Underline Color
 Underline Thickness
 Undo

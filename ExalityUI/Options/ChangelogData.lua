@@ -54,6 +54,7 @@ EXUI.GetChangelog = function()
                     changes = {
                         { 'New', 'Ready-made UIs to start with: Clean, Everything in View and Classic Feel. Look at a screenshot or see it with your own character, in a party or in a raid, then use it as it is or adjust it step by step. Healers can put their group in the middle with one switch' },
                         { 'New', 'Solid or gradient bars in the Look step, with a direction, for unit frames, nameplates, resources, cooldown bars, damage meters and the Mythic+ timer' },
+                        { 'New', 'The Resources step names what you get, such as Mana and Holy Power, and can show only the class resource. Characters without one still get their bar' },
                         { 'New', 'Brewmaster Monks get a Stagger bar as their class resource' },
                         { 'New', 'Open it again with /exui setup or the Setup link in options' },
                         { 'New', 'Revert to Blizzard UI in General turns ExalityUI back into the default look' },

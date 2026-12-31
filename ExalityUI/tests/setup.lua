@@ -190,7 +190,9 @@ test('class resource choices follow the specialization', function()
     local without = summary()
     apply.GetClassResource = original
     wizard.window:HideWindow()
-    assert(withResource == 'Bar and class resource' and without == 'Bar only', withResource .. ' ' .. without)
+    local power = apply:GetResourceNames()
+    assertEquals(power .. ' and Chi', withResource)
+    assertEquals(power, without)
 end)
 
 test('a first setup saves into the current profile and can run again', function()
@@ -325,6 +327,56 @@ test('resource bars cover every class, one shows at a time', function()
         assertEquals(EXUI:GetModule('cdm-data'):GetSpecName(268), found.Stagger.loadSpecs[1])
         assertTrue(found.Stagger.loadSpecs[1] ~= found.Chi.loadSpecs[1])
     end
+end)
+
+test('only the class resource: characters without one keep their bar', function()
+    if EXUI.IsForever() then
+        return
+    end
+    local core, conditions = EXUI:GetModule('resource-displays-core'), EXUI:GetModule('resource-displays-load-conditions')
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Change(function(pending) pending.choices.resource = 'class' end)
+    local shown = 0
+    for _, piece in ipairs(layout:Build(wizard.pending.choices, wizard.context, 'solo')) do
+        shown = shown + ((piece.id == 'points' or piece.id == 'resource') and 1 or 0)
+    end
+    assertEquals(1, shown)
+    wizard:Finish()
+    local getClass, matchesSpec = conditions.GetPlayerClassName, conditions.MatchesSpec
+    local class, spec
+    conditions.GetPlayerClassName = function() return class end
+    conditions.MatchesSpec = function(_, specs) return not specs or #specs == 0 or tContains(specs, spec) end
+    local function Loads(className, specID, resourceType)
+        class, spec = className, EXUI:GetModule('cdm-data'):GetSpecName(specID)
+        for id, display in pairs(core:GetDB()) do
+            if core:IsDisplayEntry(id, display) and display.resourceType == resourceType and conditions:ShouldLoad(display) then
+                return true
+            end
+        end
+        return false
+    end
+    local wanted = {
+        { 'Paladin', 66, 'Holy Power', 'Mana' },
+        { 'Monk', 268, 'Stagger', 'Energy' },
+        { 'Monk', 270, 'Mana', 'Chi' },
+        { 'Shaman', 263, 'Maelstrom', 'Mana' },
+        { 'Shaman', 264, 'Mana', 'Maelstrom' },
+        { 'Shaman', 262, 'Maelstrom Power', 'Mana' },
+        { 'Demon Hunter', 577, 'Fury', 'Soul Fragments (Devourer)' },
+        { 'Demon Hunter', 1480, 'Soul Fragments (Devourer)', 'Fury' },
+        { 'Death Knight', 250, 'DK Runes', 'Runic Power' },
+        { 'Warrior', 71, 'Rage', 'Mana' },
+        { 'Mage', 64, 'Mana', 'Holy Power' },
+    }
+    local problems = {}
+    for _, case in ipairs(wanted) do
+        if not Loads(case[1], case[2], case[3]) or Loads(case[1], case[2], case[4]) then
+            table.insert(problems, case[1] .. ' ' .. case[2])
+        end
+    end
+    conditions.GetPlayerClassName, conditions.MatchesSpec = getClass, matchesSpec
+    assertEquals('', table.concat(problems, ', '))
 end)
 
 test('meters, info texts, nameplates and frame details are saved', function()

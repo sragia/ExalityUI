@@ -21,20 +21,35 @@ local TARGET_BUFFS_ID = 'W3v7eSDr6T6s'
 local MAX_TARGET_BARS = 6
 local DARK_HEALTH = { r = 0.125, g = 0.125, b = 0.125, a = 1 }
 
--- resource: Resource Display type, count: segments, keys: prefix of its size settings, nil for a plain bar, classes: names
--- of loadClasses, specs: spec IDs, nil for all, color: in the preview, nil for the class color
+-- resource: Resource Display type, label: when its own name does not read well, count: segments, keys: prefix of its size settings, nil for a plain bar, classes: names
+-- of loadClasses, specs: spec IDs, nil for all, color: in the preview, nil for the class color,
+-- mainSpec: the only one the setup talks about, the others just use it now and then
 local CLASS_RESOURCES = {
     { resource = 'Combo Points', count = 5, keys = 'comboPoints', classes = { ROGUE = 'Rogue', DRUID = 'Druid' },
-        forever = true },
+        forever = true, mainSpec = { DRUID = 103 } },
     { resource = 'Holy Power', count = 5, keys = 'hp', classes = { PALADIN = 'Paladin' } },
     { resource = 'Chi', count = 5, keys = 'chi', classes = { MONK = 'Monk' }, specs = { 269 } },
     { resource = 'Stagger', count = 1, classes = { MONK = 'Monk' }, specs = { 268 }, color = { 0, 0.61, 0.09, 1 } },
-    { resource = 'DK Runes', count = 6, keys = 'rune', classes = { DEATHKNIGHT = 'Death Knight' } },
+    { resource = 'DK Runes', label = 'Runes', count = 6, keys = 'rune', classes = { DEATHKNIGHT = 'Death Knight' } },
     { resource = 'Soul Shards', count = 5, keys = 'ss', classes = { WARLOCK = 'Warlock' } },
     { resource = 'Essence', count = 5, keys = 'essence', classes = { EVOKER = 'Evoker' } },
     { resource = 'Maelstrom', count = 1, classes = { SHAMAN = 'Shaman' }, specs = { 263 } },
-    { resource = 'Soul Fragments (Devourer)', count = 1, classes = { DEMONHUNTER = 'Demon Hunter' }, specs = { 1480 } },
+    { resource = 'Soul Fragments (Devourer)', label = 'Soul Fragments', count = 1,
+        classes = { DEMONHUNTER = 'Demon Hunter' }, specs = { 1480 } },
 }
+
+-- Power bars for those without a class resource, when the others only want that one
+local BARS_WITHOUT_CLASS_RESOURCE = {
+    { resource = 'Mana', classes = { 'Druid', 'Mage', 'Monk', 'Priest' } },
+    { resource = 'Mana', classes = { 'Shaman' }, specs = { 264 } },
+    { resource = 'Rage' },
+    { resource = 'Focus' },
+    { resource = 'Fury', classes = { 'Demon Hunter' }, specs = { 577, 581 } },
+    { resource = 'Insanity' },
+    { resource = 'Astral Power' },
+    { resource = 'Maelstrom Power' },
+}
+local FOREVER_BARS_WITHOUT_CLASS_RESOURCE = { { resource = 'Mana' }, { resource = 'Rage' } }
 
 -- The game's own ones for these are too dark or too harsh for a flat bar.
 local POWER_COLORS = {
@@ -61,12 +76,28 @@ end
 -- The one of this class and specialization
 apply.GetClassResource = function(self)
     local class = classFile()
+    local spec = EXUI.IsRetail() and EXUI:GetModule('cdm-data'):GetActiveSpecInfo()
     for _, entry in ipairs(self:GetClassResources()) do
-        if entry.classes[class] and (not entry.specs
-            or tContains(entry.specs, (EXUI:GetModule('cdm-data'):GetActiveSpecInfo()))) then
+        local mainSpec = spec and entry.mainSpec and entry.mainSpec[class]
+        if entry.classes[class] and (not entry.specs or tContains(entry.specs, spec))
+            and (not mainSpec or mainSpec == spec) then
             return entry
         end
     end
+end
+
+-- Names of the power bar and the class resource this character has right now
+apply.GetResourceNames = function(self)
+    local core = EXUI:GetModule('resource-displays-core')
+    local powerType, token = UnitPowerType('player')
+    local power = _G[token] or L['Resource Bar']
+    for _, name in ipairs(self:GetPrimaryResources()) do
+        if EXUI:GetModule('resource-displays-generic-power').Types[name] == powerType then
+            power = L[core:GetPowerTypeLabel(name)]
+        end
+    end
+    local entry = self:GetClassResource()
+    return power, entry and L[entry.label or core:GetPowerTypeLabel(entry.resource)]
 end
 
 apply.GetViewerLists = function(self)
@@ -444,6 +475,19 @@ local function saveResources(choices, context, pieces)
             core:DeleteDisplay(displayID)
         end
     end
+    local function setLoad(display, classes, specs)
+        display.hasLoadConditions = true
+        display.loadClasses = {}
+        for _, name in pairs(classes) do
+            table.insert(display.loadClasses, name)
+        end
+        if specs then
+            display.loadSpecs = {}
+            for _, specID in ipairs(specs) do
+                table.insert(display.loadSpecs, cdmData:GetSpecName(specID))
+            end
+        end
+    end
     local function create(resourceType, piece)
         local id = core:CreateNewDisplay(resourceType)
         local display = core:GetDBByDisplayID(id)
@@ -456,13 +500,28 @@ local function saveResources(choices, context, pieces)
         display.XOff, display.YOff = layout:GetOffsets(piece, context, 'CENTER')
         return display
     end
-    if pieces.resource then
-        local types = EXUI:GetModule('resource-displays-generic-power').Types
+    local types = EXUI:GetModule('resource-displays-generic-power').Types
+    if choices.resource == 'class' then
+        -- One spot for both, this character only has a piece for one of them.
+        pieces.resource = pieces.resource or pieces.points
+        pieces.points = pieces.points or pieces.resource
+        local bars = EXUI.IsForever() and FOREVER_BARS_WITHOUT_CLASS_RESOURCE or BARS_WITHOUT_CLASS_RESOURCE
+        for _, entry in ipairs(bars) do
+            local display = create(entry.resource, pieces.resource)
+            display.barColor = apply:GetPowerColor(types[entry.resource])
+            if entry.classes then
+                setLoad(display, entry.classes, entry.specs)
+            end
+            if entry.specs then
+                display.name = string.format('%s (%s)', display.name, table.concat(display.loadSpecs, ', '))
+            end
+        end
+    elseif pieces.resource then
         for _, resourceType in ipairs(apply:GetPrimaryResources()) do
             create(resourceType, pieces.resource).barColor = apply:GetPowerColor(types[resourceType])
         end
     end
-    if choices.resource == 'points' then
+    if choices.resource == 'points' or choices.resource == 'class' then
         local spacing = round(3 * pieces.points.scale)
         for _, entry in ipairs(apply:GetClassResources()) do
             local display = create(entry.resource, pieces.points)
@@ -472,17 +531,7 @@ local function saveResources(choices, context, pieces)
                 display[entry.keys .. 'Height'] = display.height
             end
             display.catFormOnly = entry.classes.DRUID and true or nil
-            display.hasLoadConditions = true
-            display.loadClasses = {}
-            for _, name in pairs(entry.classes) do
-                table.insert(display.loadClasses, name)
-            end
-            if entry.specs then
-                display.loadSpecs = {}
-                for _, specID in ipairs(entry.specs) do
-                    table.insert(display.loadSpecs, cdmData:GetSpecName(specID))
-                end
-            end
+            setLoad(display, entry.classes, entry.specs)
         end
     end
 end

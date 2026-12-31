@@ -183,6 +183,11 @@ function builder:Toggles(entries, shown)
     return self:Chips(options, shown)
 end
 
+-- Labels that depend on the character are functions.
+local function textOf(value)
+    return type(value) == 'function' and value() or value
+end
+
 local function createCard(parent, option, canvasOptions)
     local card = EXFrames:GetFrame('panel-frame'):Create()
     card:SetParent(parent)
@@ -192,7 +197,6 @@ local function createCard(parent, option, canvasOptions)
     canvas:SetPoint('TOPLEFT', CARD_PAD, -CARD_PAD)
     local label = CreateText(card, 12, EXFrames.Theme.white)
     label:SetPoint('TOPLEFT', canvas, 'BOTTOMLEFT', 2, -5)
-    label:SetText(option.label)
     local description
     if option.description then
         description = CreateText(card, 10)
@@ -217,6 +221,7 @@ local function createCard(parent, option, canvasOptions)
     end
     card.SetCardWidth = function(_, width, aspect)
         card:SetWidth(width)
+        label:SetText(textOf(option.label))
         canvas:SetSize(width - CARD_PAD * 2, (width - CARD_PAD * 2) * aspect)
         label:SetWidth(width - CARD_PAD * 2 - 4)
         local height = CARD_PAD * 2 + canvas:GetHeight() + 5 + label:GetStringHeight()
@@ -541,18 +546,26 @@ local function defineChoices()
         { { cooldowns = 'essential' }, L['Main only'] },
         { { cooldowns = 'off' }, L['None'] },
     }
-    local underFrame = { { resource = 'frame' }, L['Under your frame'] }
+    local function resourceLabel(text, class)
+        return function()
+            local power, classResource = apply:GetResourceNames()
+            return string.format(text, class and classResource or power, classResource)
+        end
+    end
+    local underFrame = { { resource = 'frame' }, resourceLabel(L['%s under your frame']) }
     local noResource = { { resource = 'off' }, L['None'] }
     RESOURCES = {
-        { { resource = 'bar' }, L['Bar only'], match = function()
-            return choices().resource == 'bar' or choices().resource == 'points'
+        { { resource = 'bar' }, resourceLabel('%s'), match = function()
+            local resource = choices().resource
+            return resource == 'bar' or resource == 'points' or resource == 'class'
         end },
         underFrame,
         noResource,
     }
     CLASS_RESOURCES = {
-        { { resource = 'points' }, L['Bar and class resource'] },
-        { { resource = 'bar' }, L['Bar only'] },
+        { { resource = 'points' }, resourceLabel(L['%s and %s']) },
+        { { resource = 'class' }, resourceLabel(L['%s only'], true), L['Characters without a class resource still get their bar.'] },
+        { { resource = 'bar' }, resourceLabel(L['%s only']) },
         underFrame,
         noResource,
     }
@@ -588,7 +601,7 @@ end
 local function picked(entries)
     for _, entry in ipairs(entries) do
         if matches(entry.match or entry[1]) then
-            return entry[2]
+            return textOf(entry[2])
         end
     end
 end
