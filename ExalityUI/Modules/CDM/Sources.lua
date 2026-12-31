@@ -140,6 +140,16 @@ local function setStartDuration(state, start, duration)
     state.onCooldown = (start or 0) > 0 and (duration or 0) > GCD_THRESHOLD and start + duration > GetTime()
 end
 
+-- GetSpellDisplayCount is empty for some use counts, such as the orbs of Expel Harm. 12.2 only formats secrets
+-- with the Format capability.
+local function readUses(spellID)
+    local uses = C_Spell.GetSpellCastCount(spellID)
+    if hasallsecretcaps and issecretvalue(uses) and not hasallsecretcaps(uses, Enum.SecretCapability.Format) then
+        return C_Spell.GetSpellDisplayCount(spellID)
+    end
+    return C_StringUtil.TruncateWhenZero(uses)
+end
+
 -- isActive / isOnGCD / maxCharges are NeverSecret; counts and timings only go to widgets.
 local function readSpell(state, spellID, source, trustGCD)
     local cooldown = C_Spell.GetSpellCooldown(spellID)
@@ -164,7 +174,11 @@ local function readSpell(state, spellID, source, trustGCD)
     end
     -- Spell cooldown even for charge spells: inactive (remaining 0) while any charge can be cast.
     state.cooldownDuration = spellDuration
-    state.count = C_Spell.GetSpellDisplayCount(spellID)
+    if charges and charges.maxCharges > 1 then
+        state.count = C_Spell.GetSpellDisplayCount(spellID)
+    else
+        state.count = readUses(spellID)
+    end
     state.usable = C_Spell.IsSpellUsable(spellID)
 end
 

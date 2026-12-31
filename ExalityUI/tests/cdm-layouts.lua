@@ -504,7 +504,7 @@ test('borders of items and their buffs end at the item, not below it', function(
     EXUI:GetModule('cdm-auras'):SyncPreview(frame)
 end)
 
-test('a spell reads its count again when only its uses change', function()
+test('a spell without charges shows its use count and follows its changes', function()
     Reset()
     local itemID, node = data:Create('item')
     node.source.type = 'spell'
@@ -513,13 +513,26 @@ test('a spell reads its count again when only its uses change', function()
     local frame = cdm:GetFrame(itemID)
     assertTrue(frame:IsEventRegistered('SPELL_UPDATE_USES'))
 
-    local original = C_Spell.GetSpellDisplayCount
-    C_Spell.GetSpellDisplayCount = function() return '3' end
+    local castCount, displayCount, charges = C_Spell.GetSpellCastCount, C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges
+    local uses, maxCharges = 3, nil
+    C_Spell.GetSpellCastCount = function() return uses end
+    C_Spell.GetSpellDisplayCount = function() return maxCharges and '0' or '' end
+    C_Spell.GetSpellCharges = function()
+        return maxCharges and { currentCharges = 0, maxCharges = maxCharges, isActive = true } or nil
+    end
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 642)
     local afterOther = frame.state.count
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 642, 853)
     local afterOwn = frame.state.count
-    C_Spell.GetSpellDisplayCount = original
+    uses = 0
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 853)
+    local afterZero = frame.state.count
+    maxCharges = 2
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    local noCharges = frame.state.count
+    C_Spell.GetSpellCastCount, C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges = castCount, displayCount, charges
     assertTrue(afterOther ~= '3')
     assertEquals('3', afterOwn)
+    assertEquals('', afterZero)
+    assertEquals('0', noCharges)
 end)
