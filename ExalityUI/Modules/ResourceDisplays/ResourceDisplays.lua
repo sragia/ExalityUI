@@ -124,6 +124,8 @@ core.GENERIC_RESOURCE_TYPES = {
 
     ['Arcane Charges'] = true,
 
+    ['Maelstrom Power'] = true,
+
 }
 
 
@@ -154,7 +156,15 @@ core.eventHandler = CreateFrame('Frame')
 
 core.eventHandler:RegisterEvent('PLAYER_ENTERING_WORLD')
 
-core.eventHandler:SetScript('OnEvent', function()
+core.eventHandler:SetScript('OnEvent', function(_, event)
+
+    if event == 'UNIT_DISPLAYPOWER' then
+
+        core:RefreshChangedFrames()
+
+        return
+
+    end
 
     core:InitFrames()
 
@@ -472,7 +482,7 @@ core.GetPowerTypes = function(self)
 
     for _, powerType in ipairs(self.powerTypes) do
 
-        options[powerType.name] = powerType.name
+        options[powerType.name] = powerType.label or powerType.name
 
     end
 
@@ -1042,7 +1052,27 @@ core.InitFrames = function(self)
 
 
 
+    self:UpdatePowerEvent()
+
     self:RefreshAllFrames()
+
+end
+
+
+
+-- The primary power can still be the old one when PLAYER_SPECIALIZATION_CHANGED fires.
+
+core.UpdatePowerEvent = function(self)
+
+    if next(self.frames) then
+
+        self.eventHandler:RegisterUnitEvent('UNIT_DISPLAYPOWER', 'player')
+
+    else
+
+        self.eventHandler:UnregisterEvent('UNIT_DISPLAYPOWER')
+
+    end
 
 end
 
@@ -1155,7 +1185,7 @@ end
 
 
 
-core.RefreshFramesForShapeshift = function(self)
+core.RefreshChangedFrames = function(self)
 
     for displayID, frame in pairs(self.frames) do
 
@@ -1181,7 +1211,7 @@ end)
 
 EXUI:RegisterEventHandler('UPDATE_SHAPESHIFT_FORM', 'resource-displays-core', function()
 
-    core:RefreshFramesForShapeshift()
+    core:RefreshChangedFrames()
 
 end)
 
@@ -1457,6 +1487,16 @@ end
 
 
 
+core.GetPowerTypeLabel = function(self, powerTypeName)
+
+    local meta = self:GetPowerTypeMeta(powerTypeName)
+
+    return meta and meta.label or powerTypeName
+
+end
+
+
+
 core.GetPowerTypeMeta = function(self, powerTypeName)
 
     for _, powerType in ipairs(self.powerTypes) do
@@ -1681,6 +1721,8 @@ core.DeleteDisplay = function(self, displayID)
         self:ClearFrame(self.frames[displayID])
 
         self.frames[displayID] = nil
+
+        self:UpdatePowerEvent()
 
     end
 

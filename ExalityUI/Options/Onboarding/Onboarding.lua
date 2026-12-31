@@ -104,10 +104,19 @@ onboarding.ScheduleEditMode = function(self)
     EXUI:RegisterEventHandler('PLAYER_ENTERING_WORLD', EVENT_ID, function()
         EXUI:UnregisterEventHandler('PLAYER_ENTERING_WORLD', EVENT_ID)
         C_Timer.After(EDIT_MODE_DELAY, function()
-            if not InCombatLockdown() then
-                EXUI:GetModule('editor'):EnableEditor()
-            end
+            onboarding:OpenEditModeWhenOutOfCombat()
         end)
+    end)
+end
+
+onboarding.OpenEditModeWhenOutOfCombat = function(self)
+    if not InCombatLockdown() then
+        EXUI:GetModule('editor'):EnableEditor()
+        return
+    end
+    EXUI:RegisterEventHandler('PLAYER_REGEN_ENABLED', EVENT_ID, function()
+        EXUI:UnregisterEventHandler('PLAYER_REGEN_ENABLED', EVENT_ID)
+        onboarding:OpenEditModeWhenOutOfCombat()
     end)
 end
 
@@ -276,33 +285,19 @@ onboarding.NewPending = function(self, mode)
         pending.optionsMode = 'advanced'
         return pending
     end
-    local firstTime = self:IsPending()
-    if firstTime then
-        for id in pairs(pending.features) do
-            pending.features[id] = true
-        end
+    -- The guided setup starts from scratch, whatever the current profile looks like.
+    for id in pairs(pending.features) do
+        pending.features[id] = true
     end
-    self:EnsureUnitSelection(pending)
+    for unit in pairs(units) do
+        units[unit] = DEFAULT_UNITS[unit] == true
+    end
     pending.choices = layout:NewChoices()
-    if EXUI:GetModule('uf-core'):GetValueForUnit('general', 'useCustomHealthColor') then
-        pending.choices.healthColor = 'dark'
-    end
     pending.spells = {}
-    pending.style = EXUI:GetModule('styles'):GetShared()
-    pending.saveTo = firstTime and 'current' or 'new'
+    pending.style = EXUI:GetModule('styles').NONE
+    pending.saveTo = self:IsPending() and 'current' or 'new'
     pending.openEditMode = true
     return pending
-end
-
-onboarding.EnsureUnitSelection = function(self, pending)
-    for _, enabled in pairs(pending.units) do
-        if enabled then
-            return
-        end
-    end
-    for unit in pairs(pending.units) do
-        pending.units[unit] = DEFAULT_UNITS[unit] == true
-    end
 end
 
 local function applyFeatures(pending)
@@ -320,9 +315,9 @@ local function applyFeatures(pending)
     end
 end
 
--- An existing user's profile is copied before the setup writes to it.
+-- The setup empties the profile, so it is copied first. Only the first session of a new install has nothing to lose.
 onboarding.GetBackupProfileName = function(self, pending)
-    if pending.saveTo == 'new' or self:IsPending() then
+    if pending.saveTo == 'new' or (self:IsPending() and data.isNewInstall) then
         return nil
     end
     return data:GetDuplicateProfileName(string.format(L['%s (before setup)'], data:GetCurrentProfile()))
@@ -332,9 +327,37 @@ onboarding.GetNewProfileName = function(self)
     return data:GetDuplicateProfileName(string.format(L['%s (setup)'], data:GetCurrentProfile()))
 end
 
-local function moveToNewProfile(name)
-    data:CreateProfile(name, true)
+-- Empties the profile, or makes it, and fills it like a first login does. The player's own styles are a library and
+-- stay available.
+onboarding.StartFresh = function(self, name)
+    local styles = EXUI:GetModule('styles')
+    local ownStyles = CopyTable(styles:GetCustomDB())
+    local uiScale = data:GetData().uiScale
+    data:CreateProfile(name)
     data:SetCurrentProfile(name)
+    data:FillDefaults()
+    for _, id in ipairs({ 'np-core', 'np-auras', 'uf-auras', 'action-bars', 'aura-displays', 'resource-displays-core' }) do
+        EXUI:GetModule(id):EnsureDB()
+    end
+    EXUI:GetModule('skins'):EnsureDefaults()
+    if features:Get('damageMeters') then
+        local meterDefaults = EXUI:GetModule('damage-meters-defaults')
+        local meters = EXUI:GetModule('damage-meters')
+        local db = meters:EnsureDB()
+        local window = meterDefaults:BuildNewWindow(db)
+        db[window.ID] = window
+        meters:SaveBaseDB(db)
+    end
+    -- Cached by the IDs of the profile before
+    for _, id in ipairs({ 'uf-auras-apply', 'np-auras-apply' }) do
+        EXUI:GetModule(id):InvalidateHardSignatures()
+    end
+    styles.Data:SetValue('custom', ownStyles)
+    data:SetDataByKey('uiScale', uiScale)
+end
+
+local function moveToNewProfile(name)
+    onboarding:StartFresh(name)
     local profiles = EXUI:GetModule('profiles')
     if profiles:SupportsSpecProfiles() and data:GetSpecProfiles().enabled then
         local specID = profiles:GetActiveSpec()
@@ -352,6 +375,8 @@ onboarding.ApplyPending = function(self, pending, context)
     end
     if pending.saveTo == 'new' then
         moveToNewProfile(self:GetNewProfileName())
+    elseif pending.choices then
+        self:StartFresh(data:GetCurrentProfile())
     end
     applyFeatures(pending)
     if pending.uiScale then

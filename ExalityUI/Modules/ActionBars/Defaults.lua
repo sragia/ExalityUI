@@ -38,7 +38,7 @@ end
 defaults.GLOBAL = {
     width = 36,
     height = 36,
-    zoom = 15,
+    zoom = EXUI.const.iconZoom,
     showBorder = true,
     showBackdrop = true,
     backdropColor = { r = 0, g = 0, b = 0, a = 0.5 },
@@ -108,7 +108,7 @@ defaults.BAR = {
     name = 'Bar',
     width = 36,
     height = 36,
-    zoom = 15,
+    zoom = EXUI.const.iconZoom,
     showBorder = true,
     useMasque = false,
     masqueSkin = 'ExalityUI Square',

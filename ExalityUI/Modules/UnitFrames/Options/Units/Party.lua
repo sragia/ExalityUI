@@ -29,7 +29,7 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-size-and-position'):GetOptions('party', {
                         {
                             type = 'dropdown',
-                            label = 'Direction',
+                            label = 'Grow Direction',
                             name = 'growDirection',
                             getOptions = function()
                                 return {

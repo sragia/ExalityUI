@@ -49,6 +49,7 @@ raid.Init = function(self)
         ['spacingY'] = 1,
         ['spacingX'] = 1,
         ['groupDirection'] = 'RIGHT',
+        ['groupsPerLine'] = 8,
         -- Name
         ['nameEnable'] = true,
         ['nameFont'] = 'DMSans',

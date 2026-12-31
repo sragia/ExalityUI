@@ -12,6 +12,8 @@ EXFrames:Configure({
 })
 
 EXUI.const = {
+    -- Percent cropped off spell and item icons, enough to hide the border Blizzard paints into them
+    iconZoom = 15,
     theme = {
 
         white           = { 237 / 255, 237 / 255, 237 / 255, 1 }, -- #ededed

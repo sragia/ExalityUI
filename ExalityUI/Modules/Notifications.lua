@@ -58,7 +58,7 @@ notifications.Init = function(self)
         fontSize = 13,
         fontFlag = 'OUTLINE',
         iconSize = 22,
-        iconZoom = 10,
+        iconZoom = EXUI.const.iconZoom,
         iconStyle = styles.NONE,
         iconBorder = true,
         iconBorderColor = { r = 0, g = 0, b = 0, a = 1 },

@@ -430,7 +430,7 @@ function defaults:BuildNewDisplay(resourceType)
 
     display.resourceType = resourceType or self:GetPrimaryResourceForPlayer() or 'Mana'
 
-    display.name = display.resourceType .. ' Display'
+    display.name = EXUI:GetModule('resource-displays-core'):GetPowerTypeLabel(display.resourceType) .. ' Display'
 
     display.resourceColorCurve = self:GetResourceColorCurveTemplate()
 

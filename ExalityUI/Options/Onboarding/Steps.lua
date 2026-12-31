@@ -47,6 +47,7 @@ local SPELL_SIZE = 36
 local SUMMARY_ROW = 28
 local KEEP = '__keep'
 local ZOOM = { zoom = 2.3, focusY = -0.17 }
+local ZOOM_PLAYER = { zoom = 2.3, focusX = -0.17, focusY = -0.17 }
 local ZOOM_TARGET = { zoom = 2.3, focusX = 0.17, focusY = -0.13 }
 
 local function CreateText(parent, size, color)
@@ -290,7 +291,8 @@ function builder:LayoutCards(entries, options)
                 if options.reset then
                     preview.moved, preview.scaled = {}, {}
                 end
-                return layout:Build(preview, wizard.context, entry.group or options.group or 'solo'), wizard.context
+                return layout:Build(preview, wizard.context, entry.group or options.group or 'solo'), wizard.context,
+                    wizard:GetLook({ portrait = preview.portrait })
             end,
         })
     end
@@ -456,23 +458,8 @@ local function sampleCards(entries, target)
     return options
 end
 
-local function mostUsed(kind)
-    local _, counts = typography:Scan(kind)
-    local best, bestCount = nil, 0
-    for name, count in pairs(counts) do
-        if count > bestCount then
-            best, bestCount = name, count
-        end
-    end
-    return best
-end
-
-steps.GetCurrentMedia = function(self)
-    return mostUsed(typography.KIND_FONT), mostUsed(typography.KIND_BAR_TEXTURE)
-end
-
 local function mediaOptions(kind)
-    local options = { [KEEP] = { label = L['Keep current'], order = 0 } }
+    local options = { [KEEP] = { label = L['Default'], order = 0 } }
     local names = {}
     for _, name in ipairs(LSM:List(kind) or {}) do
         table.insert(names, name)
@@ -522,7 +509,7 @@ end
 ------------------------------------------------------------
 -- The steps
 
-local LAYOUTS, FRAMES, PARTY, BARS, COOLDOWNS, RESOURCES, CLASS_RESOURCES, MINIMAPS, SHAPES
+local LAYOUTS, FRAMES, PARTY, BARS, COOLDOWNS, RESOURCES, CLASS_RESOURCES, MINIMAPS, SHAPES, PLATE_COLORS, PLATE_NOTES
 
 local function defineChoices()
     local presets = layout.PRESETS
@@ -580,6 +567,16 @@ local function defineChoices()
         { 'round-10', L['Very rounded'] },
         { 'cut-6', L['Cut corners'] },
     }
+    PLATE_COLORS = {
+        { { plateColor = 'threat' }, L['By threat'] },
+        { { plateColor = 'health' }, L['By health'] },
+        { { plateColor = 'single' }, L['One color'] },
+    }
+    PLATE_NOTES = {
+        threat = L['Shows who has aggro. Bosses, elites and casters get their own colors.'],
+        health = L['Green to red as the enemy loses health.'],
+        single = L['Always red, yellow for neutral enemies.'],
+    }
 end
 
 -- Depends on the specialization, which can change between two runs of the setup.
@@ -607,7 +604,7 @@ local function joined(ids)
     return #labels > 0 and table.concat(labels, ', ') or L['None']
 end
 
-local EXTRAS = { 'chat', 'damageMeters', 'objectiveTracker', 'nameplates', 'raidTools', 'mythicPlusTimer', 'notifications' }
+local EXTRAS = { 'objectiveTracker', 'raidTools', 'mythicPlusTimer', 'notifications' }
 
 local SCALE_KEEP, SCALE_AUTO, SCALE_CUSTOM = 'keep', 'auto', 'custom'
 
@@ -652,6 +649,12 @@ steps.LIST = {
                 get = function(pending) return pending.choices.healthColor end,
                 set = function(pending, value) pending.choices.healthColor = value end,
             }), nil, { shaped = true })
+            B:Range({ label = L['Size of everything in %'], min = 80,
+                max = layout:GetMaxSize(GetPhysicalScreenSize()) * 100, step = 5 }, function(pending)
+                return Round(pending.choices.size * 100)
+            end, function(pending, value)
+                pending.choices.size = value / 100
+            end)
             mediaDropdown(B, L['Font'], typography.KIND_FONT, 'font')
             mediaDropdown(B, L['Bar Texture'], typography.KIND_BAR_TEXTURE, 'barTexture')
             B:Toggles(featureToggles({ 'replaceFonts', 'skins' }))
@@ -711,6 +714,43 @@ steps.LIST = {
         end,
     },
     {
+        id = 'details',
+        label = function() return L['Frame Details'] end,
+        title = function() return L['What do your frames show?'] end,
+        tip = function() return L['Custom texts'] end,
+        tipText = function() return L['Any text can go on a frame: names, levels, absorbs and more. Add them under Custom Texts on the page of each unit.'] end,
+        summary = function()
+            if not wizard.pending.features.unitFrames then
+                return L['Keep Blizzard\'s']
+            end
+            local parts = {}
+            if choices().portrait then
+                table.insert(parts, L['Portrait'])
+            end
+            if choices().healthText ~= 'none' then
+                table.insert(parts, L['Health text'])
+            end
+            if choices().powerBar then
+                table.insert(parts, L['Power bar'])
+            end
+            return #parts > 0 and table.concat(parts, ', ') or L['None']
+        end,
+        build = function(B)
+            local on = hasFeature('unitFrames')
+            B:Text(L['Unit frames are off, so there is nothing to choose here.'], function()
+                return not on()
+            end)
+            B:Heading(L['Portrait'], on)
+            B:LayoutCards({ { { portrait = false }, L['None'] }, { { portrait = true }, L['Next to the frame'] } },
+                { shown = on, canvas = ZOOM_PLAYER })
+            B:Heading(L['Health text'], on)
+            B:Choice({ { { healthText = 'percent' }, L['Percent'] }, { { healthText = 'amount' }, L['Amount'] },
+                { { healthText = 'both' }, L['Both'] }, { { healthText = 'none' }, L['None'] } }, on)
+            B:Heading(L['Power bar'], on)
+            B:Choice({ { { powerBar = true }, L['Show'] }, { { powerBar = false }, L['Hide'] } }, on)
+        end,
+    },
+    {
         id = 'groups',
         label = function() return L['Group Frames'] end,
         title = function() return L['And your group?'] end,
@@ -761,8 +801,8 @@ steps.LIST = {
         id = 'cooldowns',
         label = function() return L['Cooldowns'] end,
         title = function() return L['Which cooldowns do you want to see?'] end,
-        tip = function() return L['For this specialization'] end,
-        tipText = function() return L['Other specializations can be filled the same way on the Cooldown Manager page. Trinkets, items and any other spell can be added there too.'] end,
+        tip = function() return L['Shared by your characters'] end,
+        tipText = function() return L['Every class and specialization fills these places with its own cooldowns. Trinkets, items and other spells can be added on the Cooldown Manager page.'] end,
         summary = function()
             if choices().cooldowns ~= 'off' and wizard.context.cooldowns.spells then
                 return L['Spells you pick']
@@ -845,6 +885,31 @@ steps.LIST = {
         end,
     },
     {
+        id = 'nameplates',
+        label = function() return L['Nameplates'] end,
+        title = function() return L['How should nameplates look?'] end,
+        tip = function() return L['Colors tell you more'] end,
+        tipText = function() return L['Bosses, casters, quest targets and others can each have a color. Auras on nameplates are Aura Displays too.'] end,
+        summary = function()
+            return wizard.pending.features.nameplates and picked(PLATE_COLORS) or L['Keep Blizzard\'s']
+        end,
+        build = function(B)
+            local on = hasFeature('nameplates')
+            ownerChips(B, 'nameplates')
+            B:Heading(L['Size'], on)
+            B:Choice({ { { plateSize = 'small' }, L['Small'] }, { { plateSize = 'medium' }, L['Medium'] },
+                { { plateSize = 'large' }, L['Large'] } }, on)
+            B:Heading(L['Color of enemies'], on)
+            B:Choice(PLATE_COLORS, on)
+            B:Text(function()
+                return PLATE_NOTES[choices().plateColor]
+            end, on)
+            B:Heading(L['Friendly players'], on)
+            B:Choice({ { { plateFriendly = 'names' }, L['Names'] }, { { plateFriendly = 'bars' }, L['Health bars'] },
+                { { plateFriendly = 'none' }, L['Hidden'] } }, on)
+        end,
+    },
+    {
         id = 'minimap',
         label = function() return L['Minimap'] end,
         title = function() return L['What kind of minimap?'] end,
@@ -877,15 +942,59 @@ steps.LIST = {
         end,
     },
     {
-        id = 'extras',
-        label = function() return L['Extras'] end,
-        title = function() return L['What else should be on screen?'] end,
-        tip = function() return L['Not all of it is always visible'] end,
-        tipText = function() return L['Raid tools, the Mythic+ timer and notifications only show up when they are needed.'] end,
-        summary = function() return joined(EXTRAS) end,
+        id = 'chat',
+        label = function() return L['Chat & Meters'] end,
+        title = function() return L['What goes in the lower corners?'] end,
+        tip = function() return L['Meters can show more'] end,
+        tipText = function() return L['Click the title of a meter to switch between damage, healing, interrupts and others, or add more windows on the Damage Meters page.'] end,
+        summary = function() return joined({ 'chat', 'damageMeters' }) end,
         build = function(B)
-            B:Text(L['Anything you leave off stays as the game\'s own version.'])
-            B:Toggles(featureToggles(EXTRAS))
+            B:Heading(L['Chat'])
+            ownerChips(B, 'chat')
+            B:Choice({ { { chatSize = 'small' }, L['Small'] }, { { chatSize = 'medium' }, L['Medium'] },
+                { { chatSize = 'large' }, L['Large'] } }, hasFeature('chat'))
+            if features:Get('damageMeters') then
+                B:Heading(L['Damage Meters'])
+                local options = {}
+                for _, entry in ipairs({ { 'one', L['One window'] }, { 'two', L['Damage and healing'] }, { false, L['None'] } }) do
+                    table.insert(options, {
+                        label = entry[2],
+                        selected = function()
+                            if not wizard.pending.features.damageMeters then
+                                return entry[1] == false
+                            end
+                            return choices().meters == entry[1]
+                        end,
+                        click = function()
+                            wizard:Change(function(pending)
+                                pending.features.damageMeters = entry[1] ~= false
+                                pending.choices.meters = entry[1] or pending.choices.meters
+                            end)
+                        end,
+                    })
+                end
+                B:Chips(options)
+            end
+        end,
+    },
+    {
+        id = 'edges',
+        label = function() return L['Info Bars'] end,
+        title = function() return L['Anything along the edges?'] end,
+        tip = function() return L['Info texts are data brokers'] end,
+        tipText = function() return L['Other addons can add their own, like durability or mail. Place them on the Data Brokers page.'] end,
+        summary = function()
+            local parts = {}
+            if wizard.pending.features.xpBar then
+                table.insert(parts, L['Experience Bar'])
+            end
+            if choices().infoPlace then
+                table.insert(parts, L['Info Texts'])
+            end
+            return #parts > 0 and table.concat(parts, ', ') or L['None']
+        end,
+        build = function(B)
+            local hasBar = hasFeature('xpBar')
             B:Heading(L['Experience Bar'])
             local options = {}
             for _, entry in ipairs({ { 'top', L['Top edge'] }, { 'bottom', L['Bottom'] }, { false, L['Keep Blizzard\'s'] } }) do
@@ -906,6 +1015,39 @@ steps.LIST = {
                 })
             end
             B:Chips(options)
+            B:Text(function()
+                return wizard.context.maxLevel
+                    and L['You are at the highest level, where the bar hides. It can show the reputation you watch instead.']
+                    or L['At the highest level it can show the reputation you watch instead.']
+            end, hasBar)
+            B:Toggles({ choiceToggle('maxLevelReputation', L['Watched reputation']) }, hasBar)
+            B:Heading(L['Info Texts'])
+            B:Text(L['Small texts like the time or your gold.'])
+            B:Choice({ { { infoPlace = false }, L['None'] }, { { infoPlace = 'bottom' }, L['Bottom'] },
+                { { infoPlace = 'top' }, L['Top edge'] } })
+            local texts = {}
+            for _, name in ipairs(layout.INFO_TEXTS) do
+                table.insert(texts, {
+                    name == 'FPS' and 'FPS' or L[name],
+                    function(pending) return pending.choices.infoTexts[name] == true end,
+                    function(pending, value) pending.choices.infoTexts[name] = value end,
+                })
+            end
+            B:Toggles(texts, function()
+                return choices().infoPlace ~= false
+            end)
+        end,
+    },
+    {
+        id = 'extras',
+        label = function() return L['Extras'] end,
+        title = function() return L['What else should be on screen?'] end,
+        tip = function() return L['Not all of it is always visible'] end,
+        tipText = function() return L['Raid tools, the Mythic+ timer and notifications only show up when they are needed.'] end,
+        summary = function() return joined(EXTRAS) end,
+        build = function(B)
+            B:Text(L['Anything you leave off stays as the game\'s own version.'])
+            B:Toggles(featureToggles(EXTRAS))
         end,
     },
     {

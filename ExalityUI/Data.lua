@@ -246,10 +246,31 @@ data.AddDataToKey = function(self, key, data)
     table.insert(self.data.profiles[self.currentProfile][key], data)
 end
 
+local defaultFillers = {}
+
+-- fill writes missing defaults into the current profile. Modules do that at login, FillDefaults repeats it for a
+-- profile created later in the session.
+data.RegisterDefaults = function(self, id, fill)
+    defaultFillers[id] = fill
+end
+
+data.FillDefaults = function(self)
+    for _, fill in pairs(defaultFillers) do
+        fill()
+    end
+end
+
 data.UpdateDefaults = function(self, defaults)
+    self:RegisterDefaults(defaults, function()
+        self:FillMissing(self:GetData(), defaults)
+    end)
+    self:FillMissing(self:GetData(), defaults)
+end
+
+data.FillMissing = function(self, db, defaults)
     for key, value in pairs(defaults) do
-        if (self.data.profiles[self.currentProfile][key] == nil) then
-            self.data.profiles[self.currentProfile][key] = value
+        if db[key] == nil then
+            db[key] = CopyProfileValue(value)
         end
     end
 end
@@ -275,13 +296,13 @@ data.GetControlsForKey = function(self, dataKey)
             self:SetDB(db)
         end,
         UpdateDefaults = function(self, defaults)
-            local db = self:GetDB()
-            for key, value in pairs(defaults) do
-                if (db[key] == nil) then
-                    db[key] = value
-                end
+            local function fill()
+                local db = self:GetDB()
+                data:FillMissing(db, defaults)
+                self:SetDB(db)
             end
-            self:SetDB(db)
+            data:RegisterDefaults(dataKey, fill)
+            fill()
         end
     }
 end

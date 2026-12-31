@@ -43,6 +43,9 @@ local resourceDisplay = EXUI:GetModule('cdm-resource-display')
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
 
+---@class EXUICDMPreview
+local preview = EXUI:GetModule('cdm-preview')
+
 local EXFrames = EXUI.EXFrames
 local L = EXUI.L
 
@@ -64,7 +67,7 @@ local function sourceLabel(source)
     return SOURCE_LABELS[source.type]
 end
 
--- New nodes only go inside the selection when it loads here; otherwise they start a top-level node of this character.
+-- New nodes only go inside the selection when it loads here; otherwise they start a top-level node.
 local function selectedParentID()
     local current = optionsFields.currItemID
     if not data:GetNode(current) or not data:IsOwnedHere(current) then
@@ -288,6 +291,33 @@ function cdm:Reorder(id, _, parentID, index)
     optionsFields:RefreshItemList()
 end
 
+function cdm:Confirm(title, text, button, onAccept)
+    if not self.confirmDialog then
+        self.confirmDialog = EXFrames:GetFrame('dialog-frame'):Create()
+    end
+    local dialog = self.confirmDialog
+    dialog:SetButtons({
+        {
+            text = button,
+            onClick = function()
+                dialog:HideDialog()
+                onAccept()
+            end,
+            color = EXFrames.Theme.danger,
+        },
+        {
+            text = L['Cancel'],
+            onClick = function()
+                dialog:HideDialog()
+            end,
+            color = EXFrames.Theme.faded,
+        },
+    })
+    dialog:SetTitle(title)
+    dialog:SetText(text)
+    dialog:ShowDialog()
+end
+
 local function deleteNode(id)
     data:Delete(id)
     cdm:Refresh()
@@ -296,6 +326,69 @@ local function deleteNode(id)
         optionsFields.currItemID = nil
     end
     optionsFields:Refresh()
+end
+
+-- A shared group can hold contents of other specializations that are not listed here.
+function cdm:DeleteNode(id)
+    if not data:IsGroup(id) or not data:IsOwnedHere(id) or not data:HasForeignContents(id) then
+        deleteNode(id)
+        return
+    end
+    self:Confirm(L['Delete Group'],
+        L['%s also has contents for your other classes or specializations. Delete it for all of them?']:format(
+            data:GetNode(id).name or ''), L['Delete'], function() deleteNode(id) end)
+end
+
+-- Replaces what this specialization has in the group, with deep in nested groups too; replace() returns the number of
+-- new items and an error text.
+function cdm:ReplaceContents(id, deep, replace)
+    local function run()
+        local made, reason = replace()
+        if made == 0 then
+            EXUI.utils.printOut(reason or L['There is nothing to add for this specialization.'])
+            return
+        end
+        self:Refresh()
+        optionsFields:RefreshItemList()
+        optionsFields:RefreshOptions()
+    end
+    if #data:GetContentsHere(id, deep) == 0 then
+        run()
+        return
+    end
+    self:Confirm(L['Replace Contents'], L['Replace the items %s has in %s?']:format(
+        data:GetContentLabel(data:GetPlayerClass(), data:GetContentSpecID()), data:GetNode(id).name or ''),
+        L['Replace'], run)
+end
+
+function cdm:RefillGroup(id)
+    self:ReplaceContents(id, false, function() return prefill:FillGroup(id) end)
+end
+
+function cdm:ShowCopyContentsMenu(anchor, id)
+    local entries = {}
+    for _, other in ipairs(data:GetOtherContentSpecs(id)) do
+        entries[#entries + 1] = {
+            text = string.format('%s (%d)', data:GetSpecName(other.specID) or L['No Specialization'], other.count),
+            onClick = function()
+                self:ReplaceContents(id, true, function() return data:CopyContentsFrom(id, other.specID) end)
+            end,
+        }
+    end
+    EXFrames:GetFrame('list-menu-frame'):ToggleAt(anchor, entries, 'drawer')
+end
+
+-- The specialization changed or a group was filled while the page may be open.
+function cdm:RefreshOpenOptions()
+    if not preview:IsPageOpen() then
+        return
+    end
+    local current = optionsFields.currItemID
+    local node = data:GetNode(current)
+    optionsFields:Refresh()
+    if node and not data:IsListedHere(current) then
+        optionsFields:SetItemID(data:GetParentID(node))
+    end
 end
 
 local function isRoot(id)
@@ -344,7 +437,7 @@ function cdm:GetConditionCopyOptions(targetID)
         seen[id] = true
         local name = node.name or id
         if node.kind == 'group' then
-            for _, child in ipairs(data:GetChildren(id)) do
+            for _, child in ipairs(data:GetContents(id)) do
                 visit(child.id, child.node, name)
             end
         elseif id ~= targetID and self:HasConditions(id) then
@@ -448,14 +541,26 @@ function cdm:ContextMenu(kind)
     menu[#menu + 1] = {
         label = 'Delete',
         color = EXUI.EXFrames.Theme.danger,
-        onClick = deleteNode,
+        onClick = function(id)
+            cdm:DeleteNode(id)
+        end,
     }
     return menu
 end
 
-local function listIcon(node)
+local listIcon
+function listIcon(node, id)
     if node.kind == 'group' then
-        return node.icon or defaults.GROUP_ICON
+        local icon = node.icon or defaults.GROUP_ICON
+        -- Filled groups without an icon of their own take the first one of the contents shown here.
+        if node.fill and icon == defaults.GROUP_ICON then
+            for _, child in ipairs(data:GetContents(id)) do
+                if child.node.kind == 'item' then
+                    return (listIcon(child.node, child.id))
+                end
+            end
+        end
+        return icon
     end
     if resourceDisplay:IsLinked(node) then
         return resourceDisplay:GetListIcon(node.source.displayID)
@@ -474,7 +579,7 @@ function cdm:GetSplitViewItems()
             return
         end
         seen[id] = true
-        local icon, iconDecorator = listIcon(node)
+        local icon, iconDecorator = listIcon(node, id)
         local row = {
             ID = id,
             label = node.name or id,
@@ -502,7 +607,7 @@ function cdm:GetSplitViewItems()
     end
 
     emit = function(parentID, depth)
-        for _, child in ipairs(data:GetChildren(parentID)) do
+        for _, child in ipairs(data:GetContents(parentID)) do
             emitChild(child, parentID, depth)
         end
     end
@@ -670,9 +775,14 @@ local function eachOfKind(kind, callback)
     end
 end
 
--- Imported nodes belong to whoever imports them; scope is only kept on top-level nodes.
+-- The layout becomes shared, its contents go to the class and specialization that imports them.
 local function insertImported(id, node)
-    node.scope = not node.parentID and data:BuildScope('character') or nil
+    if node.kind == 'group' then
+        node.scope = not node.parentID and { mode = 'all' } or nil
+        node.filled = nil
+    elseif not node.parentID or not node.scope or node.scope.mode ~= 'all' then
+        node.scope = data:BuildNewItemScope()
+    end
     if not node.parentID then
         node.line = nil
     end
@@ -686,7 +796,13 @@ share:Register({
     getGroup = function(id) return nodeOfKind(id, 'group') end,
     getItem = function(id) return nodeOfKind(id, 'item') end,
     eachGroup = function(callback) eachOfKind('group', callback) end,
-    eachItem = function(callback) eachOfKind('item', callback) end,
+    eachItem = function(callback)
+        eachOfKind('item', function(id, node)
+            if data:IsListedHere(id) then
+                callback(id, node)
+            end
+        end)
+    end,
     nextOrder = function(parentID) return data:NextOrder(parentID) end,
     addGroup = insertImported,
     addItem = insertImported,

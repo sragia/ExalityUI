@@ -14,7 +14,6 @@ local ROW_HEIGHT = 26
 local ROW_ICON = 16
 local PAD = 6
 local LIST_GAP = 4
-local ICON_ZOOM = 15
 local FILTER_SIZE = 26
 local FILTER_GAP = 4
 local FILTER_COL = FILTER_SIZE + 4
@@ -340,7 +339,7 @@ spellPicker.AcquireRow = function(self)
         local icon = row:CreateTexture(nil, 'ARTWORK')
         icon:SetSize(ROW_ICON, ROW_ICON)
         icon:SetPoint('LEFT', 6, 0)
-        icon:SetTexCoord(EXUI.utils.getTexCoords(1, 1, ICON_ZOOM))
+        EXUI.utils.zoomIcon(icon)
         row.icon = icon
 
         local count = row:CreateFontString(nil, 'OVERLAY')
@@ -433,7 +432,7 @@ spellPicker.CreateFilterButton = function(self, parent, tooltip)
     btn.icon:ClearAllPoints()
     btn.icon:SetPoint('TOPLEFT', 2, -2)
     btn.icon:SetPoint('BOTTOMRIGHT', -2, 2)
-    btn.icon:SetTexCoord(EXUI.utils.getTexCoords(1, 1, ICON_ZOOM))
+    EXUI.utils.zoomIcon(btn.icon)
     btn.icon:Show()
 
     btn:HookScript('OnEnter', function(self)

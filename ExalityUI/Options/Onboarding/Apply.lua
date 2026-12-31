@@ -13,8 +13,6 @@ local layout = EXUI:GetModule('onboarding-layout')
 ---@class EXUIOnboardingApply
 local apply = EXUI:GetModule('onboarding-apply')
 
-local MAX_ACTION_SLOT = 120
-local MIN_COOLDOWN = 3000
 local MAX_PICKED = 8
 local QUESTION_MARK_ICON = 134400
 local PET_CLASSES = { HUNTER = true, WARLOCK = true, DEATHKNIGHT = true, MAGE = true }
@@ -22,54 +20,51 @@ local TARGET_DEBUFFS_ID = 'Nc98r9ZJFlfk'
 local TARGET_BUFFS_ID = 'W3v7eSDr6T6s'
 local DARK_HEALTH = { r = 0.125, g = 0.125, b = 0.125, a = 1 }
 
--- resource: Resource Display type, count: segments, keys: prefix of its size settings, specs: spec IDs, nil for all
+-- resource: Resource Display type, count: segments, keys: prefix of its size settings, nil for a plain bar, classes: names
+-- of loadClasses, specs: spec IDs, nil for all
 local CLASS_RESOURCES = {
-    ROGUE = { { resource = 'Combo Points', count = 5, keys = 'comboPoints' } },
-    DRUID = { { resource = 'Combo Points', count = 5, keys = 'comboPoints', catForm = true } },
-    PALADIN = { { resource = 'Holy Power', count = 5, keys = 'hp' } },
-    MONK = { { resource = 'Chi', count = 5, keys = 'chi', specs = { [269] = true } } },
-    DEATHKNIGHT = { { resource = 'DK Runes', count = 6, keys = 'rune' } },
-    WARLOCK = { { resource = 'Soul Shards', count = 5, keys = 'ss' } },
-    EVOKER = { { resource = 'Essence', count = 5, keys = 'essence' } },
+    { resource = 'Combo Points', count = 5, keys = 'comboPoints', classes = { ROGUE = 'Rogue', DRUID = 'Druid' },
+        forever = true },
+    { resource = 'Holy Power', count = 5, keys = 'hp', classes = { PALADIN = 'Paladin' } },
+    { resource = 'Chi', count = 5, keys = 'chi', classes = { MONK = 'Monk' }, specs = { 269 } },
+    { resource = 'DK Runes', count = 6, keys = 'rune', classes = { DEATHKNIGHT = 'Death Knight' } },
+    { resource = 'Soul Shards', count = 5, keys = 'ss', classes = { WARLOCK = 'Warlock' } },
+    { resource = 'Essence', count = 5, keys = 'essence', classes = { EVOKER = 'Evoker' } },
+    { resource = 'Maelstrom', count = 1, classes = { SHAMAN = 'Shaman' }, specs = { 263 } },
+    { resource = 'Soul Fragments (Devourer)', count = 1, classes = { DEMONHUNTER = 'Demon Hunter' }, specs = { 1480 } },
 }
-local FOREVER_CLASSES = { ROGUE = true, DRUID = true }
+
+-- The game's own ones for these are too dark or too harsh for a flat bar.
+local POWER_COLORS = {
+    [Enum.PowerType.Mana] = { r = 0, g = 0.5, b = 1 },
+    [Enum.PowerType.Rage] = { r = 0.8, g = 0.16, b = 0.16 },
+    [Enum.PowerType.Energy] = { r = 1, g = 0.82, b = 0.2 },
+}
 
 local function classFile()
     return select(2, UnitClass('player'))
 end
 
-apply.GetClassResource = function(self)
-    local class = classFile()
-    if EXUI.IsForever() and not FOREVER_CLASSES[class] then
-        return nil
-    end
-    local specID = EXUI.IsRetail() and EXUI:GetModule('cdm-data'):GetActiveSpecID()
-    for _, entry in ipairs(CLASS_RESOURCES[class] or {}) do
-        if not entry.specs or entry.specs[specID] then
-            return entry
-        end
-    end
-end
-
--- Spells with a cooldown on the action bars, for when the game's Cooldown Manager has nothing to copy.
-apply.GetActionBarSpells = function(self)
-    local list, seen = {}, {}
-    for slot = 1, MAX_ACTION_SLOT do
-        local actionType, id, subType = GetActionInfo(slot)
-        if id and not seen[id] and (actionType == 'spell' or (actionType == 'macro' and subType == 'spell')) then
-            seen[id] = true
-            local cooldown = GetSpellBaseCooldown(id)
-            -- Spells with charges report no base cooldown.
-            if (cooldown and cooldown >= MIN_COOLDOWN) or C_Spell.GetSpellCharges(id) ~= nil then
-                table.insert(list, {
-                    spellID = id,
-                    name = C_Spell.GetSpellName(id) or tostring(id),
-                    icon = C_Spell.GetSpellTexture(id) or QUESTION_MARK_ICON,
-                })
-            end
+-- The profile is for every character, so it gets the resources of all classes. They only load where they belong.
+apply.GetClassResources = function(self)
+    local list = {}
+    for _, entry in ipairs(CLASS_RESOURCES) do
+        if entry.forever or EXUI.IsRetail() then
+            table.insert(list, entry)
         end
     end
     return list
+end
+
+-- The one of this class and specialization
+apply.GetClassResource = function(self)
+    local class = classFile()
+    for _, entry in ipairs(self:GetClassResources()) do
+        if entry.classes[class] and (not entry.specs
+            or tContains(entry.specs, (EXUI:GetModule('cdm-data'):GetActiveSpecInfo()))) then
+            return entry
+        end
+    end
 end
 
 apply.GetViewerLists = function(self)
@@ -105,7 +100,7 @@ apply.GetCooldowns = function(self, picked)
             bars = viewerIcons(catalog, lists.bars, true),
         }
     end
-    local spells = self:GetActionBarSpells()
+    local spells = EXUI:GetModule('cdm-catalog'):GetActionBarSpells()
     if not next(picked) then
         for index = 1, math.min(MAX_PICKED, #spells) do
             picked[spells[index].spellID] = true
@@ -138,8 +133,10 @@ apply.GetContext = function(self, pending, scale, cooldowns)
         units = pending.units,
         cooldowns = cooldowns or self:GetCooldowns(pending.spells),
         points = resource and resource.count,
+        size = pending.choices.size,
         stance = GetNumShapeshiftForms() > 0,
         petBar = PET_CLASSES[class] == true,
+        maxLevel = UnitLevel('player') >= EXUI:GetModule('xp-bar').maxLevel,
     }
 end
 
@@ -148,6 +145,30 @@ end
 
 local function round(value)
     return math.floor(value + 0.5)
+end
+
+local function scaleTexts(node, scale)
+    for key, value in pairs(node) do
+        if type(value) == 'table' then
+            scaleTexts(value, scale)
+        elseif type(value) == 'number' and type(key) == 'string' and key:find('[fF]ontSize$') then
+            node[key] = math.max(8, round(value * scale))
+        end
+    end
+end
+
+-- auras: the module of the unit frame or nameplate auras
+local RAID_AURA_SCALE = 0.8
+
+local function scaleAuras(auras, scale, raidScale)
+    for displayID, display in pairs(auras:EnsureDB().displays) do
+        local displayScale = display.units and display.units.raid and raidScale or scale
+        for groupID, group in pairs(display.groups) do
+            for _, key in ipairs({ 'iconWidth', 'iconHeight' }) do
+                auras:UpdateGroupVisual(displayID, groupID, key, round(group.visual[key] * displayScale))
+            end
+        end
+    end
 end
 
 local function saveUnitFrames(choices, context, pieces)
@@ -196,6 +217,25 @@ local function saveUnitFrames(choices, context, pieces)
         end
         set('player', 'castbarFontSize', 12)
     end
+    for _, unit in ipairs({ 'player', 'target' }) do
+        local piece = pieces[unit]
+        if piece then
+            local side = unit == 'player' and -1 or 1
+            set(unit, 'portraitEnable', choices.portrait)
+            set(unit, 'portraitStyle', 'square')
+            set(unit, 'portraitSize', round(piece.height * piece.scale))
+            set(unit, 'portraitAnchorPoint', side < 0 and 'RIGHT' or 'LEFT')
+            set(unit, 'portraitRelativeAnchorPoint', side < 0 and 'LEFT' or 'RIGHT')
+            set(unit, 'portraitXOff', side * round(layout.PORTRAIT_GAP * piece.scale))
+            set(unit, 'healthEnable', choices.healthText == 'amount' or choices.healthText == 'both')
+            set(unit, 'healthpercEnable', choices.healthText == 'percent' or choices.healthText == 'both')
+            set(unit, 'powerEnable', choices.powerBar)
+            set(unit, 'powerHeight', round(6 * piece.scale))
+            -- Both texts sit above the power bar.
+            set(unit, 'healthYOffset', round((choices.powerBar and 7 or 0) * piece.scale))
+            set(unit, 'healthpercYOffset', round((choices.powerBar and 12 or 6) * piece.scale))
+        end
+    end
     if pieces.target then
         set('target', 'castbarAnchorToFrame', true)
         set('target', 'castbarAnchorPoint', 'TOP')
@@ -218,7 +258,17 @@ local function saveUnitFrames(choices, context, pieces)
         set('raid', 'spacingX', 1)
         set('raid', 'spacingY', 1)
         set('raid', 'groupDirection', piece.byColumn and 'RIGHT' or 'DOWN')
+        set('raid', 'groupsPerLine', piece.perLine)
+        -- The frames are too narrow for the name and the percentage next to each other.
+        set('raid', 'healthpercAnchorPoint', 'TOPRIGHT')
+        set('raid', 'healthpercRelativeAnchorPoint', 'TOPRIGHT')
+        set('raid', 'healthpercYOffset', -3)
+        set('raid', 'nameMaxWidth', 95)
         position('raid', piece, 'TOPLEFT')
+    end
+
+    for powerType in pairs(POWER_COLORS) do
+        set('general', 'powerColor' .. powerType, apply:GetPowerColor(powerType))
     end
 
     local dark = choices.healthColor == 'dark'
@@ -294,19 +344,14 @@ local function setNodeIconSize(node, size)
     node.iconAppearance.width, node.iconAppearance.height = size, size
 end
 
--- Turns a group into its own top-level group at the piece's place.
-local function placeGroup(id, node, piece, context, scope, point)
-    node.parentID = nil
-    node.line = nil
-    node.scope = scope
-    node.fromSetup = true
+local function placeGroup(node, piece, context, point)
     local position = node.position
     position.anchorPoint, position.relativePoint = point, 'CENTER'
     position.XOff, position.YOff = layout:GetOffsets(piece, context, point, 'CENTER')
 end
 
-local function saveIconGroup(id, node, piece, context, scope, point)
-    placeGroup(id, node, piece, context, scope, point)
+local function saveIconGroup(node, piece, context, point)
+    placeGroup(node, piece, context, point)
     setNodeIconSize(node, round(piece.size * piece.scale))
     node.layout.direction = 'horizontal'
     node.layout.align = 'center'
@@ -318,154 +363,71 @@ local function saveIconGroup(id, node, piece, context, scope, point)
     end
 end
 
+-- One group per list of Blizzard's Cooldown Manager. The groups are for every character, each specialization fills them
+-- with its own cooldowns when it loads.
 local function saveCooldowns(pending, context, pieces)
-    local cdmData = EXUI:GetModule('cdm-data')
-    local catalog = EXUI:GetModule('cdm-catalog')
-    for id, node in pairs(CopyTable(cdmData:GetNodes(), true)) do
-        if not node.parentID and cdmData:ScopeLoadsHere(id) then
-            if node.fromSetup then
-                cdmData:Delete(id)
+    local prefill = EXUI:GetModule('cdm-prefill')
+    local groupPieces = { essential = pieces.essential, utility = pieces.utility, buffs = pieces.trackedBuffs,
+        bars = pieces.trackedBars }
+    for _, viewer in ipairs(EXUI:GetModule('cdm-catalog').VIEWERS) do
+        local piece = groupPieces[viewer.key]
+        if piece then
+            local groupID, group = prefill:CreateViewerGroup(viewer)
+            if viewer.key == 'bars' then
+                placeGroup(group, piece, context, 'TOP')
+                group.barAppearance.width = round(piece.width * piece.scale)
+                group.barAppearance.height = round(22 * piece.scale)
+                group.layout.spacingX, group.layout.spacingY = 4, 4
             else
-                node.enable = false
+                saveIconGroup(group, piece, context, viewer.key == 'buffs' and 'BOTTOM' or 'TOP')
             end
-        end
-    end
-    if pending.choices.cooldowns == 'off' then
-        return
-    end
-    if context.cooldowns.spells then
-        if pieces.essential then
-            local groupID, group = cdmData:Create('group')
-            group.name = L['Main Cooldowns']
-            saveIconGroup(groupID, group, pieces.essential, context, cdmData:BuildScope('character',
-                cdmData:GetActiveSpecInfo()), 'TOP')
-            group.layout.mode = 'grid'
-            for _, spell in ipairs(context.cooldowns.spells) do
-                if pending.spells[spell.spellID] then
-                    local _, node = cdmData:Create('item', groupID)
-                    node.name = spell.name
-                    node.source.type = 'spell'
-                    node.source.spellID = spell.spellID
-                    if group.icon == EXUI:GetModule('cdm-defaults').GROUP_ICON then
-                        group.icon = spell.icon
+            local picked
+            if context.cooldowns.spells then
+                picked = {}
+                for _, spell in ipairs(context.cooldowns.spells) do
+                    if pending.spells[spell.spellID] then
+                        table.insert(picked, spell)
                     end
                 end
             end
-        end
-        return
-    end
-    local mainID = EXUI:GetModule('cdm-prefill'):CreateGroups(true)
-    if not mainID then
-        return
-    end
-    local main = cdmData:GetNode(mainID)
-    local viewerPieces = { essential = pieces.essential, utility = pieces.utility, buffs = pieces.trackedBuffs,
-        bars = pieces.trackedBars }
-    local byName = {}
-    for _, viewer in ipairs(catalog.VIEWERS) do
-        byName[viewer.label] = viewer.key
-    end
-    for _, child in ipairs(cdmData:GetChildren(mainID)) do
-        local id, node = child.id, child.node
-        local key = byName[node.name]
-        local piece = viewerPieces[key]
-        if piece then
-            local scope = CopyTable(main.scope)
-            if key == 'bars' then
-                placeGroup(id, node, piece, context, scope, 'TOP')
-                node.barAppearance.width = round(piece.width * piece.scale)
-                node.barAppearance.height = round(22 * piece.scale)
-                node.layout.spacingX, node.layout.spacingY = 4, 4
-            else
-                saveIconGroup(id, node, piece, context, scope, key == 'buffs' and 'BOTTOM' or 'TOP')
-            end
+            prefill:FillGroup(groupID, picked)
         end
     end
-    cdmData:Delete(mainID)
 end
 
-local function powerColor()
-    local _, token = UnitPowerType('player')
-    local color = PowerBarColor[token]
-    return color and { r = color.r, g = color.g, b = color.b, a = 1 }
+apply.GetPowerColor = function(self, powerType)
+    local color = POWER_COLORS[powerType] or PowerBarColor[powerType] or POWER_COLORS[Enum.PowerType.Mana]
+    return { r = color.r, g = color.g, b = color.b, a = 1 }
 end
 
-apply.GetPowerColor = function(self)
-    return powerColor() or { r = 0, g = 0.5, b = 1, a = 1 }
-end
-
--- Primary resources of classes that switch between several. Only the active one shows.
+-- Only the one the character uses at the moment shows.
 apply.GetPrimaryResources = function(self)
-    local class = classFile()
-    local isRetail = EXUI.IsRetail()
-    if class == 'DRUID' then
-        return isRetail and { 'Mana', 'Energy', 'Rage', 'Astral Power' } or { 'Mana', 'Energy', 'Rage' }
-    elseif isRetail and class == 'PRIEST' then
-        return { 'Mana', 'Insanity' }
-    elseif isRetail and class == 'MONK' then
-        return { 'Mana', 'Energy' }
+    if EXUI.IsForever() then
+        return { 'Mana', 'Energy', 'Rage' }
     end
-    return { EXUI:GetModule('resource-displays-defaults'):GetPrimaryResourceForPlayer() or 'Mana' }
+    return { 'Mana', 'Energy', 'Rage', 'Focus', 'Runic Power', 'Fury', 'Insanity', 'Astral Power', 'Maelstrom Power' }
 end
 
-local RESOURCE_LABELS = {
-    ['Mana'] = MANA,
-    ['Energy'] = ENERGY,
-    ['Rage'] = RAGE,
-    ['Insanity'] = INSANITY,
-    ['Astral Power'] = LUNAR_POWER,
-}
-
--- Whether a display that is not loaded now would load in another specialization of this class.
-local function loadsInOtherSpec(display)
-    local loadConditions = EXUI:GetModule('resource-displays-load-conditions')
-    local withoutSpecs = CopyTable(display, true)
-    withoutSpecs.loadSpecs = nil
-    if not loadConditions:ShouldLoad(withoutSpecs) then
-        return false
-    end
-    for _, spec in ipairs(EXUI:GetModule('cdm-data'):GetClassSpecs()) do
-        if tContains(display.loadSpecs or {}, spec.name) then
-            return true
-        end
-    end
-    return false
-end
-
-local function resourceColor(resourceType)
-    local powerType = EXUI:GetModule('resource-displays-generic-power').Types[resourceType]
-    local color = powerType and PowerBarColor[powerType]
-    return color and { r = color.r, g = color.g, b = color.b, a = 1 } or apply:GetPowerColor()
-end
-
-local function saveResources(context, pieces)
+local function saveResources(choices, context, pieces)
     local core = EXUI:GetModule('resource-displays-core')
-    local loadConditions = EXUI:GetModule('resource-displays-load-conditions')
+    local cdmData = EXUI:GetModule('cdm-data')
     local db = core:EnsureDB()
-    -- The new bars load in every specialization, so they also replace bars of the same type in the others.
-    local resourceTypes = pieces.resource and apply:GetPrimaryResources() or {}
     for displayID, display in pairs(CopyTable(db, true)) do
         if core:IsDisplayEntry(displayID, display) then
-            if loadConditions:ShouldLoad(display) then
-                if display.fromSetup then
-                    core:DeleteDisplay(displayID)
-                else
-                    core:UpdateValueForDisplay(displayID, 'enable', false)
-                end
-            elseif tContains(resourceTypes, display.resourceType) and loadsInOtherSpec(display) then
-                core:UpdateValueForDisplay(displayID, 'enable', false)
-            end
+            core:DeleteDisplay(displayID)
         end
     end
-    local className = loadConditions:GetPlayerClassName()
-    local function create(resourceType, piece, name)
+    local function createGroup(name)
+        local groupID = core:CreateListGroup()
+        core:UpdateListGroupValue(groupID, 'name', name)
+        return groupID
+    end
+    local function create(resourceType, piece, groupID)
         local id = core:CreateNewDisplay(resourceType)
         local display = core:GetDBByDisplayID(id)
         core:FillNewDefaults(id, display.resourceType)
-        display.fromSetup = true
-        display.name = name
-        display.hasLoadConditions = true
-        display.loadClasses = { className }
+        display.name = core:GetPowerTypeLabel(resourceType)
+        display.listGroupID = groupID
         display.width = round(piece.width * piece.scale)
         display.height = round(piece.height * piece.scale)
         display.anchorPoint, display.relativeAnchorPoint = 'CENTER', 'CENTER'
@@ -473,26 +435,34 @@ local function saveResources(context, pieces)
         return display
     end
     if pieces.resource then
-        for _, resourceType in ipairs(resourceTypes) do
-            local name = L['Resource Bar']
-            if #resourceTypes > 1 then
-                name = string.format('%s (%s)', name, RESOURCE_LABELS[resourceType])
-            end
-            create(resourceType, pieces.resource, name).barColor = resourceColor(resourceType)
+        local groupID = createGroup(L['Resource Bar'])
+        local types = EXUI:GetModule('resource-displays-generic-power').Types
+        for _, resourceType in ipairs(apply:GetPrimaryResources()) do
+            create(resourceType, pieces.resource, groupID).barColor = apply:GetPowerColor(types[resourceType])
         end
     end
-    local resource = apply:GetClassResource()
-    if pieces.points and resource then
-        local display = create(resource.resource, pieces.points, L['Class Resource'])
+    if choices.resource == 'points' then
+        local groupID = createGroup(L['Class Resource'])
         local spacing = round(3 * pieces.points.scale)
-        display[resource.keys .. 'Spacing'] = spacing
-        display[resource.keys .. 'Width'] = math.floor((display.width - (resource.count - 1) * spacing) / resource.count)
-        display[resource.keys .. 'Height'] = display.height
-        if resource.catForm then
-            display.catFormOnly = true
-        end
-        if resource.specs then
-            display.loadSpecs = { select(2, EXUI:GetModule('cdm-data'):GetActiveSpecInfo()) }
+        for _, entry in ipairs(apply:GetClassResources()) do
+            local display = create(entry.resource, pieces.points, groupID)
+            if entry.keys then
+                display[entry.keys .. 'Spacing'] = spacing
+                display[entry.keys .. 'Width'] = math.floor((display.width - (entry.count - 1) * spacing) / entry.count)
+                display[entry.keys .. 'Height'] = display.height
+            end
+            display.catFormOnly = entry.classes.DRUID and true or nil
+            display.hasLoadConditions = true
+            display.loadClasses = {}
+            for _, name in pairs(entry.classes) do
+                table.insert(display.loadClasses, name)
+            end
+            if entry.specs then
+                display.loadSpecs = {}
+                for _, specID in ipairs(entry.specs) do
+                    table.insert(display.loadSpecs, cdmData:GetSpecName(specID))
+                end
+            end
         end
     end
 end
@@ -501,7 +471,6 @@ local function newAuraDisplay(name, piece, context, point, relativePoint)
     local auraDisplays = EXUI:GetModule('aura-displays')
     local id = auraDisplays:CreateNewDisplay()
     local display = auraDisplays:GetDisplay(id)
-    display.fromSetup = true
     display.name = name
     display.anchorPoint, display.relativePoint = point, relativePoint or point
     display.XOff, display.YOff = layout:GetOffsets(piece, context, point, relativePoint)
@@ -523,12 +492,8 @@ end
 local function saveAuras(choices, context, pieces)
     local auraDisplays = EXUI:GetModule('aura-displays')
     local adDefaults = EXUI:GetModule('aura-displays-defaults')
-    for displayID, display in pairs(CopyTable(auraDisplays:EnsureDB().displays, true)) do
-        if display.fromSetup then
-            auraDisplays:DeleteDisplay(displayID)
-        else
-            auraDisplays:UpdateDisplayValue(displayID, 'enable', false)
-        end
+    for displayID in pairs(CopyTable(auraDisplays:EnsureDB().displays, true)) do
+        auraDisplays:DeleteDisplay(displayID)
     end
 
     for id, entry in pairs({ buffs = { L['Your Buffs'], 'HELPFUL', 32 }, debuffs = { L['Debuffs on You'], 'HARMFUL', 16 } }) do
@@ -554,6 +519,7 @@ local function saveAuras(choices, context, pieces)
     end
 
     local ufAuras = EXUI:GetModule('uf-auras')
+    scaleAuras(ufAuras, layout:GetFit(context), layout:GetFit(context) * RAID_AURA_SCALE)
     local function setFrameAura(id, enabled)
         local display = ufAuras:GetDisplay(id)
         if not display then
@@ -569,6 +535,10 @@ local function saveAuras(choices, context, pieces)
     if context.features.unitFrames and context.units.target then
         setFrameAura(TARGET_BUFFS_ID, choices.targetBuffs)
         setFrameAura(TARGET_DEBUFFS_ID, choices.targetDebuffs == 'icons')
+        if choices.portrait then
+            local room = round((pieces.target.height + layout.PORTRAIT_GAP) * pieces.target.scale)
+            ufAuras:UpdateDisplayValue(TARGET_DEBUFFS_ID, 'XOff', ufAuras:GetDisplayValue(TARGET_DEBUFFS_ID, 'XOff') + room)
+        end
     end
     if pieces.targetDebuffs then
         local piece = pieces.targetDebuffs
@@ -631,6 +601,7 @@ local function saveInterface(choices, context, pieces)
         place('xp-bar', pieces.xpBar, pieces.xpBar.anchor, {
             width = scaled(pieces.xpBar, 'width'),
             height = scaled(pieces.xpBar, 'height'),
+            showWatchedReputation = choices.maxLevelReputation,
         })
     end
     for _, key in ipairs({ 'readyCheck', 'pullTimer', 'brezz' }) do
@@ -649,24 +620,73 @@ local function saveInterface(choices, context, pieces)
             end
         end
     end
-    local meter = pieces.meter
-    if meter then
+    if pieces.meter then
         local meters = EXUI:GetModule('damage-meters')
-        local db = meters:GetBaseDB()
-        local first
-        for id, entry in pairs(db) do
-            if meters:IsWindowEntry(id, entry) and entry.enable
-                and (not first or (entry.createdAt or 0) < (first.createdAt or 0)) then
-                first = entry
-            end
+        local db = meters:EnsureDB()
+        local function placeMeter(entry, piece)
+            entry.anchorPoint, entry.relativePoint = piece.anchor, piece.anchor
+            entry.XOff, entry.YOff = layout:GetOffsets(piece, context, piece.anchor)
+            entry.width, entry.height = scaled(piece, 'width'), scaled(piece, 'height')
+            entry.barHeight, entry.headerHeight = round(20 * piece.scale), round(22 * piece.scale)
         end
-        if first then
-            first.anchorPoint, first.relativePoint = meter.anchor, meter.anchor
-            first.XOff, first.YOff = layout:GetOffsets(meter, context, meter.anchor)
-            first.width, first.height = scaled(meter, 'width'), scaled(meter, 'height')
-            meters:SaveBaseDB(db)
+        local damage
+        for id, entry in pairs(db) do
+            damage = meters:IsWindowEntry(id, entry) and entry or damage
+        end
+        placeMeter(damage, pieces.meter)
+        if pieces.meter2 then
+            local healing = EXUI.utils.deepCloneTable(damage)
+            healing.ID = EXUI.utils.generateRandomString(10)
+            healing.createdAt = damage.createdAt + 1
+            healing.name = 'Healing'
+            healing.damageMeterType = EXUI:GetModule('damage-meters-views').Type.Hps
+            placeMeter(healing, pieces.meter2)
+            db[healing.ID] = healing
+        end
+        meters:SaveBaseDB(db)
+    end
+end
+
+local function saveInfoTexts(context, pieces)
+    local piece = pieces.info
+    if not piece then
+        return
+    end
+    local brokers = EXUI:GetModule('data-brokers')
+    local typography = EXUI:GetModule('styles-typography')
+    for index, name in ipairs(piece.texts) do
+        local cell = { x = piece.x + (index - (#piece.texts + 1) / 2) * layout.INFO_WIDTH * piece.scale, y = piece.y,
+            width = layout.INFO_WIDTH, height = piece.height, scale = piece.scale }
+        local entry = typography:ApplyGlobalTo(EXUI.utils.deepCloneTable(brokers.Displays.DEFAULTS))
+        entry.brokerName = 'EXUI: ' .. name
+        entry.anchor, entry.relativeAnchor = piece.anchor, piece.anchor
+        entry.XOff, entry.YOff = layout:GetOffsets(cell, context, piece.anchor)
+        brokers.Data:UpdateDefaults(EXUI.utils.generateRandomString(10), entry)
+    end
+end
+
+local function saveNameplates(choices, context)
+    local core = EXUI:GetModule('np-core')
+    local size = layout.PLATE_SIZES[choices.plateSize]
+    local fit = layout:GetFit(context)
+    -- Texts, the cast bar and auras are made for the default height.
+    local scale = size[2] * fit / core:GetValue('sizeHeight')
+    core:SetValue('sizeWidth', round(size[1] * fit))
+    core:SetValue('sizeHeight', round(size[2] * fit))
+    core:SetValue('castbarHeight', round(core:GetValue('castbarHeight') * scale))
+    local db = core:GetDB()
+    scaleTexts(db, scale)
+    core:SetDB(db)
+    local npAuras = EXUI:GetModule('np-auras')
+    scaleAuras(npAuras, scale)
+    core:SetValue('healthColorMode', choices.plateColor == 'health' and 'curve' or 'custom')
+    if choices.plateColor ~= 'threat' then
+        for _, key in ipairs({ 'colorThreat', 'colorMiniboss', 'colorCaster', 'colorEncounterBoss' }) do
+            core:SetValue(key, false)
         end
     end
+    core:SetValue('showFriendlyPlayers', choices.plateFriendly ~= 'none')
+    core:SetValue('friendlyNameOnly', choices.plateFriendly ~= 'bars')
 end
 
 local function hideBlizzardFrames(choices, pieces)
@@ -688,14 +708,33 @@ local function hideBlizzardFrames(choices, pieces)
     data:SetDataByKey('skins', skins)
 end
 
+-- What the setup sizes for the screen. Everything else keeps its texts.
+local TEXT_KEYS = { 'UF', 'action-bars', 'cdm', 'resource-displays', 'aura-displays', 'damageMeters', 'xpBar', 'minimap',
+    'objectiveTracker', 'data-brokers', 'notifications', 'readyCheckFontSize', 'pullTimerFontSize', 'brezzFontSize',
+    'encounterTimerFontSize' }
+
+local function saveTextSizes(context)
+    local scale = Clamp(layout:GetFit(context), 0.7, 1.5)
+    local profile = {}
+    for _, key in ipairs(TEXT_KEYS) do
+        profile[key] = data:GetDataByKey(key)
+    end
+    scaleTexts(profile, scale)
+    for key, value in pairs(profile) do
+        data:SetDataByKey(key, value)
+    end
+end
+
 apply.Save = function(self, pending, context)
     local choices = pending.choices
     local pieces = {}
+    context.keepAbsent = true
     for _, group in ipairs({ 'solo', 'party', 'raid' }) do
         for _, piece in ipairs(layout:Build(choices, context, group)) do
             pieces[piece.id] = piece
         end
     end
+    context.keepAbsent = nil
     if context.features.unitFrames then
         saveUnitFrames(choices, context, pieces)
     end
@@ -703,8 +742,13 @@ apply.Save = function(self, pending, context)
         saveActionBars(choices, context, pieces)
     end
     saveCooldowns(pending, context, pieces)
-    saveResources(context, pieces)
+    saveResources(choices, context, pieces)
     saveAuras(choices, context, pieces)
     saveInterface(choices, context, pieces)
+    saveInfoTexts(context, pieces)
+    if context.features.nameplates then
+        saveNameplates(choices, context)
+    end
+    saveTextSizes(context)
     hideBlizzardFrames(choices, pieces)
 end

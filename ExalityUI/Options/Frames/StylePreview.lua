@@ -100,7 +100,7 @@ stylePreview.CreateHost = function(self, window)
     local icon = host.Icon:CreateTexture(nil, 'ARTWORK')
     icon:SetAllPoints()
     icon:SetTexture(PREVIEW_ICON)
-    icon:SetTexCoord(EXUI.utils.getTexCoords(1, 1, 10))
+    EXUI.utils.zoomIcon(icon)
     host.Icon.icon = icon
     host.Icon:SetPoint('TOP', host.Frame, 'BOTTOM', 0, -50)
     CreateLabel(content, host.Icon, 'Icon')

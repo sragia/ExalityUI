@@ -471,7 +471,7 @@ function core:BarIconDecorator(color, segmented)
 end
 
 function core:GetListIcon(display)
-    local subtitle = display.resourceType or 'Resource'
+    local subtitle = display.resourceType and self:GetPowerTypeLabel(display.resourceType) or 'Resource'
     if display.icon then
         return display.icon, subtitle
     end

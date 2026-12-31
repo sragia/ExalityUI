@@ -739,7 +739,8 @@ core.UpdateRaidContainerSize = function(self, container)
     local unitHeight = self:GetValueForUnit('raid', 'sizeHeight')
     local spacingX = EXUI:ScalePixel(self:GetValueForUnit('raid', 'spacingX'), container)
     local spacingY = EXUI:ScalePixel(self:GetValueForUnit('raid', 'spacingY'), container)
-    local columnCount, rowCount = #container.groupHeaders, RAID_MEMBERS_PER_GROUP
+    local groups, perLine = #container.groupHeaders, self:GetValueForUnit('raid', 'groupsPerLine')
+    local columnCount, rowCount = math.min(groups, perLine), math.ceil(groups / perLine) * RAID_MEMBERS_PER_GROUP
     if self:GetValueForUnit('raid', 'groupDirection') == 'DOWN' then
         columnCount, rowCount = rowCount, columnCount
     end
@@ -763,7 +764,17 @@ core.UpdateRaidLayout = function(self, container)
         setMemberFlow(container.groupHeaders[i], rows, rows and spacingX or spacingY)
         container.groupHeaders[i]:ClearAllPoints()
     end
-    local prev = nil
+    -- Placed from the container, as a group header is only as large as the members in it.
+    local perLine = self:GetValueForUnit('raid', 'groupsPerLine')
+    local point = groupDirection == 'LEFT' and 'TOPRIGHT' or 'TOPLEFT'
+    local function groupOffset(index)
+        local line, place = math.floor((index - 1) / perLine), (index - 1) % perLine
+        if rows then
+            return line * RAID_MEMBERS_PER_GROUP * (unitWidth + spacingX), -place * (unitHeight + spacingY)
+        end
+        local x = place * (unitWidth + spacingX)
+        return groupDirection == 'LEFT' and -x or x, -line * RAID_MEMBERS_PER_GROUP * (unitHeight + spacingY)
+    end
     for i = 1, #container.groupHeaders do
         local groupHeader = container.groupHeaders[i]
         groupHeader:SetAttribute('oUF-initialConfigFunction',
@@ -786,30 +797,7 @@ self:SetWidth(%d); self:SetHeight(%d);]], unitWidth, unitHeight))
                 groupHeader:SetAttribute('showParty', true)
                 groupHeader:SetAttribute('groupFilter', i)
             end
-            if (rows) then
-                EXUI:SetPoint(groupHeader, 'TOPLEFT', prev or container, prev and 'BOTTOMLEFT' or 'TOPLEFT', 0,
-                    prev and -spacingY or 0)
-            elseif (prev) then
-                EXUI:SetPoint(
-                    groupHeader,
-                    groupDirection == 'RIGHT' and 'TOPLEFT' or 'TOPRIGHT',
-                    prev,
-                    groupDirection == 'RIGHT' and 'TOPRIGHT' or 'TOPLEFT',
-                    groupDirection == 'RIGHT' and spacingX or -spacingX,
-                    0
-                )
-            else
-                -- 1st group
-                EXUI:SetPoint(
-                    groupHeader,
-                    groupDirection == 'RIGHT' and 'TOPLEFT' or 'TOPRIGHT',
-                    container,
-                    groupDirection == 'RIGHT' and 'TOPLEFT' or 'TOPRIGHT',
-                    0,
-                    0
-                )
-            end
-            prev = groupHeader
+            EXUI:SetPoint(groupHeader, point, container, point, groupOffset(i))
         else
             -- Hide
             groupHeader:SetAttribute('showPlayer', true)
@@ -928,15 +916,14 @@ EXUI:RegisterEventHandler(
 
 -- DB Data
 core.SetDefaultsForUnit = function(self, unit, defaults)
-    local db = data:GetDataByKey('UF')
-    db = db or {}
-    db[unit] = db[unit] or {}
-    for key, value in pairs(defaults) do
-        if (db[unit][key] == nil) then
-            db[unit][key] = value
-        end
+    local function fill()
+        local db = data:GetDataByKey('UF')
+        db[unit] = db[unit] or {}
+        data:FillMissing(db[unit], defaults)
+        data:SetDataByKey('UF', db)
     end
-    data:SetDataByKey('UF', db)
+    data:RegisterDefaults('UF-' .. unit, fill)
+    fill()
 end
 
 core.GetDBForUnit = function(self, unit)

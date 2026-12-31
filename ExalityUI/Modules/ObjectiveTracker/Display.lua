@@ -1243,7 +1243,7 @@ function display:FormatDelveCurrencyText(currency, iconSize)
     if currency.iconFileID and currency.iconFileID ~= 0 then
         iconSize = iconSize or 14
         if CreateTextureMarkup then
-            parts[#parts + 1] = CreateTextureMarkup(currency.iconFileID, 64, 64, iconSize, iconSize, 0, 1, 0, 1)
+            parts[#parts + 1] = CreateTextureMarkup(currency.iconFileID, 64, 64, iconSize, iconSize, EXUI.utils.getTexCoords(1, 1, EXUI.const.iconZoom))
         else
             parts[#parts + 1] = string.format('|T%d:%d:%d|t', currency.iconFileID, iconSize, iconSize)
         end
@@ -1325,7 +1325,7 @@ function display:FormatDelveSpellIcon(spell, iconSize)
 
     iconSize = iconSize or 14
     if CreateTextureMarkup then
-        return CreateTextureMarkup(spell.icon, 64, 64, iconSize, iconSize, 0, 1, 0, 1)
+        return CreateTextureMarkup(spell.icon, 64, 64, iconSize, iconSize, EXUI.utils.getTexCoords(1, 1, EXUI.const.iconZoom))
     end
     return string.format('|T%d:%d:%d|t', spell.icon, iconSize, iconSize)
 end
@@ -1550,6 +1550,7 @@ end
 function display:ConfigureDelveSpellButton(button)
     if not button.icon then
         button.icon = button:CreateTexture(nil, 'ARTWORK')
+        EXUI.utils.zoomIcon(button.icon)
         button:SetScript('OnEnter', function(self)
             display:ShowDelveSpellTooltip(self)
         end)

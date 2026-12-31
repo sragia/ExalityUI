@@ -42,6 +42,7 @@ equipmentPopout.CreateItemButton = function(self, parent)
         local itemIcon = f:CreateTexture(nil, 'OVERLAY')
         itemIcon:SetPoint('LEFT', 1, 0)
         EXUI:SetSize(itemIcon, 18, 18)
+        EXUI.utils.zoomIcon(itemIcon)
         f.ItemIcon = itemIcon
 
 

@@ -634,7 +634,9 @@ function meters:UpdateById(ID)
         frame = self:Create(ID)
     end
 
-    self:SetDefaults(ID)
+    if self:GetWindowDB(ID) then
+        self:SetDefaults(ID)
+    end
     frame.db = self:GetWindowDB(ID)
     self.dirtyByID[ID] = nil
     self.lastRefreshByID[ID] = GetTime()
@@ -992,16 +994,21 @@ function meters:GetWindowDB(ID)
     return db[ID]
 end
 
+-- A frame can outlive its window for a moment, for example when the profile changes.
 function meters:UpdateValue(ID, key, value)
     local db = self:EnsureDB()
-    db[ID] = db[ID] or defaults:CopyTable(defaults.WINDOW)
+    if not db[ID] then
+        return
+    end
     db[ID][key] = value
     self:SaveBaseDB(db)
 end
 
 function meters:SetWindowSession(ID, sessionType, sessionID)
     local db = self:EnsureDB()
-    db[ID] = db[ID] or defaults:CopyTable(defaults.WINDOW)
+    if not db[ID] then
+        return
+    end
     db[ID].sessionType = sessionType
     db[ID].sessionID = sessionID
     self:SaveBaseDB(db)
@@ -1028,7 +1035,9 @@ end
 
 function meters:UpdateTextValue(ID, textKey, field, value)
     local db = self:EnsureDB()
-    db[ID] = db[ID] or defaults:CopyTable(defaults.WINDOW)
+    if not db[ID] then
+        return
+    end
     db[ID].texts = db[ID].texts or defaults:CopyTable(defaults.WINDOW.texts)
     db[ID].texts[textKey] = db[ID].texts[textKey] or defaults:CopyTable(defaults.WINDOW.texts[textKey])
     db[ID].texts[textKey][field] = value
@@ -1045,7 +1054,9 @@ end
 
 function meters:UpdateIconValue(ID, field, value)
     local db = self:EnsureDB()
-    db[ID] = db[ID] or defaults:CopyTable(defaults.WINDOW)
+    if not db[ID] then
+        return
+    end
     db[ID].icon = db[ID].icon or defaults:CopyTable(defaults.WINDOW.icon)
     db[ID].icon[field] = value
     self:SaveBaseDB(db)

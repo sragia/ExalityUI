@@ -59,12 +59,16 @@ local function EachLayout(wide, callback)
     end
 end
 
-test('setup layouts stay on screen and do not overlap', function()
+local function CheckOverlaps(size, extra)
     local problems, checked = {}, 0
     for _, screen in ipairs(SCREENS) do
         local context = Context(screen[1], screen[2])
+        context.size = math.min(size, layout:GetMaxSize(screen[1], screen[2]))
         EachLayout(screen[1] / screen[2] > 1.5, function(choices, name)
-            for _, group in ipairs({ 'solo', 'party', 'raid' }) do
+            for key, value in pairs(extra) do
+                choices[key] = value
+            end
+            for _, group in ipairs({ 'party', 'raid', 'raid40' }) do
                 checked = checked + 1
                 local pieces = layout:Build(choices, context, group)
                 for index, a in ipairs(pieces) do
@@ -88,6 +92,19 @@ test('setup layouts stay on screen and do not overlap', function()
         list[index] = problems[math.ceil(index * #problems / math.min(#problems, 60))]
     end
     assert(#problems == 0, #problems .. ' of ' .. checked .. '\n' .. table.concat(list, '\n'))
+end
+
+test('setup layouts stay on screen and do not overlap', function()
+    CheckOverlaps(1, {})
+end)
+
+test('setup layouts with everything on do not overlap', function()
+    CheckOverlaps(1, { portrait = true, infoPlace = 'top', meters = 'two' })
+end)
+
+test('setup layouts at another size do not overlap', function()
+    CheckOverlaps(1.1, { infoPlace = 'bottom', xpBar = 'bottom' })
+    CheckOverlaps(0.8, { portrait = true, meters = 'two' })
 end)
 
 test('the same layout has the same proportions on every 16:9 screen', function()
@@ -105,14 +122,30 @@ local function StartGuided()
     Mecha.AdvanceTime(0.5)
 end
 
-local function CountFromSetup(entries)
-    local count = 0
-    for _, entry in pairs(entries) do
-        if type(entry) == 'table' and entry.fromSetup then
-            count = count + 1
-        end
+local function CountDisplays()
+    local core, count = EXUI:GetModule('resource-displays-core'), 0
+    for id, display in pairs(core:GetDB()) do
+        count = count + (core:IsDisplayEntry(id, display) and 1 or 0)
     end
     return count
+end
+
+local function CountEntries(entries)
+    local count = 0
+    for _ in pairs(entries) do
+        count = count + 1
+    end
+    return count
+end
+
+local function FindGroups()
+    local cdm, found = EXUI:GetModule('cdm-data'), {}
+    for id, node in pairs(cdm:GetNodes()) do
+        if node.kind == 'group' then
+            found[node.fill] = { id = id, node = node, items = #cdm:GetContents(id) }
+        end
+    end
+    return found
 end
 
 test('every setup step shows and a choice can be undone', function()
@@ -121,7 +154,7 @@ test('every setup step shows and a choice can be undone', function()
     for index = 1, #steps.LIST do
         wizard:GoToStep(index, 1)
         Mecha.AdvanceTime(0.4)
-        assert(wizard.stepPages[index]:GetHeight() > 60, steps.LIST[index].id .. ' is empty')
+        assert(wizard.stepPages[index]:GetHeight() > 40, steps.LIST[index].id .. ' is empty')
     end
     local before = wizard.pending.choices.minimap
     wizard:Change(function(pending) pending.choices.minimap = 'circle' end)
@@ -158,6 +191,12 @@ test('a first setup saves into the current profile and can run again', function(
     local profile = data:GetCurrentProfile()
     StartGuided()
     assert(wizard.pending.saveTo == 'current')
+    local newInstall = data.isNewInstall
+    data.isNewInstall = false
+    assert(onboarding:GetBackupProfileName(wizard.pending), 'no backup after an earlier session')
+    data.isNewInstall = true
+    assert(not onboarding:GetBackupProfileName(wizard.pending), 'backup of an untouched profile')
+    data.isNewInstall = newInstall
     wizard:Change(function(pending)
         pending.choices.frames = 'wide'
         pending.choices.group = 'center'
@@ -183,19 +222,14 @@ test('a first setup saves into the current profile and can run again', function(
     local bars = EXUI:GetModule('action-bars'):GetDB()
     assert(bars.enable and bars.bars.bar3.enable and not bars.bars.bar4.enable)
 
-    local resources = CountFromSetup(data:GetDataByKey('resource-displays'))
-    local auras = CountFromSetup(EXUI:GetModule('aura-displays'):GetDB().displays)
-    local groups = CountFromSetup(EXUI:GetModule('cdm-data'):GetNodes())
-    local hasClassResource = EXUI:GetModule('onboarding-apply'):GetClassResource() ~= nil
-    assert(resources >= (hasClassResource and 2 or 1) and auras == 3 and groups == 1,
-        resources .. ' ' .. auras .. ' ' .. groups)
+    local resources, auras = CountDisplays(), CountEntries(EXUI:GetModule('aura-displays'):GetDB().displays)
+    assert(resources > 3 and auras == 3 and FindGroups().essential, resources .. ' ' .. auras)
 
     StartGuided()
     wizard.pending.saveTo = 'current'
     wizard:Finish()
-    assert(CountFromSetup(data:GetDataByKey('resource-displays')) == resources)
-    assert(CountFromSetup(EXUI:GetModule('aura-displays'):GetDB().displays) == auras)
-    assert(CountFromSetup(EXUI:GetModule('cdm-data'):GetNodes()) == groups)
+    assert(CountDisplays() == resources)
+    assert(CountEntries(EXUI:GetModule('aura-displays'):GetDB().displays) == auras)
     assert(data:HasProfile(profile .. ' (before setup)'), 'no backup')
 end)
 
@@ -235,65 +269,92 @@ test('the micro menu lands where the preview shows it on a scaled screen', funct
     assert(math.abs(config.xOffset * config.scale - x) < 1 and math.abs(config.yOffset * config.scale - y) < 1)
 end)
 
-test('running setup keeps what belongs to other specializations and classes', function()
-    local cdm = EXUI:GetModule('cdm-data')
-    local core = EXUI:GetModule('resource-displays-core')
-    local scope = cdm:BuildScope('character', 99999)
-    local groupID, group = cdm:Create('group')
-    group.scope, group.fromSetup = scope, true
-    local displayID = core:CreateNewDisplay('Mana')
-    local display = core:GetDBByDisplayID(displayID)
-    display.fromSetup, display.hasLoadConditions, display.loadClasses = true, true, { 'Nobody' }
+test('a setup starts from an empty profile', function()
+    local uf = EXUI:GetModule('uf-core')
+    EXUI:GetModule('cdm-data'):Create('group')
+    EXUI:GetModule('resource-displays-core'):CreateNewDisplay('Mana')
+    uf:UpdateValueForUnit('player', 'healthFontSize', 31)
+    data:SetDataByKey('data-brokers', { old = { brokerName = 'EXUI: FPS' } })
+    local styles = EXUI:GetModule('styles')
     data.data.onboardingDone = false
     StartGuided()
     wizard:Finish()
-    assert(not cdm:SupportsSpecScope() or cdm:GetNode(groupID), 'group of another specialization removed')
-    assert(data:GetDataByKey('resource-displays')[displayID], 'display of another class removed')
+    assert(uf:GetValueForUnit('player', 'healthFontSize') ~= 31)
+    assert(CountEntries(data:GetDataByKey('data-brokers') or {}) == 0, 'data brokers were kept')
+    for _, group in pairs(FindGroups()) do
+        assert(group.node.fill, 'an old cooldown group was kept')
+    end
 end)
 
-test('a class with several resources gets one bar for each', function()
+test('resource bars cover every class, one shows at a time', function()
     local core = EXUI:GetModule('resource-displays-core')
-    local cdm = EXUI:GetModule('cdm-data')
     local apply = EXUI:GetModule('onboarding-apply')
-    local getResources, getClassSpecs = apply.GetPrimaryResources, cdm.GetClassSpecs
-    apply.GetPrimaryResources = function() return { 'Mana', 'Insanity' } end
-    cdm.GetClassSpecs = function() return { { id = 257, name = 'Holy' }, { id = 258, name = 'Shadow' } } end
-
-    local function Manual(resourceType)
-        local id = core:CreateNewDisplay(resourceType)
-        local display = core:GetDBByDisplayID(id)
-        display.enable, display.hasLoadConditions, display.loadSpecs = true, true, { 'Shadow' }
-        return display.ID
-    end
-    local insanity, fury = Manual('Insanity'), Manual('Fury')
-    data:SetDataByKey('brezzEnabled', false)
-    local ok, problem = pcall(function()
-        for run = 1, 2 do
-            data.data.onboardingDone = false
-            StartGuided()
-            wizard:Change(function(pending)
-                pending.choices.resource = 'bar'
-                pending.features.raidTools = true
-                pending.saveTo = 'current'
-            end)
-            wizard:Finish()
-            local found, count = {}, 0
-            for _, display in pairs(data:GetDataByKey('resource-displays')) do
-                if type(display) == 'table' and display.fromSetup
-                    and not tContains(display.loadClasses, 'Nobody') then
-                    found[display.resourceType] = display
-                    count = count + 1
-                end
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Change(function(pending) pending.choices.resource = 'points' end)
+    wizard:Finish()
+    core:InitFrames()
+    local found, active = {}, 0
+    for id, display in pairs(core:GetDB()) do
+        if core:IsDisplayEntry(id, display) then
+            assert(not found[display.resourceType], display.resourceType .. ' twice')
+            found[display.resourceType] = display
+            local isPrimary = tContains(apply:GetPrimaryResources(), display.resourceType)
+            local frame = core.frames[id]
+            if isPrimary and frame and frame:IsActive() then
+                active = active + 1
             end
-            assert(count == 2 and found.Mana and found.Insanity, 'run ' .. run .. ': ' .. count .. ' bars')
-            assert(found.Mana.barColor.b ~= found.Insanity.barColor.b or found.Mana.barColor.r ~= found.Insanity.barColor.r)
         end
+    end
+    assert(active == 1, active .. ' active bars')
+    for _, resourceType in ipairs(apply:GetPrimaryResources()) do
+        assert(found[resourceType], resourceType)
+    end
+    for _, entry in ipairs(apply:GetClassResources()) do
+        assert(found[entry.resource] and #found[entry.resource].loadClasses > 0, entry.resource)
+    end
+end)
+
+test('meters, info texts, nameplates and frame details are saved', function()
+    local meters = EXUI:GetModule('damage-meters')
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Change(function(pending)
+        local choices = pending.choices
+        choices.meters, choices.infoPlace, choices.plateColor, choices.portrait = 'two', 'bottom', 'health', true
+        choices.healthText = 'percent'
     end)
-    apply.GetPrimaryResources, cdm.GetClassSpecs = getResources, getClassSpecs
-    assert(ok, problem)
-    assert(core:GetDBByDisplayID(insanity).enable == false, 'two Insanity bars in Shadow')
-    assert(core:GetDBByDisplayID(fury).enable, 'an unrelated display went off')
-    assert(data:GetDataByKey('brezzEnabled'))
+    wizard:Finish()
+    if EXUI:GetModule('onboarding-features'):Get('damageMeters') then
+        local windows = {}
+        for id, entry in pairs(meters:GetBaseDB()) do
+            if meters:IsWindowEntry(id, entry) then
+                windows[#windows + 1] = entry
+            end
+        end
+        assert(#windows == 2, #windows .. ' meters')
+        assert(windows[1].damageMeterType ~= windows[2].damageMeterType)
+        local apart = math.abs(windows[1].XOff - windows[2].XOff) >= windows[1].width
+            or math.abs(windows[1].YOff - windows[2].YOff) >= windows[1].height
+        assert(apart, 'the meters overlap')
+    end
+    local names = {}
+    for _, entry in pairs(data:GetDataByKey('data-brokers')) do
+        names[entry.brokerName] = entry
+    end
+    assert(names['EXUI: FPS'].XOff < names['EXUI: Clock'].XOff and names['EXUI: Clock'].XOff < names['EXUI: Gold'].XOff)
+    local plates = EXUI:GetModule('np-core')
+    assert(plates:GetValue('healthColorMode') == 'curve')
+    local scale = plates:GetValue('sizeHeight') / 30
+    for _, display in pairs(EXUI:GetModule('np-auras'):EnsureDB().displays) do
+        for _, group in pairs(display.groups) do
+            local size = group.visual.stackFontSize
+            assert(size >= math.max(8, math.floor(14 * scale)), 'aura text scaled to ' .. size)
+        end
+    end
+    local uf = EXUI:GetModule('uf-core')
+    assert(uf:GetValueForUnit('player', 'portraitEnable') and uf:GetValueForUnit('target', 'portraitXOff') > 0)
+    assert(uf:GetValueForUnit('player', 'healthpercEnable') and not uf:GetValueForUnit('player', 'healthEnable'))
 end)
 
 test('Blizzard frames are hidden without skins too', function()
@@ -331,7 +392,12 @@ test('party and raid members can grow to the right', function()
     assert(uf:GetPartySecureHeader(party):GetAttribute('point') == 'LEFT')
     local first, second = raid.groupHeaders[1], raid.groupHeaders[2]
     local point, relativeTo, relativePoint = second:GetPoint(1)
-    assert(point == 'TOPLEFT' and relativeTo == first and relativePoint == 'BOTTOMLEFT')
+    assert(point == 'TOPLEFT' and relativeTo == raid and relativePoint == 'TOPLEFT')
+    uf:UpdateValueForUnit('raid', 'groupDirection', 'RIGHT')
+    uf:UpdateValueForUnit('raid', 'groupsPerLine', 4)
+    uf:UpdateRaidLayout(raid)
+    local x, y = select(4, raid.groupHeaders[5]:GetPoint(1))
+    assert(x == 0 and y < -5 * uf:GetValueForUnit('raid', 'sizeHeight') + 1, 'groups do not wrap')
     uf:UpdateValueForUnit('party', 'growDirection', 'DOWN')
     uf:UpdatePartyLayout(party)
     assert(uf:GetPartySecureHeader(party):GetAttribute('point') == 'TOP' and party:GetWidth() < party:GetHeight())
@@ -366,18 +432,11 @@ test('cooldowns copied from the Cooldown Manager become placed groups', function
         pieces[piece.id] = piece
     end
     wizard:Finish()
-    local found = {}
-    for id, node in pairs(cdm:GetNodes()) do
-        if node.fromSetup then
-            assert(cdm:GetParentID(node) == nil)
-            found[node.name] = { node = node, items = #cdm:GetChildren(id) }
-        elseif node.kind == 'group' then
-            assert(node.enable == false, 'another group stays on')
-        end
-    end
-    assert(found.Essential.items == 9 and found.Utility.items == 4)
-    assert(found['Tracked Buffs'].items == 2 and found['Tracked Bars'].items == 2)
-    local position = found.Essential.node.position
+    local found = FindGroups()
+    assert(found.essential.items == 9 and found.utility.items == 4)
+    assert(found.buffs.items == 2 and found.bars.items == 2)
+    assert(cdm:IsShared(found.essential.id), 'the groups are not shared')
+    local position = found.essential.node.position
     local essential = pieces.essential
     assert(math.abs(position.YOff - (essential.y + essential.height * essential.scale / 2)) <= 1)
 end)

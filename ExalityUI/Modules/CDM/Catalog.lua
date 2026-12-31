@@ -153,11 +153,12 @@ local function activeLayout()
 end
 
 -- Blizzard's own rebuild of what each viewer shows: defaults by category (minus hidden by default), then with
--- current the layout's moves and order on top. Returns lists[viewer.key] = { info, ... } in display order.
+-- current the layout's moves and order on top. Returns lists[viewer.key] = { info, ... } in display order, or nil, the
+-- reason and whether it is only still loading.
 function catalog:GetViewerLists(current)
     local available, reason = C_CooldownViewer.IsCooldownViewerAvailable()
     if not available then
-        return nil, reason
+        return nil, reason, false
     end
     local infos, order = {}, {}
     for _, category in ipairs(ALL_CATEGORIES) do
@@ -175,7 +176,7 @@ function catalog:GetViewerLists(current)
     if current then
         layout = activeLayout()
         if layout == false then
-            return nil, 'Cooldown Manager is still loading, try again in a moment.'
+            return nil, 'Cooldown Manager is still loading, try again in a moment.', true
         end
     end
     if layout then
@@ -213,6 +214,38 @@ function catalog:GetViewerLists(current)
         lists[viewer.key] = list
     end
     return lists
+end
+
+-- The main bar's pages and Action Bars 2-5, then 6-8. Those in between belong to vehicles and the like.
+local ACTION_SLOTS = { { 1, 120 }, { 145, 180 } }
+local MIN_COOLDOWN = 3000
+local QUESTION_MARK_ICON = 134400
+
+-- Spells with a cooldown on the action bars, for when Blizzard's Cooldown Manager has nothing to copy.
+-- Returns { { spellID, name, icon }, ... } in bar order.
+function catalog:GetActionBarSpells()
+    local list, seen = {}, {}
+    local function add(slot)
+        local actionType, id, subType = GetActionInfo(slot)
+        if id and not seen[id] and (actionType == 'spell' or (actionType == 'macro' and subType == 'spell')) then
+            seen[id] = true
+            local cooldown = GetSpellBaseCooldown(id)
+            -- Spells with charges report no base cooldown.
+            if (cooldown and cooldown >= MIN_COOLDOWN) or C_Spell.GetSpellCharges(id) ~= nil then
+                list[#list + 1] = {
+                    spellID = id,
+                    name = C_Spell.GetSpellName(id) or tostring(id),
+                    icon = C_Spell.GetSpellTexture(id) or QUESTION_MARK_ICON,
+                }
+            end
+        end
+    end
+    for _, range in ipairs(ACTION_SLOTS) do
+        for slot = range[1], range[2] do
+            add(slot)
+        end
+    end
+    return list
 end
 
 catalog.BuildCooldownEntry = buildEntry

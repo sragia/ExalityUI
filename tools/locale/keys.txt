@@ -4,6 +4,7 @@
 %s (before setup)
 %s (setup)
 %s already places this Resource Display, so this spot stays empty.
+%s also has contents for your other classes or specializations. Delete it for all of them?
 %s is turned off.
 %s uses this profile. Click to clear.
 %s: %d settings
@@ -16,6 +17,7 @@
 24h  h:m
 24h  h:m:s
 32-bit `PNG` or `TGA` with an alpha channel.
+40 Players
 A bright line along the edge of the cooldown swipe.
 A check here does not apply to this source, so the rule is skipped.
 A copy of your current profile is saved as "%s".
@@ -84,12 +86,16 @@ Also use previous key level (−1) when this level has no times
 Always
 Always (In Content)
 Always Show Myself
+Always red, yellow for neutral enemies.
 Ambience
+Amount
 An outline of the same shape, on the same canvas size, usually `1px` wide.
 Anchor Point
 Anchor to Frame
 And your group?
+Any text can go on a frame: names, levels, absorbs and more. Add them under Custom Texts on the page of each unit.
 Anyone in Raid can dispel
+Anything along the edges?
 Anything you leave off stays as the game's own version.
 Appearance
 Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.
@@ -101,6 +107,7 @@ Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more
 As Extension of Health
 At the End of the Health Bar
 At the Start of the Health Bar
+At the highest level it can show the reputation you watch instead.
 Attached
 Aura Anchor
 Aura Displays
@@ -182,6 +189,8 @@ Border, Border Glow, and Bottom Glow: seconds to fade from Max Alpha to Min Alph
 Boss
 Boss Name Alignment
 Boss Names
+Bosses, casters, quest targets and others can each have a color. Auras on nameplates are Aura Displays too.
+Both
 Bottom
 Bottom Glow
 Bottom Left
@@ -206,6 +215,8 @@ Button Style
 Buttons
 Buttons Per Row
 Buttons Shown
+By health
+By threat
 Campaign
 Can Be Refreshed
 Cancel
@@ -232,6 +243,7 @@ Character Frame
 Character frame with updated visuals without reskinning existing frames. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Charges / Stacks
 Chat
+Chat & Meters
 Chest
 Chi
 Choose what to export from |cfff96109%s|r.
@@ -247,6 +259,7 @@ Class Resource
 Classic
 Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
+Click the title of a meter to switch between damage, healing, interrupts and others, or add more windows on the Damage Meters page.
 Click to use this profile for %s.
 Clock
 Close
@@ -256,9 +269,11 @@ Color
 Color Quests by Difficulty
 Color by Aura Type
 Color by Item Quality
+Color of enemies
 Color of the elapsed timer, key level, milestone and forces texts.
 Color the border by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed). Only affects auras.
 Colors
+Colors tell you more
 Colors the icon border using Blizzard aura-type colors (Poison, Bleed, Magic, …). Auras without a type keep the normal border color. Disables Minimal dispel border while enabled.
 Combat
 Combat or Target
@@ -289,6 +304,7 @@ Copies |cfff96109%s|r to a new profile.
 Copy Chat
 Copy Conditions
 Copy From
+Copy From Specialization
 Copy Position
 Copy Style
 Copy link
@@ -328,11 +344,13 @@ Custom Text
 Custom Texts
 Custom Unit
 Custom Windows
+Custom texts
 Cut corners
 Damage Absorb
 Damage Absorb Color
 Damage Absorb Texture
 Damage Meters
+Damage and healing
 Damage and healing meters built on the game's meter data.
 Dark
 Data Brokers
@@ -385,6 +403,7 @@ Duplicate from current profile
 Duration
 Each margin is how many pixels from that side belong to a corner, so every corner can differ.
 Each of these is an Aura Display
+Each specialization gets the spells of this Cooldown Manager list the first time it uses the group. After that the items are yours to change. While you level, newly learned spells are added.
 Each window has its own switch in the options, so you can go back to the original for just that one.
 Eclipse Colors
 Edge
@@ -430,6 +449,8 @@ Equipment
 Equipment Slot
 Essence
 Essential
+Every class and specialization fills these places with its own cooldowns. Trinkets, items and other spells can be added on the Cooldown Manager page.
+Everyone
 Everything
 Everything can move
 Exality's Preset
@@ -470,6 +491,7 @@ File format
 Fill
 Fill (Elapsed)
 Fill Color
+Fill From Cooldown Manager
 Filter Tokens
 Finger
 Finish
@@ -487,12 +509,12 @@ Font Style
 Fonts
 Fonts & Bar Textures
 For many of these, Notifications need to be enabled to show anything.
-For this specialization
 Forces Bar
 Forces Count
 Forces Percent
 Format
 Frame
+Frame Details
 Frame Level
 Frame Strata
 Frame Style
@@ -501,6 +523,7 @@ Frames in the corner, bars at the bottom
 Frames to replace
 Free (own positions)
 Friendly
+Friendly players
 From
 From Blizzard Default
 From Cooldown Manager
@@ -536,6 +559,7 @@ Gold
 Gradient
 Gradient Colors
 Greed
+Green to red as the enemy loses health.
 Grid (wrap)
 Group
 Group Direction
@@ -549,6 +573,7 @@ Groups
 Groups as columns
 Groups as rows
 Groups from other characters are under Other Characters in the list. Open one to copy, move, or share it.
+Groups per Line
 Grow Direction
 Grow Horizontal
 Grow Horizontally
@@ -566,13 +591,16 @@ Heal Absorb
 Heal Absorb Color
 Heal Absorb Texture
 Healer
+Healing Meter
 Health
 Health Absorbs
 Health Bar
 Health Colors (for Smooth Health Color)
 Health Curve
 Health Fill
+Health bars
 Health color
+Health text
 Heavy Stagger
 Heavy Threshold %
 Height
@@ -581,6 +609,7 @@ Here is your UI
 Hexagon
 Hidden
 Hidden items give up their spot. Items faded with Alpha When Hidden keep it.
+Hide
 Hide After Finished (sec)
 Hide Buff/Debuff Frames
 Hide Category Minimize Buttons
@@ -616,7 +645,9 @@ Hotkey Text
 How do you track your resource?
 How long the glow stays up after an aura is assigned, in seconds.
 How many action bars?
+How many groups sit next to each other before the next ones start a new line.
 How should it look?
+How should nameplates look?
 I can dispel
 I'll figure it out myself. Keeps skins and fonts, turns everything else off and shows every option.
 Icon
@@ -650,6 +681,9 @@ In the style, type just the file name, e.g. `my-mask.png`.
 Inactive
 Include SpellIDs
 Individual Segment Colors
+Info Bars
+Info Texts
+Info texts are data brokers
 Initiative
 Instance
 Interaction
@@ -672,7 +706,6 @@ Keep Blizzard's
 Keep Icon
 Keep Showing
 Keep While Rolling
-Keep current
 Keep current (%.3f)
 Keep the defaults and close. Run /exui setup any time.
 Keep the roll frame shown after you pick until everyone has rolled. When off it hides as soon as you pick
@@ -692,6 +725,7 @@ Left / Top
 Left to Right
 Legs
 Less clutter
+Level %d
 Light Stagger
 Light Threshold %
 Line Direction
@@ -717,6 +751,7 @@ M+ & Raid Encounters
 M+ Timer
 Macro Text
 Maelstrom
+Maelstrom Weapon
 Main Cooldowns
 Main Hand
 Main and utility
@@ -751,6 +786,7 @@ Menu and Bags
 Merchant
 Message
 Messages
+Meters can show more
 Micro Menu
 Milestone Timer
 Min %
@@ -796,9 +832,11 @@ New files need a full game restart. Changes to existing files only need a `/relo
 New items
 Next
 Next Overlapping Frame
+Next to the frame
 No Cooldown Manager groups on this character
 No Icon
 No Proc
+No Specialization
 No aura displays yet.
 No cooldowns found on your action bars yet. Add them later on the Cooldown Manager page.
 No custom texts added yet.
@@ -840,8 +878,10 @@ On Hover
 On Mouseover
 On your frame
 One at a time is fine
+One color
 One combined bag and bank window.
 One style covers frames, bars and icons. Add your own on the Styles page, or give a single frame a different one.
+One window
 Only Load On Player
 Only Mine
 Only When Active
@@ -867,7 +907,7 @@ Orbit Angle
 Orientation
 Other
 Other Characters
-Other specializations can be filled the same way on the Cooldown Manager page. Trinkets, items and any other spell can be added there too.
+Other addons can add their own, like durability or mail. Place them on the Data Brokers page.
 Out Of Combat Only
 Out of Combat
 Out of Range
@@ -922,6 +962,7 @@ Play Sound
 Play Sound On Whisper
 Player
 Player, target, party, raid and other unit frames.
+Portrait
 Portraits, custom texts, auras and cast bars are set for each unit on the Unit Frames page.
 Position
 Position on Nameplate
@@ -931,6 +972,7 @@ Positioned by Cooldown Manager group %s. Position, strata and level come from th
 Possess / Vehicle Pages
 Power
 Power Fill
+Power bar
 Press Ctrl+C to copy.
 Preview
 Proc
@@ -967,6 +1009,7 @@ Ready Glow
 Reagents
 Recharging a Charge
 Recipes
+Refill
 Relative Anchor Point
 Reload UI
 Reload UI to apply changes.
@@ -980,7 +1023,9 @@ Rename Profile
 Repair Notification (<20%)
 Replace
 Replace All Fonts
+Replace Contents
 Replace Fonts
+Replace the items %s has in %s?
 Replacement Font
 Replaces the Blizzard action bars.
 Replaces the character window.
@@ -1070,6 +1115,8 @@ Shadow Y
 Shape
 Shard Text Format
 Shared
+Shared by your characters
+Shared layout: look and position are the same on every character. The items are for %s.
 Shoulder
 Show
 Show / Hide Text
@@ -1136,6 +1183,7 @@ Shows dispel-type border chrome around the aura. Use Border Style for Default (B
 Shows fine tuning settings like offsets, spacing and strata.
 Shows only while the spell's buff or totem is up, read from Blizzard's Cooldown Manager (Essential or Utility, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload.
 Shows the Blizzard dispel-type icon. Can be combined with Border.
+Shows who has aggro. Bosses, elites and casters get their own colors.
 Side
 Simple
 Single Line
@@ -1143,6 +1191,7 @@ Size
 Size & Position
 Size and look come from the group. Turn on Own Look to set them here.
 Size and look come from the group. Turn on what this item should set itself.
+Size of everything in %
 Skill-ups
 Skins
 Skip
@@ -1152,6 +1201,7 @@ Slot Size
 Small
 Small alerts used by other features, like low durability.
 Small canvases like `16x16` or `32x32` work well for masks and borders.
+Small texts like the time or your gold.
 Smooth Fill
 Snap
 Solar
@@ -1265,12 +1315,14 @@ The preset could not be read.
 The setup Exality plays with, added as a new profile.
 The shape itself: white where things stay visible, transparent where they get cut away.
 There are no Resource Displays yet. Create one under Resource Displays first.
+There is nothing to add for this specialization.
 These changes are saved when you press Finish, then the UI reloads.
 These options only control how Notifications will look, or if they are enabled at all. Actual notifications come from other settings that you can enable.
 Thick Outline
 Thickness
 Thickness of the edge and corner textures, in pixels.
 This Character
+This Specialization
 This effect cannot react to this check, so it is skipped.
 This export is for a different list.
 This group is empty. Click + to add items.
@@ -1330,6 +1382,7 @@ Unit Frame
 Unit Frame Debuff
 Unit Frames
 Unit frames are off, so the game draws your group.
+Unit frames are off, so there is nothing to choose here.
 Unit frames: %s
 Units
 Unknown command: %s
@@ -1385,9 +1438,12 @@ Void
 Waist
 Waiting on
 Warband
+Watched reputation
 Weapons
 Welcome to ExalityUI
+What do your frames show?
 What else should be on screen?
+What goes in the lower corners?
 What goes in the middle?
 What kind of minimap?
 When
@@ -1409,7 +1465,8 @@ While you tank in a dungeon, caster and miniboss colors take priority over threa
 Whisper
 Whisper Sound
 White shape on a transparent canvas. Everything inside the shape stays visible.
-Who loads this. Everything inside follows its top-level group.
+Who gets this item. The group around it is shared by every character on this profile.
+Who uses this. A group for all characters shares its look and position, while every class and specialization has its own items in it.
 Widget
 Width
 Width (0=auto)
@@ -1428,6 +1485,7 @@ XP Bar Color
 XP Bar Fill
 Y Offset
 Yell
+You are at the highest level, where the bar hides. It can show the reputation you watch instead.
 You cannot enter Edit Mode during combat.
 You cannot enter keybind mode during combat.
 You cannot finish the setup during combat.

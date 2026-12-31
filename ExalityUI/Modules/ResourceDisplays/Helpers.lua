@@ -182,6 +182,7 @@ function helpers:GetPrimaryResourceTypeName()
         [Enum.PowerType.Fury] = 'Fury',
         [Enum.PowerType.Insanity] = 'Insanity',
         [Enum.PowerType.Essence] = 'Essence',
+        [Enum.PowerType.Maelstrom] = EXUI.IsRetail() and 'Maelstrom Power' or nil,
     }
     return map[powerType]
 end

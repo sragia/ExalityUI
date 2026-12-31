@@ -195,6 +195,37 @@ function data:GetSpecName(specID)
     return nil
 end
 
+function data:GetPlayerClass()
+    return (select(2, UnitClass('player')))
+end
+
+-- Characters below the level of the first specialization report one past the class's own ones.
+local function hasSpecialization()
+    if not EXUI.IsRetail() then
+        return true
+    end
+    local index = C_SpecializationInfo.GetSpecialization()
+    return index ~= nil and index <= C_SpecializationInfo.GetNumSpecializationsForClassID(select(3, UnitClass('player')))
+end
+
+-- The specialization contents belong to: 0 before one is chosen, nil when the client has none.
+function data:GetContentSpecID()
+    if not self:SupportsSpecScope() then
+        return nil
+    end
+    return hasSpecialization() and self:GetActiveSpecID() or 0
+end
+
+function data:GetContentKey()
+    return self:GetPlayerClass() .. ':' .. (self:GetContentSpecID() or 0)
+end
+
+function data:GetContentLabel(classFile, specID)
+    local label = LOCALIZED_CLASS_NAMES_MALE[classFile] or classFile
+    local specName = specID and specID ~= 0 and self:GetSpecName(specID)
+    return specName and string.format('%s (%s)', label, specName) or label
+end
+
 function data:GetScopeSpecOptions()
     local options = { all = { label = 'All Specs', order = 0 } }
     for index, spec in ipairs(self:GetClassSpecs()) do
@@ -225,11 +256,10 @@ function data:BuildScope(mode, specID)
     if mode == 'all' then
         return { mode = 'all' }
     end
-    local _, classFile = UnitClass('player')
     return {
         mode = mode,
         owner = mode == 'character' and self:GetCharacterKey() or nil,
-        class = classFile,
+        class = self:GetPlayerClass(),
         specID = specID,
     }
 end
@@ -239,8 +269,7 @@ function data:ScopeMatches(scope)
         return true
     end
     if scope.mode == 'class' then
-        local _, classFile = UnitClass('player')
-        return scope.class == classFile
+        return scope.class == self:GetPlayerClass()
     end
     return scope.owner == self:GetCharacterKey()
 end
@@ -249,7 +278,21 @@ function data:ScopeMatchesSpec(scope)
     if not scope or scope.mode == 'all' or not scope.specID or not self:SupportsSpecScope() then
         return true
     end
+    if scope.specID == 0 then
+        return self:GetContentSpecID() == 0
+    end
     return scope.specID == self:GetActiveSpecID()
+end
+
+-- An item inside a group can have its own scope, on top of its root's.
+function data:GetItemScope(id)
+    local node = self:GetNode(id)
+    return node and node.kind == 'item' and self:GetParentID(node) and node.scope or nil
+end
+
+local function itemScopeMatches(node)
+    return not node.scope or node.kind == 'group' or not data:GetParentID(node)
+        or (data:ScopeMatches(node.scope) and data:ScopeMatchesSpec(node.scope))
 end
 
 function data:IsOwnedHere(id)
@@ -264,8 +307,17 @@ function data:IsShared(id)
 end
 
 function data:ScopeLoadsHere(id)
+    local node = self:GetNode(id)
+    if not node or not itemScopeMatches(node) then
+        return false
+    end
     local root = self:GetRoot(id)
     return root ~= nil and self:ScopeMatches(root.scope) and self:ScopeMatchesSpec(root.scope)
+end
+
+-- Contents of other classes and specializations stay out of the list and the layout preview.
+function data:IsListedHere(id)
+    return itemScopeMatches(self:GetNode(id)) or not self:IsOwnedHere(id)
 end
 
 function data:GetScope(id)
@@ -295,6 +347,7 @@ function data:SetScopeMode(id, mode)
         return
     end
     if mode == 'all' then
+        self:ScopeContents(self:GetRootID(id), root.scope)
         root.scope = { mode = 'all' }
         return
     end
@@ -325,6 +378,165 @@ function data:AssignToCharacter(id)
         specID = nil
     end
     root.scope = self:BuildScope('character', specID)
+end
+
+local function contentScope(scope)
+    if not scope or scope.mode == 'all' then
+        return { mode = 'all' }
+    end
+    return { mode = 'class', class = scope.class or data:GetPlayerClass(), specID = scope.specID }
+end
+
+-- Before items that followed oldScope become part of a shared group, they keep the class and specialization it had.
+function data:ScopeContents(id, oldScope)
+    if not oldScope or oldScope.mode == 'all' then
+        return
+    end
+    local node = self:GetNode(id)
+    if node.kind == 'item' and self:GetParentID(node) and not node.scope then
+        node.scope = contentScope(oldScope)
+    end
+    for _, child in ipairs(self:GetChildren(id)) do
+        self:ScopeContents(child.id, oldScope)
+    end
+end
+
+-- 'spec', 'class' or 'all'
+function data:GetContentMode(id)
+    local scope = self:GetItemScope(id)
+    if not scope or scope.mode == 'all' then
+        return 'all'
+    end
+    return scope.specID and 'spec' or 'class'
+end
+
+function data:SetContentMode(id, mode)
+    local node = self:GetNode(id)
+    if not node or node.kind ~= 'item' or not self:GetParentID(node) then
+        return
+    end
+    if mode == 'all' then
+        node.scope = { mode = 'all' }
+    else
+        node.scope = self:BuildScope('class', mode == 'spec' and self:GetContentSpecID() or nil)
+    end
+end
+
+------------------------------------------------------------
+-- Contents of one class and specialization, and the groups filled for it
+
+local function isOwnContent(node, classFile, specID)
+    local scope = node.kind == 'item' and node.scope
+    return scope and scope.mode == 'class' and scope.class == classFile and scope.specID == specID
+end
+
+-- deep: also inside nested groups
+function data:GetOwnContents(groupID, classFile, specID, deep)
+    local found = {}
+    for _, child in ipairs(self:GetChildren(groupID)) do
+        if isOwnContent(child.node, classFile, specID) then
+            found[#found + 1] = child
+        elseif deep and child.node.kind == 'group' then
+            EXUI.utils.append(found, self:GetOwnContents(child.id, classFile, specID, true))
+        end
+    end
+    return found
+end
+
+-- In a group of one character or class, items without a scope of their own count too.
+function data:GetContentsHere(groupID, deep)
+    local found = self:GetOwnContents(groupID, self:GetPlayerClass(), self:GetContentSpecID(), deep)
+    if self:IsShared(groupID) then
+        return found
+    end
+    local function visit(parentID)
+        for _, child in ipairs(self:GetChildren(parentID)) do
+            if child.node.kind == 'item' and not child.node.scope then
+                found[#found + 1] = child
+            elseif deep and child.node.kind == 'group' then
+                visit(child.id)
+            end
+        end
+    end
+    visit(groupID)
+    return found
+end
+
+function data:ClearContentsHere(groupID, deep)
+    for _, child in ipairs(self:GetContentsHere(groupID, deep)) do
+        self:Delete(child.id)
+    end
+end
+
+function data:HasForeignContents(groupID)
+    for _, child in ipairs(self:GetChildren(groupID)) do
+        if child.node.kind == 'group' then
+            if self:HasForeignContents(child.id) then
+                return true
+            end
+        elseif not itemScopeMatches(child.node) then
+            return true
+        end
+    end
+    return false
+end
+
+-- Other specializations of this class with contents inside the group: { { specID, count }, ... }
+function data:GetOtherContentSpecs(groupID)
+    local class, here = self:GetPlayerClass(), self:GetContentSpecID()
+    local counts = {}
+    local function visit(parentID)
+        for _, child in ipairs(self:GetChildren(parentID)) do
+            local scope = child.node.scope
+            if child.node.kind == 'group' then
+                visit(child.id)
+            elseif scope and scope.mode == 'class' and scope.class == class and scope.specID and scope.specID ~= here then
+                counts[scope.specID] = (counts[scope.specID] or 0) + 1
+            end
+        end
+    end
+    visit(groupID)
+    local specs = {}
+    for specID, count in pairs(counts) do
+        specs[#specs + 1] = { specID = specID, count = count }
+    end
+    table.sort(specs, function(a, b) return a.specID < b.specID end)
+    return specs
+end
+
+-- Replaces this specialization's contents with copies of another one's, in every nested group too.
+function data:CopyContentsFrom(groupID, specID)
+    local source = self:GetOwnContents(groupID, self:GetPlayerClass(), specID, true)
+    if #source == 0 then
+        return 0
+    end
+    self:ClearContentsHere(groupID, true)
+    for _, child in ipairs(source) do
+        local copy = EXUI.utils.deepCloneTable(child.node)
+        copy.scope = self:BuildScope('class', self:GetContentSpecID())
+        copy.createdAt = time()
+        copy.order = self:NextOrder(copy.parentID)
+        self:GetNodes()[EXUI.utils.generateRandomString(10)] = copy
+    end
+    return #source
+end
+
+function data:IsFilledHere(groupID)
+    local filled = self:GetNode(groupID).filled
+    return filled ~= nil and filled[self:GetContentKey()] == true
+end
+
+-- given: names of the spells it got so far, while more can still come
+function data:SetFilledHere(groupID, given)
+    local node = self:GetNode(groupID)
+    node.filled = node.filled or {}
+    node.filled[self:GetContentKey()] = given or true
+end
+
+function data:GetGivenHere(groupID)
+    local filled = self:GetNode(groupID).filled
+    local given = filled and filled[self:GetContentKey()]
+    return type(given) == 'table' and given or nil
 end
 
 ------------------------------------------------------------
@@ -448,12 +660,23 @@ function data:GetChildren(parentID, skipID)
     return children
 end
 
--- GetChildren for every group at once: groupID -> children in order. The lists are shared, read only.
+-- Children without the contents of other classes and specializations.
+function data:GetContents(parentID, skipID)
+    local contents = {}
+    for _, child in ipairs(self:GetChildren(parentID, skipID)) do
+        if self:IsListedHere(child.id) then
+            contents[#contents + 1] = child
+        end
+    end
+    return contents
+end
+
+-- Children that match here for every group at once: groupID -> children in order. The lists are shared, read only.
 function data:GetChildIndex()
     local index = {}
     for id, node in pairs(self:GetNodes()) do
         local parentID = self:GetParentID(node)
-        if parentID then
+        if parentID and itemScopeMatches(node) then
             index[parentID] = index[parentID] or {}
             table.insert(index[parentID], { id = id, node = node })
         end
@@ -487,11 +710,19 @@ function data:Create(kind, parentID)
     local node = defaults:BuildNode(kind)
     node.parentID = parentID
     node.order = self:NextOrder(parentID)
-    if not parentID then
-        node.scope = self:BuildScope('character')
+    if parentID then
+        node.scope = kind == 'item' and self:IsShared(parentID) and self:BuildNewItemScope() or nil
+    else
+        node.scope = kind == 'group' and { mode = 'all' } or self:BuildNewItemScope()
     end
     self:GetNodes()[id] = node
     return id, node
+end
+
+-- Items made before a specialization is chosen belong to the whole class, so they are still there afterwards.
+function data:BuildNewItemScope()
+    local specID = self:GetContentSpecID()
+    return self:BuildScope('class', specID ~= 0 and specID or nil)
 end
 
 function data:Insert(id, node)
@@ -499,7 +730,7 @@ function data:Insert(id, node)
     self:GetNodes()[id] = node
 end
 
--- Deleting a group deletes everything inside it.
+-- Deleting a group deletes everything inside it, for every class and specialization.
 function data:Delete(id)
     local nodes = self:GetNodes()
     if not nodes[id] then
@@ -536,13 +767,16 @@ local function copyTree(nodes, id, parentID)
     copy.parentID = parentID
     copy.createdAt = time()
     for _, child in ipairs(data:GetChildren(id)) do
-        copyTree(nodes, child.id, newID)
+        if child.node.kind == 'group' or not child.node.scope or data:ScopeMatches(child.node.scope) then
+            copyTree(nodes, child.id, newID)
+        end
     end
     nodes[newID] = copy
     return newID, copy
 end
 
--- Copies a top-level node and everything inside it as a new top-level node owned by this character.
+-- Copies a top-level node and everything inside it as a new top-level node owned by this character. Contents of other
+-- classes could never load there.
 function data:CopyToCharacter(id)
     local rootID = self:GetRootID(id)
     if not rootID then
@@ -564,10 +798,25 @@ end
 -- Highest line used by a custom-layout group's children.
 function data:LastLine(groupID)
     local last = 1
-    for _, child in ipairs(self:GetChildren(groupID)) do
+    for _, child in ipairs(self:GetContents(groupID)) do
         last = math.max(last, child.node.line or 1)
     end
     return last
+end
+
+-- Position in the full list for an index counted among the listed siblings, so hidden ones keep their place.
+local function fullIndex(siblings, index)
+    local listed, last = 0, 0
+    for position, sibling in ipairs(siblings) do
+        if data:IsListedHere(sibling.id) then
+            listed = listed + 1
+            if listed == index then
+                return position
+            end
+            last = position
+        end
+    end
+    return listed > 0 and last + 1 or #siblings + 1
 end
 
 function data:Reorder(id, parentID, index)
@@ -582,19 +831,25 @@ function data:Reorder(id, parentID, index)
         return false
     end
     local oldParentID = self:GetParentID(node)
+    local oldScope = self:GetScope(id)
     if not parentID and oldParentID then
-        local scope = self:GetScope(oldParentID)
-        node.scope = scope and EXUI.utils.deepCloneTable(scope) or self:BuildScope('character')
-    elseif parentID then
+        local own = node.kind == 'item' and node.scope
+        if not own or own.mode == 'all' then
+            node.scope = oldScope and EXUI.utils.deepCloneTable(oldScope) or { mode = 'all' }
+        end
+    elseif parentID and not oldParentID then
         node.scope = nil
     end
     if oldParentID ~= parentID then
         node.line = nil
     end
     node.parentID = parentID
+    if parentID and self:IsShared(parentID) then
+        self:ScopeContents(id, oldScope)
+    end
 
     local siblings = self:GetChildren(parentID, id)
-    index = math.max(1, math.min(math.floor(tonumber(index) or (#siblings + 1)), #siblings + 1))
+    index = fullIndex(siblings, math.max(1, math.floor(tonumber(index) or math.huge)))
     table.insert(siblings, index, { id = id, node = node })
     writeOrder(siblings)
     if oldParentID ~= parentID then

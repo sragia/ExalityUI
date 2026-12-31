@@ -47,11 +47,15 @@ local MAP_MASK_SHAPES = {
     ['round-medium'] = { label = 'Rounded (Medium)', order = 3, mask = 'maskRoundMedium', border = 'maskRoundMediumBorder' },
     ['round-large'] = { label = 'Rounded (Large)', order = 4, mask = 'maskRoundLarge', border = 'maskRoundLargeBorder' },
     -- EXUI art includes a shadow outside the mask; maskSize/borderSize are the file canvas sizes in px.
-    ['round-small-exui'] = { label = 'Rounded (Small) - EXUI Style', order = 5, mask = 'maskRoundSmallExui', border = 'maskRoundSmallExuiBorder', maskSize = 512, borderSize = 536 },
-    ['round-medium-exui'] = { label = 'Rounded (Medium) - EXUI Style', order = 6, mask = 'maskRoundMediumExui', border = 'maskRoundMediumExuiBorder', maskSize = 512, borderSize = 536 },
-    ['round-large-exui'] = { label = 'Rounded (Large) - EXUI Style', order = 7, mask = 'maskRoundLargeExui', border = 'maskRoundLargeExuiBorder', maskSize = 512, borderSize = 536 },
-    circle = { label = 'Circle', order = 8, mask = 'maskCircle', border = 'maskCircleBorder', maskSize = 512, borderSize = 536, round = true },
+    -- coloredBorder: the art has its own colors, so its default border color is white.
+    ['round-small-exui'] = { label = 'Rounded (Small) - EXUI Style', order = 5, mask = 'maskRoundSmallExui', border = 'maskRoundSmallExuiBorder', maskSize = 512, borderSize = 536, coloredBorder = true },
+    ['round-medium-exui'] = { label = 'Rounded (Medium) - EXUI Style', order = 6, mask = 'maskRoundMediumExui', border = 'maskRoundMediumExuiBorder', maskSize = 512, borderSize = 536, coloredBorder = true },
+    ['round-large-exui'] = { label = 'Rounded (Large) - EXUI Style', order = 7, mask = 'maskRoundLargeExui', border = 'maskRoundLargeExuiBorder', maskSize = 512, borderSize = 536, coloredBorder = true },
+    circle = { label = 'Circle', order = 8, mask = 'maskCircle', border = 'maskCircleBorder', maskSize = 512, borderSize = 536, round = true, coloredBorder = true },
 }
+local MAP_BORDER_COLOR = { r = 0, g = 0, b = 0, a = 1 }
+local MAP_COLORED_BORDER_COLOR = { r = 1, g = 1, b = 1, a = 1 }
+local OLD_MAP_BORDER_COLOR = { r = 38 / 255, g = 41 / 255, b = 34 / 255, a = 1 }
 local SQUARE_SHAPE = 'SQUARE'
 local MINIMAP_BUTTON_ICON_SIZE = 20
 local MINIMAP_MAIL_ICON_SIZE = 16
@@ -421,6 +425,12 @@ local function UnpackColor(color)
         return color.r or color[1] or 1, color.g or color[2] or 1, color.b or color[3] or 1, color.a or color[4] or 1
     end
     return 1, 1, 1, 1
+end
+
+local function ColorsMatch(first, second)
+    local r1, g1, b1, a1 = UnpackColor(first)
+    local r2, g2, b2, a2 = UnpackColor(second)
+    return math.abs(r1 - r2) + math.abs(g1 - g2) + math.abs(b1 - b2) + math.abs(a1 - a2) < 0.001
 end
 
 minimap.FindButtonIcon = function(self, btn)
@@ -821,7 +831,6 @@ minimap.GetDefaults = function(self)
         size = 225,
         poiScale = 1,
         borderSize = 1,
-        borderColor = { r = 1, g = 1, b = 1, a = 1 },
         shape = 'circle',
         anchorPoint = 'TOPRIGHT',
         relativeAnchor = 'TOPRIGHT',
@@ -1328,7 +1337,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 end,
                 currentValue = function() return self.Data:GetValue('shape') or 'square' end,
                 onChange = function(value)
-                    self.Data:SetValue('shape', value)
+                    self:SetShape(value)
                     self:ConfigureIfEnabled()
                     self:RefreshOptionsView()
                 end,
@@ -1356,7 +1365,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 label = 'Border Color',
                 name = 'borderColor',
                 depends = enabled,
-                currentValue = function() return self.Data:GetValue('borderColor') end,
+                currentValue = function() return self:GetBorderColor() end,
                 onChange = function(value)
                     self.Data:SetValue('borderColor', PackColor(value))
                     self:ConfigureIfEnabled()
@@ -1845,6 +1854,24 @@ minimap.GetMaskTexture = function(self)
         return textures[shape.mask], textures[shape.border], shape
     end
     return MASK_TEXTURE
+end
+
+minimap.GetDefaultBorderColor = function(self)
+    local shape = MAP_MASK_SHAPES[self.Data:GetValue('shape')]
+    return shape and shape.coloredBorder and MAP_COLORED_BORDER_COLOR or MAP_BORDER_COLOR
+end
+
+minimap.GetBorderColor = function(self)
+    return self.Data:GetValue('borderColor') or self:GetDefaultBorderColor()
+end
+
+-- Older profiles saved the default border color, so it is dropped to follow the new shape.
+minimap.SetShape = function(self, shapeID)
+    local color = self.Data:GetValue('borderColor')
+    if (color and (ColorsMatch(color, self:GetDefaultBorderColor()) or ColorsMatch(color, OLD_MAP_BORDER_COLOR))) then
+        self.Data:SetValue('borderColor', nil)
+    end
+    self.Data:SetValue('shape', shapeID)
 end
 
 -- Rounded shapes still report SQUARE so addon buttons keep orbiting the square edge; circle reports ROUND.
@@ -3744,7 +3771,7 @@ minimap.ConfigureMinimap = function(self)
             self.roundBorderFrame:SetPoint('TOPLEFT', Minimap, 'TOPLEFT', -outset, outset)
             self.roundBorderFrame:SetPoint('BOTTOMRIGHT', Minimap, 'BOTTOMRIGHT', outset, -outset)
             self.roundBorder:SetTexture(roundBorder)
-            self.roundBorder:SetVertexColor(UnpackColor(db.borderColor))
+            self.roundBorder:SetVertexColor(UnpackColor(self:GetBorderColor()))
             self.roundBorderFrame:Show()
         else
             self.roundBorderFrame:Hide()
@@ -3767,7 +3794,7 @@ minimap.ConfigureMinimap = function(self)
                 self.borderContainer:SetFrameLevel(MINIMAP_BORDER_FRAME_LEVEL)
             end
             self.border:SetBorderThickness(borderSize)
-            local r, g, b, a = UnpackColor(db.borderColor)
+            local r, g, b, a = UnpackColor(self:GetBorderColor())
             self.border:SetBorderColor(r, g, b, a)
             self.borderContainer:Show()
         else

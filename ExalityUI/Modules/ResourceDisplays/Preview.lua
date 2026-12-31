@@ -35,6 +35,7 @@ preview.MOCK_VALUES = {
     ['Fury'] = { empty = 0, mid = 50, full = 100 },
     ['Insanity'] = { empty = 0, mid = 50, full = 100 },
     ['Astral Power'] = { empty = 0, mid = 50, full = 100 },
+    ['Maelstrom Power'] = { empty = 0, mid = 50, full = 100 },
     ['Arcane Charges'] = { empty = 0, mid = 2, full = 4 },
     ['Combo Points'] = { empty = 0, mid = 3, full = 5 },
     ['Holy Power'] = { empty = 0, mid = 3, full = 5 },

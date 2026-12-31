@@ -19,7 +19,7 @@ defaults.POSITION = {
 defaults.ICON = {
     width = 40,
     height = 40,
-    zoom = 8,
+    zoom = EXUI.const.iconZoom,
     style = 'default',
     iconColor = { r = 1, g = 1, b = 1, a = 1 },
     borderSize = 1,
@@ -39,7 +39,7 @@ defaults.BAR = {
     orientation = 'horizontal',
     iconPosition = 'start',
     gap = 0,
-    zoom = 8,
+    zoom = EXUI.const.iconZoom,
     iconColor = { r = 1, g = 1, b = 1, a = 1 },
     texture = 'ExalityUI Status Bar',
     color = { r = 0.25, g = 0.55, b = 1, a = 1 },
@@ -217,6 +217,21 @@ defaults.SCOPE_MODES = {
     character = { label = 'This Character', order = 1 },
     class = { label = 'My Class', order = 2 },
     all = { label = 'All Characters', order = 3 },
+}
+
+defaults.CONTENT_MODES = {
+    spec = { label = 'This Specialization', order = 1 },
+    class = { label = 'My Class', order = 2 },
+    all = { label = 'Everyone', order = 3 },
+}
+
+-- Catalog viewer a group takes its contents from
+defaults.FILLS = {
+    none = { label = 'None', order = 0 },
+    essential = { label = 'Essential', order = 1 },
+    utility = { label = 'Utility', order = 2 },
+    buffs = { label = 'Tracked Buffs', order = 3 },
+    bars = { label = 'Tracked Bars', order = 4 },
 }
 
 function defaults:CopyTable(value)

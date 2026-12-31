@@ -177,9 +177,39 @@ end
 ------------------------------------------------------------
 -- General
 
-function nodeOptions:GetScopeFields(id)
-    if not isRoot(id) or not data:IsOwnedHere(id) then
+-- Who an item inside a shared group is for
+local function contentModeFields(id)
+    if data:GetNode(id).kind ~= 'item' or not (data:IsShared(id) or data:GetItemScope(id)) then
         return {}
+    end
+    return row({
+        {
+            type = 'dropdown',
+            label = 'Show For',
+            name = 'contentMode',
+            width = 50,
+            tooltip = { text = 'Who gets this item. The group around it is shared by every character on this profile.' },
+            getOptions = function()
+                if data:SupportsSpecScope() then
+                    return defaults.CONTENT_MODES
+                end
+                return { class = defaults.CONTENT_MODES.class, all = defaults.CONTENT_MODES.all }
+            end,
+            currentValue = function() return data:GetContentMode(id) end,
+            onChange = function(value)
+                data:SetContentMode(id, value)
+                refreshAll()
+            end,
+        },
+    })
+end
+
+function nodeOptions:GetScopeFields(id)
+    if not data:IsOwnedHere(id) then
+        return {}
+    end
+    if not isRoot(id) then
+        return contentModeFields(id)
     end
     local scope = data:GetScope(id)
     local mode = scope and scope.mode or 'all'
@@ -189,7 +219,7 @@ function nodeOptions:GetScopeFields(id)
             label = 'Scope',
             name = 'scopeMode',
             width = 50,
-            tooltip = { text = 'Who loads this. Everything inside follows its top-level group.' },
+            tooltip = { text = 'Who uses this. A group for all characters shares its look and position, while every class and specialization has its own items in it.' },
             getOptions = function() return defaults.SCOPE_MODES end,
             currentValue = function()
                 local current = data:GetScope(id)
@@ -264,6 +294,55 @@ function nodeOptions:GetGroupGeneral(id)
         end,
     }))
     append(fields, self:GetScopeFields(id))
+    append(fields, self:GetContentsFields(id))
+    return fields
+end
+
+-- Says whose items a shared group shows, since its look is the same for everyone.
+local function contentsNotice(id)
+    if not data:IsOwnedHere(id) or not data:IsShared(id) then
+        return {}
+    end
+    return {
+        B:Description(L['Shared layout: look and position are the same on every character. The items are for %s.']:format(
+            data:GetContentLabel(data:GetPlayerClass(), data:GetContentSpecID()))),
+    }
+end
+
+function nodeOptions:GetContentsFields(id)
+    if not data:IsOwnedHere(id) then
+        return {}
+    end
+    local fields = { section('Contents') }
+    append(fields, contentsNotice(id))
+    local fill = {
+        {
+            type = 'dropdown',
+            label = 'Fill From Cooldown Manager',
+            name = 'fill',
+            width = 50,
+            tooltip = { text = "Each specialization gets the spells of this Cooldown Manager list the first time it uses the group. After that the items are yours to change. While you level, newly learned spells are added." },
+            getOptions = function() return defaults.FILLS end,
+            currentValue = function() return data:GetValue(id, 'fill') or 'none' end,
+            onChange = function(value)
+                data:SetValue(id, 'fill', value ~= 'none' and value or nil)
+                refreshAll()
+            end,
+        },
+    }
+    if data:GetValue(id, 'fill') then
+        fill[#fill + 1] = B:Button('refill', 'Refill', function() cdm():RefillGroup(id) end)
+    end
+    if #data:GetOtherContentSpecs(id) > 0 then
+        fill[#fill + 1] = {
+            type = 'button',
+            label = 'Copy From Specialization',
+            name = 'copyContents',
+            width = 25,
+            onClick = function(button) cdm():ShowCopyContentsMenu(button, id) end,
+        }
+    end
+    append(fields, row(fill))
     return fields
 end
 
@@ -567,6 +646,7 @@ function nodeOptions:GetLayoutFields(id)
             { type = 'cdm-designer', name = 'designer', groupID = id, width = 100 },
         })
     end
+    append(fields, contentsNotice(id))
     append(fields, { section('Layout') })
     local first = { B:Dropdown(id, { path = 'layout.mode', label = 'Mode', width = 50, refresh = true }, layout.MODES) }
     if mode == 'auraRow' then
@@ -842,8 +922,9 @@ local function fadeFields(id, node, inherits)
 end
 
 local function usesBars(id)
-    for _, child in ipairs(data:GetChildren(id)) do
-        if (child.kind == 'item' and child.display == 'bar') or (child.kind == 'group' and usesBars(child.id)) then
+    for _, child in ipairs(data:GetContents(id)) do
+        local node = child.node
+        if (node.kind == 'item' and node.display == 'bar') or (node.kind == 'group' and usesBars(child.id)) then
             return true
         end
     end

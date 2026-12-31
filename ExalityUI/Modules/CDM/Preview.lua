@@ -46,9 +46,13 @@ function preview:HookWindow(window)
     end)
 end
 
-function preview:GetSelection()
+function preview:IsPageOpen()
     local window = optionsMain.window
-    if not window or not window:IsShown() or optionsController:GetSelectedModuleName() ~= MODULE_NAME then
+    return window ~= nil and window:IsShown() and optionsController:GetSelectedModuleName() == MODULE_NAME
+end
+
+function preview:GetSelection()
+    if not self:IsPageOpen() then
         return nil
     end
     return data:GetNode(optionsFields.currItemID) and optionsFields.currItemID or nil

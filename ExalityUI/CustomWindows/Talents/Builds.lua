@@ -851,6 +851,7 @@ local function ApplyIcon(texture, icon)
         texture:SetAtlas(icon)
     else
         texture:SetTexture(icon or 134400)
+        EXUI.utils.zoomIcon(texture)
     end
 end
 

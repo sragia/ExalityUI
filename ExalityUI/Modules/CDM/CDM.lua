@@ -34,6 +34,9 @@ local preview = EXUI:GetModule('cdm-preview')
 ---@class EXUICDMBridge
 local bridge = EXUI:GetModule('cdm-bridge')
 
+---@class EXUICDMPrefill
+local prefill = EXUI:GetModule('cdm-prefill')
+
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
 
@@ -182,6 +185,12 @@ function cdm:OnModuleEvent(event, eventUnit)
     if event == 'PLAYER_ENTERING_WORLD' or self:LoadStateChanged() then
         self:Rebuild()
     end
+    local contentKey = data:GetContentKey()
+    if contentKey ~= self.contentKey then
+        self.contentKey = contentKey
+        prefill:CheckAutoFill()
+        self:RefreshOpenOptions()
+    end
 end
 
 -- Options fire on every slider step; aura slots cannot be reused, so rebuilds wait for the edit to settle.
@@ -250,6 +259,7 @@ function cdm:ReleaseFrame(id)
     self:StopFade(frame)
     frame.nodeID = nil
     frame.present = nil
+    frame.empty = nil
     frame.lastVisible = nil
     frame.fadeAlpha = nil
     if frame.isGroup then
@@ -379,7 +389,7 @@ end
 function cdm:GetFlowLoadKey()
     local loaded = {}
     for id, node in pairs(data:GetNodes()) do
-        if node.kind == 'item' and self:IsFlowChild(id) and self:PassesLoad(node) then
+        if node.kind == 'item' and data:ScopeLoadsHere(id) and self:IsFlowChild(id) and self:PassesLoad(node) then
             loaded[#loaded + 1] = id
         end
     end
@@ -502,6 +512,7 @@ function cdm:Rebuild()
 
     self:RefreshVisibility()
     EXUI:GetModule('cdm-designer'):RefreshShown()
+    prefill:CheckAutoFill()
 end
 
 -- Group frames only change in Rebuild, which also rebuilds the child index and this order.
@@ -515,7 +526,7 @@ local NO_CHILDREN = {}
 
 function cdm:GetChildren(id)
     if not self.childIndex then
-        return data:GetChildren(id)
+        return data:GetContents(id)
     end
     return self.childIndex[id] or NO_CHILDREN
 end
@@ -1092,6 +1103,18 @@ function cdm:LayoutGroup(id, skipParents)
     if not frame or not node then
         return
     end
+    -- Groups without contents for this specialization take no spot in their parent.
+    frame.empty = frame.flow and #frame.flow.entries == 0 or false
+    if not frame.flow then
+        frame.empty = true
+        for _, child in ipairs(self:GetChildren(id)) do
+            local childFrame = self.frames[child.id]
+            if childFrame and not childFrame.empty then
+                frame.empty = false
+                break
+            end
+        end
+    end
     local flowActive = frame.flow and not preview:IsShownForPreview(id)
     if not flowActive then
         if frame.flow then
@@ -1113,7 +1136,7 @@ function cdm:LayoutGroup(id, skipParents)
         local cells, full = {}, {}
         for _, child in ipairs(self:GetChildren(id)) do
             local childFrame = self.frames[child.id]
-            if childFrame then
+            if childFrame and not childFrame.empty then
                 local width, height = childFrame:GetSize()
                 -- Kept-size groups keep each child on its full-layout line so the rest can't wrap past the box.
                 local line = child.node.line

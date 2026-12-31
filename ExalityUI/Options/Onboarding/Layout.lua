@@ -19,13 +19,22 @@ local CENTER_TOP = -110
 local HEALER_TOP = 20
 local GAP = 8
 local EDGE = 12
+-- The minimap's buttons reach over its edge.
+local TOP_EDGE = 22
 local BUTTON = 36
 local BUTTON_GAP = 2
 local SPECIAL_BUTTON = 30
-local XP_HEIGHT = 14
+local XP_HEIGHT = 28
+-- The bar's texts sit on its edges.
+local XP_TEXT = 8
+local XP_WIDTH = 600
+local INFO_HEIGHT = 18
+local INFO_WIDTH = 100
+local METER_GAP = 8
 local CHAT_TABS = 24
 local MENU_HEIGHT = 40
 local BAGS_HEIGHT = 45
+local EMPTY_ICON = [[Interface\Icons\INV_Misc_QuestionMark]]
 local BLIZZARD_BUFFS = { right = 255, top = 10, width = 330, height = 100 }
 
 layout.UNIT_SIZES = UNIT_SIZES
@@ -33,6 +42,8 @@ layout.BUTTON = BUTTON
 layout.BUTTON_GAP = BUTTON_GAP
 layout.SPECIAL_BUTTON = SPECIAL_BUTTON
 layout.RAID_SIZE = { 84, 38 }
+layout.XP_TEXT = XP_TEXT
+layout.INFO_WIDTH = INFO_WIDTH
 layout.TARGET_AURA = 25
 layout.CHAT_TABS = CHAT_TABS
 layout.TARGET_BAR = 18
@@ -45,6 +56,10 @@ layout.DEBUFF = 38
 layout.DEFENSIVE = 44
 layout.UTILITY_SCALE = 0.72
 layout.TRACKED_SCALE = 0.8
+layout.PORTRAIT_GAP = 6
+layout.PLATE_SIZES = { small = { 150, 18 }, medium = { 190, 22 }, large = { 240, 28 } }
+layout.CHAT_SIZES = { small = { 340, 140 }, medium = { 400, 166 }, large = { 460, 220 } }
+layout.INFO_TEXTS = { 'FPS', 'Clock', 'Gold', 'Friends', 'Guild' }
 
 -- Starting points of the first step. Picking one also resets moved and resized pieces.
 layout.PRESETS = {
@@ -74,6 +89,18 @@ layout.NewChoices = function(self)
         corner = 'TOPRIGHT',
         minimapSize = 225,
         xpBar = 'top',
+        maxLevelReputation = false,
+        size = 1,
+        portrait = false,
+        healthText = 'both',
+        powerBar = true,
+        plateSize = 'medium',
+        plateColor = 'threat',
+        plateFriendly = 'names',
+        chatSize = 'medium',
+        meters = 'one',
+        infoPlace = false,
+        infoTexts = { FPS = true, Clock = true, Gold = true, Friends = false, Guild = false },
         moved = {},
         scaled = {},
     }
@@ -98,19 +125,28 @@ end
 ---@field points number? segments of the class resource
 ---@field stance boolean
 ---@field petBar boolean
+---@field maxLevel boolean? the character gains no more experience
+---@field size number? how much larger the player wants everything
+---@field step string? step that is open
+---@field keepAbsent boolean? also return pieces this class does not have
 
 -- How much larger or smaller everything is on this screen, so any resolution and UI scale gets the same proportions.
 layout.GetFit = function(self, context)
-    return context.height / REFERENCE_HEIGHT
+    return context.height / REFERENCE_HEIGHT * (context.size or 1)
+end
+
+-- Narrow screens have no room for a larger size.
+layout.GetMaxSize = function(self, width, height)
+    return width / height > 1.7 and 1.1 or 1
 end
 
 ---@param choices table
 ---@param context EXUIOnboardingContext
----@param group 'solo'|'party'|'raid'
+---@param group 'solo'|'party'|'raid'|'raid40'
 ---@return table[] pieces
 layout.Build = function(self, choices, context, group)
     local fit = self:GetFit(context)
-    local halfW, halfH = context.width / fit / 2, REFERENCE_HEIGHT / 2
+    local halfW, halfH = context.width / fit / 2, context.height / fit / 2
     local features, units = context.features, context.units
     local unitFrames = features.unitFrames
     local pieces = {}
@@ -151,15 +187,19 @@ layout.Build = function(self, choices, context, group)
 
     local barInFrame = choices.resource == 'frame' and unitFrames and units.player
     local function stackResources()
-        if choices.resource ~= 'off' and not barInFrame then
-            stack('resource', cooldownWidth, 18, { kind = 'resource' }, 4)
+        if choices.resource == 'points' then
+            stack('points', cooldownWidth, 12, { kind = 'points', count = context.points, absent = not context.points }, 4)
         end
-        if choices.resource == 'points' and context.points then
-            stack('points', cooldownWidth, 12, { kind = 'points', count = context.points }, 6)
+        if choices.resource ~= 'off' and not barInFrame then
+            stack('resource', cooldownWidth, 18, { kind = 'resource' }, 6)
         end
     end
 
     local function stackIcons(id, icons, iconSize, gap)
+        -- The layout is shared by all characters, so a list that is empty on this one keeps its place.
+        if #icons == 0 and not lists.spells then
+            icons = { EMPTY_ICON }
+        end
         if #icons > 0 then
             local width, height = gridSize(#icons, 8, iconSize, 4)
             stack(id, width, height, { kind = 'icons', icons = icons, perRow = 8, size = iconSize, gap = 4 }, gap)
@@ -175,10 +215,11 @@ layout.Build = function(self, choices, context, group)
         if choices.cooldowns ~= 'essential' then
             stackIcons('utility', lists.utility, size * self.UTILITY_SCALE)
         end
-        if choices.cooldowns == 'full' and #lists.bars > 0 then
+        if choices.cooldowns == 'full' and not lists.spells then
+            local bars = #lists.bars > 0 and lists.bars or { EMPTY_ICON }
             -- Left of the objective tracker on narrow screens
             local room = halfW - EDGE - sideBars * (BUTTON + 5) - 260 - 16 - 110
-            add('trackedBars', math.min(330, room), 90, 220, #lists.bars * 26 - 4, { kind = 'bars', icons = lists.bars })
+            add('trackedBars', math.min(330, room), 90, 220, #bars * 26 - 4, { kind = 'bars', icons = bars })
         end
     else
         stackResources()
@@ -199,8 +240,14 @@ layout.Build = function(self, choices, context, group)
     end
 
     local floor = -halfH + 4
+    local infoPlace = choices.infoPlace
+    local infoBottom, xpBottom = floor, floor + XP_TEXT
+    if infoPlace == 'bottom' then
+        floor = floor + INFO_HEIGHT + 4
+        xpBottom = floor + XP_TEXT
+    end
     if features.xpBar and choices.xpBar == 'bottom' then
-        floor = floor + XP_HEIGHT + 4
+        floor = xpBottom + XP_HEIGHT + XP_TEXT + 4
     end
     if centerBars and rowBars > 0 then
         if choices.bars == 'blocks' then
@@ -232,17 +279,11 @@ layout.Build = function(self, choices, context, group)
     if features.actionBars then
         local width, height = gridSize(10, 10, SPECIAL_BUTTON, BUTTON_GAP)
         local both = context.stance and context.petBar
-        if context.stance or context.petBar then
-            if context.stance then
-                add('stance', both and -(width / 2 + 5) or 0, floor + height / 2, width, height,
-                    { kind = 'buttons', perRow = 10, count = 10 })
-            end
-            if context.petBar then
-                add('petBar', both and width / 2 + 5 or 0, floor + height / 2, width, height,
-                    { kind = 'buttons', perRow = 10, count = 10 })
-            end
-            floor = floor + height + GAP
-        end
+        add('stance', both and -(width / 2 + 5) or 0, floor + height / 2, width, height,
+            { kind = 'buttons', perRow = 10, count = 10, absent = not context.stance })
+        add('petBar', both and width / 2 + 5 or 0, floor + height / 2, width, height,
+            { kind = 'buttons', perRow = 10, count = 10, absent = not context.petBar })
+        floor = floor + height + GAP
     end
 
     -- Unit frames
@@ -255,12 +296,20 @@ layout.Build = function(self, choices, context, group)
     end
     local rowParty = choices.group == 'center'
     local raidW, raidH = self.RAID_SIZE[1], self.RAID_SIZE[2]
-    local raidColumns, raidRows = 4, 5
-    if choices.raid == 'rows' then
-        raidColumns, raidRows = raidRows, raidColumns
+    local byColumn = choices.raid ~= 'rows'
+    if groupInStack and not byColumn then
+        raidH = 34
     end
+    -- Columns wrap after four groups, so 40 players are two blocks of 20.
+    local raidGroups = group == 'raid40' and 8 or 4
+    local function raidRowCount(groups)
+        return byColumn and math.ceil(groups / 4) * 5 or groups
+    end
+    local raidColumns = byColumn and 4 or 5
+    local raidRows = raidRowCount(raidGroups)
     local raidWidth = raidColumns * raidW + raidColumns - 1
     local raidHeight = raidRows * raidH + raidRows - 1
+    local raidRoom = raidRowCount(8) * (raidH + 1) - 1
     local partyW, partyH = rowParty and 120 or 160, 50
     local partyWidth = rowParty and partyW * 5 + 8 or partyW
     local partyHeight = rowParty and partyH or partyH * 5 + 8
@@ -269,13 +318,16 @@ layout.Build = function(self, choices, context, group)
     end
     local function raidData()
         return { kind = 'raid', columns = raidColumns, rows = raidRows, unitWidth = raidW, unitHeight = raidH,
-            byColumn = choices.raid ~= 'rows' }
+            byColumn = byColumn, perLine = byColumn and 4 or 8 }
     end
     local half = cooldownWidth / 2
+    if choices.portrait then
+        half = half + frameH + self.PORTRAIT_GAP
+    end
     -- Room for the taller of party and raid, so nothing else moves when the group changes.
     local groupTop = cursor
     if groupInStack then
-        cursor = cursor - math.max(units.party and partyHeight or 0, units.raid and raidHeight or 0) - 10
+        cursor = cursor - math.max(units.party and partyHeight or 0, units.raid and raidRoom or 0) - 10
         half = math.max(half, units.party and partyWidth / 2 or 0, units.raid and raidWidth / 2 or 0)
     end
     for _, piece in ipairs(stacked) do
@@ -290,6 +342,9 @@ layout.Build = function(self, choices, context, group)
     local underPlayer = barInFrame and 16 or 0
     local underTarget = self.TOT_HEIGHT + 4 + self.TARGET_CAST_HEIGHT
     local playerX, playerY = -(half + frameW / 2 + 28), -170
+    if choices.portrait then
+        playerX = playerX - 6
+    end
     if below then
         playerX = -(frameW / 2 + 8)
         playerY = cursor - math.max(targetTop, playerTop) - frameH / 2
@@ -316,15 +371,17 @@ layout.Build = function(self, choices, context, group)
         targetX, playerY = playerX + frameW + 30, top
     end
 
+    local portraitRoom = choices.portrait and frameH + self.PORTRAIT_GAP or 0
     if unitFrames then
         if units.player then
             add('player', playerX, playerY, frameW, frameH, { kind = 'unit', unit = 'player',
-                castbar = onFrameCast, cover = { top = playerTop } })
+                castbar = onFrameCast, cover = { top = playerTop, left = portraitRoom } })
         end
         if units.target then
             add('target', targetX, playerY, frameW, frameH, { kind = 'unit', unit = 'target',
                 buffs = choices.targetBuffs, debuffs = choices.targetDebuffs == 'icons',
-                castbar = true, cover = { top = choices.targetBuffs and self.TARGET_AURA + 2 or 0, bottom = underTarget } })
+                castbar = true, cover = { top = choices.targetBuffs and self.TARGET_AURA + 2 or 0, bottom = underTarget,
+                    right = portraitRoom } })
             if choices.targetDebuffs == 'bars' then
                 add('targetDebuffs', targetX, playerY + frameH / 2 + targetTop - (self.TARGET_BAR * 3 + 4) / 2,
                     frameW, self.TARGET_BAR * 3 + 4, { kind = 'auraBars' })
@@ -353,9 +410,29 @@ layout.Build = function(self, choices, context, group)
     local mapTop = corner:find('TOP') ~= nil
     local mapSide = corner:find('LEFT') and -1 or 1
     local mapSize = choices.minimapSize
-    local topEdge = halfH - EDGE
-    if features.xpBar and choices.xpBar == 'top' then
-        topEdge = topEdge - XP_HEIGHT
+    local topEdge = halfH - (mapOn and mapTop and TOP_EDGE or EDGE)
+    -- The strip at the top of the screen, between the corners. Without enough room there the corners move down.
+    local xpTop = features.xpBar and choices.xpBar == 'top'
+    local xpWidth = XP_WIDTH
+    local strip = (infoPlace == 'top' and INFO_HEIGHT + 4 or 0) + (xpTop and XP_HEIGHT + XP_TEXT * 2 + 2 or 0)
+    if strip > 0 then
+        local taken = EDGE + sideBars * (BUTTON + 5) + 16
+        if choices.playerAuras then
+            taken = taken + gridSize(10, 10, self.PLAYER_AURA, 4)
+                + (mapOn and mapTop and mapSize + 16 or 0)
+        else
+            taken = math.max(taken, (BLIZZARD_BUFFS.right + BLIZZARD_BUFFS.width) / fit + 16)
+        end
+        if choices.frames == 'corner' then
+            taken = math.max(taken, halfW + targetX + frameW / 2 + portraitRoom + 16
+                + (choices.targetDebuffs == 'icons' and 4 * (self.TARGET_AURA + 1) or 0))
+        end
+        local room = (halfW - taken) * 2
+        if room >= math.max(xpTop and 420 or 0, infoPlace == 'top' and #self.INFO_TEXTS * INFO_WIDTH or 0) then
+            xpWidth = math.min(XP_WIDTH, room)
+        else
+            topEdge = topEdge - strip
+        end
     end
     local menuTop = -halfH + 4
     if features.actionBars then
@@ -384,23 +461,40 @@ layout.Build = function(self, choices, context, group)
     local lowerLeftTop = -halfH + EDGE + (lowerLeft and mapSize + 24 or 0)
     if features.chat then
         local barsHalf = choices.bars == 'blocks' and math.min(3, rowBars) * (blockWidth + 10) / 2 or barWidth / 2
-        local besideFrames = halfW - EDGE + playerX - frameW / 2 - 10
+        local besideFrames = halfW - EDGE + playerX - frameW / 2 - portraitRoom - 10
+        local wanted, height = unpack(self.CHAT_SIZES[choices.chatSize])
         local width = lowerLeft and Clamp(besideFrames, math.min(mapSize, 300), 300)
-            or Clamp(halfW - EDGE * 2 - barsHalf, 300, 400)
+            or Clamp(halfW - EDGE * 2 - barsHalf, 300, wanted)
         -- The tabs hang below the frame.
-        add('chat', -halfW + EDGE + width / 2, lowerLeftTop + CHAT_TABS + 83, width, 166, { kind = 'chat', anchor = 'BOTTOMLEFT' })
-        lowerLeftTop = lowerLeftTop + 190 + 16
+        add('chat', -halfW + EDGE + width / 2, lowerLeftTop + CHAT_TABS + height / 2, width, height,
+            { kind = 'chat', anchor = 'BOTTOMLEFT' })
+        lowerLeftTop = lowerLeftTop + height + CHAT_TABS + 16
     end
     if features.raidTools then
         local y = lowerLeftTop + 15
-        add('readyCheck', -halfW + EDGE + 50, y, 100, 30, { kind = 'button', anchor = 'BOTTOMLEFT' })
-        add('pullTimer', -halfW + EDGE + 156, y, 100, 30, { kind = 'button', anchor = 'BOTTOMLEFT' })
-        add('brezz', -halfW + EDGE + 232, y, 40, 40, { kind = 'button', anchor = 'BOTTOMLEFT' })
+        add('readyCheck', -halfW + EDGE + 56, y, 112, 30, { kind = 'button', anchor = 'BOTTOMLEFT' })
+        add('pullTimer', -halfW + EDGE + 174, y, 112, 30, { kind = 'button', anchor = 'BOTTOMLEFT' })
+        add('brezz', -halfW + EDGE + 256, y, 40, 40, { kind = 'button', anchor = 'BOTTOMLEFT' })
         lowerLeftTop = lowerLeftTop + 46
     end
     if features.damageMeters then
         local right = lowerRight and rightEdge - mapSize - 16 or rightEdge
-        add('meter', right - 130, menuTop + 82, 260, 164, { kind = 'meter', anchor = 'BOTTOMRIGHT' })
+        if choices.meters == 'two' then
+            -- Next to each other, or on top of each other when the bars leave too little room.
+            local barsHalf = choices.bars == 'blocks' and math.min(3, rowBars) * (blockWidth + 10) / 2 or barWidth / 2
+            local width = math.min(230, (right - barsHalf - 16 - METER_GAP) / 2)
+            if width >= 150 then
+                add('meter', right - width / 2, menuTop + 82, width, 164, { kind = 'meter', anchor = 'BOTTOMRIGHT' })
+                add('meter2', right - width * 1.5 - METER_GAP, menuTop + 82, width, 164,
+                    { kind = 'meter', anchor = 'BOTTOMRIGHT', healing = true })
+            else
+                add('meter', right - 115, menuTop + 48, 230, 96, { kind = 'meter', anchor = 'BOTTOMRIGHT', rows = 3 })
+                add('meter2', right - 115, menuTop + 48 + 96 + METER_GAP, 230, 96,
+                    { kind = 'meter', anchor = 'BOTTOMRIGHT', healing = true, rows = 3 })
+            end
+        else
+            add('meter', right - 130, menuTop + 82, 260, 164, { kind = 'meter', anchor = 'BOTTOMRIGHT' })
+        end
     end
     if features.objectiveTracker then
         local side = mapOn and mapTop and mapSide or 1
@@ -418,8 +512,23 @@ layout.Build = function(self, choices, context, group)
     end
     if features.xpBar then
         local top = choices.xpBar == 'top'
-        add('xpBar', 0, top and halfH - XP_HEIGHT / 2 or -halfH + 2 + XP_HEIGHT / 2,
-            top and halfW * 2 or 520, XP_HEIGHT, { kind = 'xpBar', anchor = top and 'TOP' or 'BOTTOM' })
+        add('xpBar', 0, top and halfH - strip + XP_TEXT + XP_HEIGHT / 2 or xpBottom + XP_HEIGHT / 2,
+            top and xpWidth or math.min(XP_WIDTH, math.max(barWidth, 400)), XP_HEIGHT,
+            { kind = 'xpBar', absent = context.maxLevel and not choices.maxLevelReputation, anchor = top and 'TOP' or 'BOTTOM',
+                 cover = { top = XP_TEXT, bottom = XP_TEXT } })
+    end
+    if infoPlace then
+        local texts = {}
+        for _, name in ipairs(self.INFO_TEXTS) do
+            if choices.infoTexts[name] then
+                table.insert(texts, name)
+            end
+        end
+        if #texts > 0 then
+            add('info', 0, infoPlace == 'top' and halfH - 3 - INFO_HEIGHT / 2 or infoBottom + INFO_HEIGHT / 2,
+                #texts * INFO_WIDTH, INFO_HEIGHT,
+                { kind = 'info', anchor = infoPlace == 'top' and 'TOP' or 'BOTTOM', texts = texts })
+        end
     end
 
     -- Auras
@@ -449,19 +558,31 @@ layout.Build = function(self, choices, context, group)
         peak = math.max(150, peak + 34) + self.DEFENSIVE / 2
     end
 
+    if context.step == 'nameplates' and features.nameplates then
+        local plate = self.PLATE_SIZES[choices.plateSize]
+        add('plates', 0, math.max(150, peak) + 90, plate[1] + 60, 120, { kind = 'plates', plateWidth = plate[1],
+            plateHeight = plate[2], color = choices.plateColor, friendly = choices.plateFriendly, sample = true })
+    end
+
+    local isRaid = group == 'raid' or group == 'raid40'
     if groupInStack then
         groupTop = groupTop + overflow
         if group == 'party' and units.party then
             add('party', 0, groupTop - partyHeight / 2, partyWidth, partyHeight, partyData())
-        elseif group == 'raid' and units.raid then
+        elseif isRaid and units.raid then
             add('raid', 0, groupTop - raidHeight / 2, raidWidth, raidHeight, raidData())
         end
     elseif unitFrames then
+        -- Frames in the top corner or a minimap below leave less height for 40 players.
+        local ceiling = choices.frames == 'corner' and playerY - frameH / 2 - underPlayer - 30 or halfH - strip
+        local rows = raidRowCount(8)
+        raidH = Clamp((ceiling - 12 - lowerLeftTop) / rows - 1, 24, raidH)
+        raidHeight, raidRoom = raidRows * (raidH + 1) - 1, rows * (raidH + 1) - 1
         local side = mapOn and mapTop and mapSide < 0 and 1 or 0
-        local listWidth = group == 'raid' and raidWidth or partyWidth
-        local inner = choices.frames ~= 'corner' and playerX - frameW / 2 - 16 - listWidth or 0
+        local listWidth = isRaid and raidWidth or partyWidth
+        local inner = choices.frames ~= 'corner' and playerX - frameW / 2 - portraitRoom - 16 - listWidth or 0
         local left = math.max(-halfW + EDGE + side * 290, math.min(-790, inner))
-        local listHeight = group == 'raid' and raidHeight or partyHeight
+        local listHeight = isRaid and raidRoom or partyHeight
         local listY = math.max(40, lowerLeftTop + listHeight / 2)
         if choices.frames ~= 'corner' and left > inner then
             listY = math.max(listY, playerY + frameH / 2 + playerTop + 12 + listHeight / 2)
@@ -472,11 +593,17 @@ layout.Build = function(self, choices, context, group)
             else
                 add('party', left + partyWidth / 2, listY, partyWidth, partyHeight, partyData())
             end
-        elseif group == 'raid' and units.raid then
-            if rowParty then
-                add('raid', 0, peak + 16 + raidHeight / 2, raidWidth, raidHeight, raidData())
-            else
-                add('raid', left + raidWidth / 2, listY, raidWidth, raidHeight, raidData())
+        elseif isRaid and units.raid then
+            -- The room of 40 players, filled from the top
+            add('raid', left + raidWidth / 2, listY + (raidRoom - raidHeight) / 2, raidWidth, raidHeight, raidData())
+        end
+    end
+
+    -- The profile is for every character, so what this class does not have keeps its place.
+    if not context.keepAbsent then
+        for index = #pieces, 1, -1 do
+            if pieces[index].absent then
+                table.remove(pieces, index)
             end
         end
     end
@@ -515,6 +642,9 @@ layout.GetLabel = function(self, id)
         minimap = L['Minimap'],
         chat = L['Chat'],
         meter = L['Damage Meters'],
+        meter2 = L['Healing Meter'],
+        info = L['Info Texts'],
+        plates = L['Nameplates'],
         tracker = L['Objective Tracker'],
         xpBar = L['Experience Bar'],
         readyCheck = L['Ready Check'],

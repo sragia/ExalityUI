@@ -529,6 +529,7 @@ local function CreateTalentButton(parent)
 
     local icon = button:CreateTexture(nil, 'ARTWORK')
     icon:SetAllPoints()
+    EXUI.utils.zoomIcon(icon)
     button.Icon = icon
 
     local mask = button:CreateMaskTexture()
@@ -839,6 +840,7 @@ local function CreateStepButton(parent)
     local icon = button:CreateTexture(nil, 'ARTWORK')
     icon:SetSize(STEP_ICON, STEP_ICON)
     icon:SetPoint('CENTER')
+    EXUI.utils.zoomIcon(icon)
     button.Icon = icon
 
     local mask = button:CreateMaskTexture()
@@ -1385,6 +1387,7 @@ local function AcquireHeader(self)
     local icon = header:CreateTexture(nil, 'ARTWORK')
     icon:SetSize(HEADER_ICON, HEADER_ICON)
     icon:SetPoint('LEFT', 0, 0)
+    EXUI.utils.zoomIcon(icon)
     header.Icon = icon
     local mask = header:CreateMaskTexture()
     mask:SetAllPoints(icon)

@@ -6,6 +6,8 @@ local EXFrames = EXUI.EXFrames
 
 local LSM = LibStub('LibSharedMedia-3.0')
 
+local L = EXUI.L
+
 ---@class EXUIStyles
 local styles = EXUI:GetModule('styles')
 
@@ -25,6 +27,8 @@ local WANTED_TEXT_PIXELS = 8
 local SNAP = 14
 local DRAG_START = 4
 local BLACK = { 0, 0, 0, 1 }
+local CLASS_ICON = [[Interface\Icons\ClassIcon_%s]]
+local ENEMY_ICON = [[Interface\Icons\Achievement_Character_Orc_Male]]
 local EMPTY = { 0.09, 0.08, 0.08, 0.9 }
 local MANA = { 0.2, 0.4, 0.84, 1 }
 local CAST = { 1, 0.54, 0.12, 1 }
@@ -174,7 +178,7 @@ local function drawCell(piece, look, x, y, width, height, spec)
     else
         applyShape(piece, cell, look, spec.icon ~= nil)
     end
-    setText(piece, look, x, y, spec.right and width * 0.62 or width, height, 'LEFT', spec.left)
+    setText(piece, look, x, y, spec.right and width * (#spec.right > 6 and 0.4 or 0.62) or width, height, 'LEFT', spec.left)
     setText(piece, look, x, y, width, height, 'CENTER', spec.center)
     setText(piece, look, x, y, width, height, 'RIGHT', spec.right)
     return cell
@@ -199,6 +203,17 @@ local function drawLines(piece, look, x, y, width, rows, height)
     end
 end
 
+local HEALTH_TEXTS = {
+    percent = function(value) return string.format('%d%%', value * 100) end,
+    amount = function(value) return string.format('%.1fM', value * 2.1) end,
+    both = function(value) return string.format('%.1fM %d%%', value * 2.1, value * 100) end,
+}
+
+local function healthText(look, value)
+    local format = HEALTH_TEXTS[look.healthText]
+    return format and format(value)
+end
+
 local function healthSpec(look, class, value, name)
     local color = classColor(class)
     local dark = look.healthColor == 'dark'
@@ -220,7 +235,11 @@ DRAW.unit = function(piece, look, data)
     local width, height = data.width, data.height
     local _, playerClass = UnitClass('player')
     if data.unit == 'player' or data.unit == 'targettarget' then
-        drawCell(piece, look, 0, 0, width, height, healthSpec(look, playerClass, 0.86, look.playerName))
+        local spec = healthSpec(look, playerClass, 0.86, look.playerName)
+        if data.unit == 'player' then
+            spec.right = healthText(look, 0.86)
+        end
+        drawCell(piece, look, 0, 0, width, height, spec)
     elseif data.unit == 'pet' then
         drawCell(piece, look, 0, 0, width, height, { fill = { 0.3, 0.7, 0.3, 1 } })
     elseif data.unit == 'focus' then
@@ -228,7 +247,16 @@ DRAW.unit = function(piece, look, data)
     else
         local dark = look.healthColor == 'dark'
         drawCell(piece, look, 0, 0, width, height, { fill = dark and DARK or ENEMY, back = dark and ENEMY or nil,
-            value = 0.64, left = layout:GetLabel('target'), right = '64%' })
+            value = 0.64, left = layout:GetLabel('target'), right = healthText(look, 0.64) })
+    end
+    if data.unit == 'player' or data.unit == 'target' then
+        if look.powerBar then
+            drawCell(piece, look, 1, height - 7, width - 2, 6, { fill = look.powerColor or MANA, value = 0.8, flat = true })
+        end
+        if look.portrait then
+            drawCell(piece, look, data.unit == 'player' and -height - layout.PORTRAIT_GAP or width + layout.PORTRAIT_GAP, 0,
+                height, height, { icon = data.unit == 'player' and CLASS_ICON:format(playerClass) or ENEMY_ICON, flat = true })
+        end
     end
     if data.unit == 'player' and data.castbar then
         local castHeight = layout.FRAME_CAST_HEIGHT
@@ -242,7 +270,8 @@ DRAW.unit = function(piece, look, data)
         drawIcons(piece, look, BUFF_ICONS, 3, aura, 1, 8, 0, -aura - 2)
     end
     if data.debuffs then
-        drawIcons(piece, look, DEBUFF_ICONS, 4, aura, 1, 8, width + 2, (height - aura) / 2)
+        drawIcons(piece, look, DEBUFF_ICONS, 4, aura, 1, 8,
+            width + 2 + (look.portrait and height + layout.PORTRAIT_GAP or 0), (height - aura) / 2)
     end
 end
 
@@ -306,7 +335,7 @@ DRAW.buttons = function(piece, look, data)
     for index = 0, count - 1 do
         local slot = data.bar and definitions:GetActionSlot('bar' .. data.bar, index + 1, 1)
         drawCell(piece, look, index % data.perRow * (size + gap), math.floor(index / data.perRow) * (size + gap), size,
-            size, { icon = slot and GetActionTexture(slot) or nil })
+            size, { icon = slot and C_ActionBar.GetActionTexture(slot) or nil })
     end
 end
 
@@ -354,9 +383,10 @@ end
 
 DRAW.meter = function(piece, look, data)
     drawCell(piece, look, 0, 0, data.width, 22, { back = { 0.11, 0.09, 0.1, 1 }, flat = true })
-    local height = (data.height - 24) / 6
-    for index = 1, 6 do
-        local member = MEMBERS[index]
+    local rows = data.rows or 6
+    local height = (data.height - 24) / rows
+    for index = 1, rows do
+        local member = MEMBERS[data.healing and #MEMBERS - index or index]
         drawCell(piece, look, 0, 24 + (index - 1) * height, data.width, height - 1,
             { fill = classColor(member.class), value = 1.05 - index * 0.13, left = member.name })
     end
@@ -373,6 +403,40 @@ end
 
 DRAW.xpBar = function(piece, look, data)
     drawCell(piece, look, 0, 0, data.width, data.height, { fill = EXPERIENCE, value = 0.44 })
+    local text = layout.XP_TEXT * 2
+    setText(piece, look, 0, -layout.XP_TEXT, data.width, text, 'LEFT', string.format(L['Level %d'], UnitLevel('player')))
+    setText(piece, look, 0, -layout.XP_TEXT, data.width, text, 'RIGHT', '44%')
+end
+
+local INFO_SAMPLES = { FPS = '120fps', Clock = '20:15', Gold = '88,487g' }
+
+DRAW.info = function(piece, look, data)
+    for index, name in ipairs(data.texts) do
+        setText(piece, look, (index - 1) * layout.INFO_WIDTH, 0, layout.INFO_WIDTH, data.height, 'CENTER',
+            INFO_SAMPLES[name] or L[name])
+    end
+end
+
+local PLATES = {
+    threat = { { 0.49, 0.18, 0.85, 1 }, { 0.82, 0.2, 0.2, 1 } },
+    single = { { 0.82, 0.2, 0.2, 1 }, { 0.82, 0.2, 0.2, 1 } },
+    health = { { 0.85, 0.6, 0, 1 }, { 0.15, 0.7, 0.15, 1 } },
+}
+
+DRAW.plates = function(piece, look, data)
+    local colors = PLATES[data.color]
+    local width, height = data.plateWidth, data.plateHeight
+    for index = 1, 2 do
+        drawCell(piece, look, (index - 1) * 60, (index - 1) * (height + 14), width, height,
+            { fill = colors[index], value = index == 1 and 0.55 or 0.95, left = L['Enemy'], right = index == 1 and '55%' or '95%' })
+    end
+    local y = 2 * (height + 14)
+    local spec = healthSpec(look, 'PRIEST', 1, MEMBERS[1].name)
+    if data.friendly == 'names' then
+        setText(piece, look, 30, y, width, height, 'CENTER', MEMBERS[1].name)
+    elseif data.friendly == 'bars' then
+        drawCell(piece, look, 30, y, width, height, spec)
+    end
 end
 
 DRAW.auras = function(piece, look, data)
@@ -635,7 +699,7 @@ function canvasMethods:Render(pieces, context, look, flash)
         frame:SetSize(data.width, data.height)
         data.scale = data.scale or 1
         placePiece(piece, data.x, data.y)
-        frame:EnableMouse(self.interactive == true and not data.fixed)
+        frame:EnableMouse(self.interactive == true and not data.fixed and not data.sample)
         DRAW[data.kind](piece, look, data)
         for index = piece.usedCells + 1, #piece.cells do
             local cell = piece.cells[index]

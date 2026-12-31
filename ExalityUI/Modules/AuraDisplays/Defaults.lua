@@ -168,7 +168,7 @@ defaults.GROUP_VISUAL = {
     barIconGap = 0,
     iconWidth = 32,
     iconHeight = 32,
-    iconZoom = 0,
+    iconZoom = EXUI.const.iconZoom,
     showIconBorder = true,
     iconBorderColor = { r = 0, g = 0, b = 0, a = 1 },
     iconBorderThickness = 1,

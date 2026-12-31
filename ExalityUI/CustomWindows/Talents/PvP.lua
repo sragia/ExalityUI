@@ -99,6 +99,7 @@ local function StyleIcon(parent, iconSize, borderSize)
     local icon = parent:CreateTexture(nil, 'ARTWORK')
     icon:SetSize(iconSize, iconSize)
     icon:SetPoint('CENTER')
+    EXUI.utils.zoomIcon(icon)
     parent.Icon = icon
     local mask = parent:CreateMaskTexture()
     mask:SetAllPoints(icon)

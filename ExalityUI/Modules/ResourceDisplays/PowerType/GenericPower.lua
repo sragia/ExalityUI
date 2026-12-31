@@ -29,6 +29,8 @@ genericPower.Types = {
     ['Insanity'] = Enum.PowerType.Insanity,
     ['Astral Power'] = Enum.PowerType.LunarPower,
     ['Arcane Charges'] = Enum.PowerType.ArcaneCharges,
+    -- Elemental's power. 'Maelstrom' is Enhancement's Maelstrom Weapon.
+    ['Maelstrom Power'] = Enum.PowerType.Maelstrom,
 }
 
 local CAST_EVENTS = {
@@ -249,4 +251,7 @@ local genericTypes = {
 }
 for _, name in ipairs(genericTypes) do
     core:RegisterPowerType({ name = name, control = genericPower, class = 'ANY' })
+end
+if EXUI.IsRetail() then
+    core:RegisterPowerType({ name = 'Maelstrom Power', label = 'Maelstrom', control = genericPower, class = 'ANY' })
 end

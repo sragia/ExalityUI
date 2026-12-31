@@ -49,6 +49,25 @@ core:AddOption({
                         },
                         {
                             type = 'range',
+                            label = 'Groups per Line',
+                            name = 'groupsPerLine',
+                            tooltip = {
+                                text = 'How many groups sit next to each other before the next ones start a new line.',
+                            },
+                            min = 1,
+                            max = 8,
+                            step = 1,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('raid', 'groupsPerLine')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('raid', 'groupsPerLine', value)
+                                ufCore:UpdateFrameForUnit('raid')
+                            end,
+                            width = 25
+                        },
+                        {
+                            type = 'range',
                             label = 'Spacing X',
                             name = 'spacingX',
                             advanced = false,

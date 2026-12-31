@@ -96,7 +96,7 @@ maelstrom.GetOptions = function(self, displayID)
         {
             type = 'title',
             width = 100,
-            label = 'Maelstrom',
+            label = 'Maelstrom Weapon',
         },
         {
             type = 'color-picker',
@@ -169,5 +169,6 @@ end
 
 core:RegisterPowerType({
     name = 'Maelstrom',
+    label = 'Maelstrom Weapon',
     control = maelstrom,
 })

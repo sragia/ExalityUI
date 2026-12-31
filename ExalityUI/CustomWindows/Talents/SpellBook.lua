@@ -329,6 +329,7 @@ local function CreateRow(parent)
     mask:SetAllPoints(icon)
     mask:SetTexture(TEX.mask, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
     icon:AddMaskTexture(mask)
+    EXUI.utils.zoomIcon(icon)
     row.Icon = icon
 
     local cooldown, border = CreateIconCooldown(iconFrame)
@@ -633,6 +634,7 @@ local function SetBorderIcon(icon, border, image, dimmed)
         icon:SetAtlas(image)
     else
         icon:SetTexture(image)
+        EXUI.utils.zoomIcon(icon)
     end
     icon:SetDesaturated(dimmed and true or false)
     if (dimmed) then
@@ -872,6 +874,7 @@ local function CreateFlyoutButton(parent)
     mask:SetAllPoints(icon)
     mask:SetTexture(TEX.mask, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
     icon:AddMaskTexture(mask)
+    EXUI.utils.zoomIcon(icon)
     button.Icon = icon
 
     local cooldown, border = CreateIconCooldown(button)

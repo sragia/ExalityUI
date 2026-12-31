@@ -353,7 +353,7 @@ end
 -- Index among the new siblings (without the dragged child) and, for custom lines, the line it lands on.
 local function dropPlacement(draggedID, drop)
     local parentID = drop.parentID
-    local siblings = data:GetChildren(parentID, draggedID)
+    local siblings = data:GetContents(parentID, draggedID)
     local custom = data:GetNode(parentID).layout.mode == 'custom'
     if not drop.targetID then
         return #siblings + 1, custom and data:LastLine(parentID) or nil
@@ -507,7 +507,7 @@ local function styleTile(tile, node, width, height)
         styleBarTile(tile, node, width, height)
     else
         tile.Icon:SetAllPoints()
-        tile.Icon:SetTexCoord(EXUI.utils.getTexCoords(width, height, 8))
+        tile.Icon:SetTexCoord(EXUI.utils.getTexCoords(width, height, EXUI.const.iconZoom))
     end
     return width, height
 end
@@ -576,7 +576,7 @@ function renderChildren(self, container, groupID, depth)
     local cells = {}
     local rowSize = 0
     local ownIndex, ownLine
-    for _, child in ipairs(data:GetChildren(groupID)) do
+    for _, child in ipairs(data:GetContents(groupID)) do
         if child.id == self.dragging then
             ownIndex, ownLine = #cells + 1, child.node.line
         else
@@ -678,7 +678,7 @@ local function configure(frame)
         self.used = 0
         self.Placeholder:Hide()
         local group = data:GetNode(self.groupID)
-        local empty = group ~= nil and #data:GetChildren(self.groupID) == 0
+        local empty = group ~= nil and #data:GetContents(self.groupID) == 0
         self.EmptyText:SetText(empty and L['This group is empty. Click + to add items.'] or '')
         self.EmptyText:SetShown(empty)
         if group and self.frameWidth then
@@ -800,8 +800,7 @@ function bindDrag(frame, tile)
             if frame.dragging then
                 return
             end
-            data:Delete(self.childID)
-            changed()
+            cdm():DeleteNode(self.childID)
             return
         end
         optionsFields:SetItemID(self.childID)

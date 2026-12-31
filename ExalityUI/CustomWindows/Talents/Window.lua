@@ -1006,6 +1006,7 @@ local function CreateSpecButton(parent)
     local icon = button:CreateTexture(nil, 'ARTWORK')
     icon:SetSize(ICON_SIZE, ICON_SIZE)
     icon:SetPoint('CENTER')
+    EXUI.utils.zoomIcon(icon)
     button.Icon = icon
 
     local mask = button:CreateMaskTexture()

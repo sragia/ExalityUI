@@ -270,20 +270,25 @@ end
 wizard.UpdateContext = function(self)
     local pending = self.pending
     self.context = apply:GetContext(pending, pending.uiScale or self:GetCurrentScale(), self.cooldowns)
+    local step = steps.LIST[self.stepIndex]
+    self.context.step = step and step.id
     self.cooldowns = self.context.cooldowns
 end
 
 wizard.GetLook = function(self, override)
     local pending = self.pending
-    local power = apply:GetPowerColor()
+    local power = apply:GetPowerColor((UnitPowerType('player')))
     local class = RAID_CLASS_COLORS[select(2, UnitClass('player'))]
     local look = {
         style = pending.style,
         healthColor = pending.choices.healthColor,
-        font = pending.font or self.currentFont,
-        texture = pending.barTexture or self.currentTexture,
+        font = pending.font,
+        texture = pending.barTexture,
         powerColor = { power.r, power.g, power.b, 1 },
         pointColor = { class.r, class.g, class.b, 1 },
+        portrait = pending.choices.portrait,
+        healthText = pending.choices.healthText,
+        powerBar = pending.choices.powerBar,
     }
     for key, value in pairs(override or {}) do
         look[key] = value
@@ -327,7 +332,7 @@ wizard.RefreshToolbar = function(self)
     if id then
         self.sizeRange:SetOptionData({ label = string.format(L['%s: size in %%'], layout:GetLabel(id)), min = 60,
             max = 160, step = 5 })
-        self.sizeRange:SetState((self.pending.choices.scaled[id] or 1) * 100)
+        self.sizeRange:SetState(Round((self.pending.choices.scaled[id] or 1) * 100))
         local choices = self.pending.choices
         SetButtonEnabled(self.resetButton, choices.moved[id] ~= nil or choices.scaled[id] ~= nil)
     end
@@ -371,7 +376,8 @@ wizard.CreateStage = function(self, parent)
     toolbar:SetSize(STAGE_WIDTH, TOOLBAR_HEIGHT)
     self.groupButtons = {}
     local previous
-    for _, entry in ipairs({ { 'solo', L['Solo'] }, { 'party', L['Party'] }, { 'raid', L['Raid'] } }) do
+    for _, entry in ipairs({ { 'solo', L['Solo'] }, { 'party', L['Party'] }, { 'raid', L['Raid'] },
+        { 'raid40', L['40 Players'] } }) do
         local group = entry[1]
         local click = function()
             wizard.group = group
@@ -689,7 +695,6 @@ wizard.StartMode = function(self, mode)
         self:ShowPage('finish', 1)
         return
     end
-    self.currentFont, self.currentTexture = steps:GetCurrentMedia()
     self:GoToStep(1, 1)
 end
 

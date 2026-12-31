@@ -233,6 +233,7 @@ equipmentSlot.BuildVisuals = function(self, slot, slotId, side, index)
     slot.Icon = icon
     icon:SetAllPoints()
     icon:SetTexture(textureName)
+    EXUI.utils.zoomIcon(icon)
 
     -- Border is a rounded frame drawn 1px outside the slot. Clip the square icon to that inner shape.
     local iconMask = slot:CreateMaskTexture()
