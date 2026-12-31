@@ -9,6 +9,9 @@ local L = EXUI.L
 ---@class EXUIOptionsMain
 local optionsMain = EXUI:GetModule('options-main')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
@@ -176,8 +179,9 @@ end
 
 --- Swaps every anchor point pair with offsets for one position field in Simple mode, explains the pair in Advanced mode.
 --- The first field of something that stands freely on the screen has
---- `screen = { frame = function() end, margin = number or { LEFT, RIGHT, TOP, BOTTOM }, onPlace = function(point) end }`,
---- anything without it is part of another frame.
+--- `screen = { frame = function() end, margin = number or { LEFT, RIGHT, TOP, BOTTOM }, linked = {} }`,
+--- anything without it is part of another frame. `linked` is a setting that follows the picked spot:
+--- `{ currentValue = function() end, onChange = function(value) end, forSpot = function(point) end }`.
 positionPicker.Apply = function(self, nodes, isAdvanced)
     local groups = collectGroups(nodes, {}, {})
     if #groups == 0 then
@@ -214,13 +218,23 @@ positionPicker.Apply = function(self, nodes, isAdvanced)
                     -- The whole position is one value, so that it is one step to undo.
                     currentValue = function()
                         local anchor, relativePoint, x, y = readPosition(group)
-                        return { point = anchor, relativePoint = relativePoint, x = x, y = y }
+                        local linked = point.screen and point.screen.linked
+                        return {
+                            point = anchor,
+                            relativePoint = relativePoint,
+                            x = x,
+                            y = y,
+                            linked = linked and linked.currentValue(),
+                        }
                     end,
                     onChange = function(value)
                         write(group.point, value.point)
                         write(group.relativePoint, value.relativePoint)
                         write(group.x, value.x)
                         write(group.y, value.y)
+                        if value.linked ~= nil then
+                            point.screen.linked.onChange(value.linked)
+                        end
                     end,
                 }
             end
@@ -551,10 +565,11 @@ local function configure(f)
             relativePoint = relativePoint,
             x = clamp(x, parts.x.min or x, parts.x.max or x),
             y = clamp(y, parts.y.min or y, parts.y.max or y),
+            linked = screen and screen.linked and screen.linked.forSpot(point),
         })
         self:Refresh()
-        if screen and screen.onPlace then
-            screen.onPlace(point)
+        if screen and screen.linked then
+            optionsFields:RefreshOptions()
         end
     end
 
@@ -644,6 +659,7 @@ positionPicker.MoveOnScreen = function(self, frame)
     end
     if not editor:IsEditorEnabled() then
         optionsMain:ToggleEditMode()
+        optionsMain.reopenAfterEditMode = editor:IsEditorEnabled()
     end
     if not editor:IsEditorEnabled() then
         return false

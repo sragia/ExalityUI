@@ -334,13 +334,17 @@ optionsMain.CreateModeToggle = function(self, window)
     toggle:SetPoint('RIGHT', -12, 0)
     toggle:SetFrameWidth(toggle.switch:GetWidth() + MODE_TOGGLE_LABEL_GAP + toggle.label:GetUnboundedStringWidth())
     toggle.onChange = function(value)
-        data:SetOptionsMode(value and 'advanced' or 'simple')
-        self:UpdatePageHint()
-        optionsFields:Refresh()
-        searchPanel:Rebuild()
+        self:SetAdvancedMode(value)
     end
     AddHeaderTooltip(toggle, L['Shows fine tuning settings like offsets, spacing and strata.'])
     self.modeToggle = toggle
+end
+
+optionsMain.SetAdvancedMode = function(self, isAdvanced)
+    data:SetOptionsMode(isAdvanced and 'advanced' or 'simple')
+    self:UpdatePageHint()
+    optionsFields:Refresh()
+    searchPanel:Rebuild()
 end
 
 optionsMain.SyncModeToggle = function(self)
@@ -390,13 +394,21 @@ local function CreateHistoryButton(parent, icon, onClick, getText)
 end
 
 optionsMain.CreateHistoryButtons = function(self, window)
+    -- Search results cover the page that is about to change
+    local function closeSearch()
+        if searchPanel.results:IsShown() then
+            searchPanel:Close(true)
+        end
+    end
     local redo = CreateHistoryButton(window.titleBar, ASSETS.iconRedo, function()
+        closeSearch()
         history:Redo()
     end, function()
         return history:GetRedoText()
     end)
     redo:SetPoint('RIGHT', self.modeToggle, 'LEFT', -HISTORY_GAP, 0)
     local undo = CreateHistoryButton(window.titleBar, ASSETS.iconUndo, function()
+        closeSearch()
         history:Undo()
     end, function()
         return history:GetUndoText()
@@ -416,6 +428,7 @@ optionsMain.CreateHistoryButtons = function(self, window)
         button.text:SetTextColor(unpack(EXFrames.Theme.white))
     end)
     resetPage:SetScript('OnClick', function()
+        closeSearch()
         history:ConfirmResetPage()
     end)
     AddHeaderTooltip(resetPage, L['Puts the marked settings on this page back to their default. You see the list first.'])

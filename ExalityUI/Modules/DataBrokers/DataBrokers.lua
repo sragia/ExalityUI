@@ -447,7 +447,7 @@ dataBrokers.Displays = {
     end,
     GetLabel = function(self, id)
         local db = dataBrokers.Data:GetById(id)
-        return db and db.brokerName or EXUI.L['Data Brokers']
+        return db and db.brokerName or EXUI.L['Info Texts']
     end,
     Create = function(self, id)
         local frame = self.pool:Acquire()

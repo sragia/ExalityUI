@@ -7,6 +7,9 @@ local EXFrames = EXUI.EXFrames
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+---@class EXUIOptionsHistory
+local history = EXUI:GetModule('options-history')
+
 -- Field type `task-card`: icon, title and one sentence.
 -- onClick makes the whole card a button. children are fields in a row below the text, `controlHeight` tall.
 ---@class EXUIOptionsTaskCard
@@ -54,9 +57,11 @@ local function AddControls(card, children)
     for _, node in ipairs(children) do
         if not node.depends or node.depends() then
             local field = optionsFields:GetField(node)
+            local display = optionsFields:LocalizeOption(node)
             optionsFields:CreateOrUpdateTooltip(field, node.tooltip)
+            history:Attach(field, display, node)
             field.suppressOnChange = true
-            field:SetOptionData(optionsFields:LocalizeOption(node))
+            field:SetOptionData(display)
             field.suppressOnChange = false
             table.insert(card.fields, field)
             layout:Add(field, optionsFields:FieldLayoutSpec(node))

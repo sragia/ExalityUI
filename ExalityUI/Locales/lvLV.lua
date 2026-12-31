@@ -392,7 +392,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Shapes, health bars and text, for everything at once.'] = 'Formas, veselības joslas un teksts, viss uzreiz.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Rāmju, joslu un ikonu apveids, viss uzreiz.',
     ['Mixed'] = 'Dažādi',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Vienību rāmju veselības joslu krāsa. Pēc veselības tās kļūst sarkanas, veselībai krītoties.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Vienību rāmju veselības joslu krāsa. Pēc veselības tās kļūst sarkanas, veselībai krītoties.',
     ['One Color'] = 'Viena krāsa',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Aizstāj fontu, ko lieto lielākā daļa tekstu. Teksti ar citu fontu to saglabā.',
     ['Bigger or Smaller'] = 'Lielāks vai mazāks',

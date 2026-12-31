@@ -392,7 +392,7 @@ EXUI:RegisterLocale('ptBR', {
     ['Shapes, health bars and text, for everything at once.'] = 'Formas, barras de vida e texto, para tudo de uma vez.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'O contorno de quadros, barras e ícones, para tudo de uma vez.',
     ['Mixed'] = 'Misto',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'A cor das barras de vida dos quadros de unidade. “Por vida” as deixa vermelhas quando a vida cai.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'A cor das barras de vida dos quadros de unidade. “Por vida” as deixa vermelhas quando a vida cai.',
     ['One Color'] = 'Uma cor',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Troca a fonte usada pela maioria dos textos. Textos com outra fonte ficam como estão.',
     ['Bigger or Smaller'] = 'Maior ou menor',

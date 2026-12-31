@@ -392,7 +392,7 @@ EXUI:RegisterLocale('zhTW', {
     ['Shapes, health bars and text, for everything at once.'] = '一次變更所有形狀、生命條和文字。',
     ['The outline of frames, bars and icons, for everything at once.'] = '一次變更所有框架、條和圖示的輪廓。',
     ['Mixed'] = '混合',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = '單位框架生命條的顏色。依生命值會在生命降低時變紅。',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = '單位框架生命條的顏色。依生命值會在生命降低時變紅。',
     ['One Color'] = '單一顏色',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = '取代大多數文字使用的字型。已設定其他字型的文字保持不變。',
     ['Bigger or Smaller'] = '變大或變小',

@@ -389,3 +389,132 @@ test('a picked place on the screen is one step in Simple mode', function()
     assertEquals(before, Position())
     main.window:HideWindow()
 end)
+
+local function PositionPicker()
+    for _, field in ipairs(fields.fields) do
+        if field.optionData and field.optionData.type == 'position-picker' then
+            return field
+        end
+    end
+end
+
+test('undo goes back to the mode the change was made in', function()
+    OpenPlayer()
+    data:SetOptionsMode('simple')
+    fields:Refresh()
+    Mecha.AdvanceTime(1)
+    history:Clear()
+    local function X()
+        return ufCore:GetValueForUnit('player', 'positionXOff')
+    end
+    local before = X()
+    PositionPicker():Nudge(1, 0)
+    assertEquals(before + 1, X())
+    main:SetAdvancedMode(true)
+    Mecha.AdvanceTime(1)
+    Click(main.undoButton)
+    assertEquals(before, X())
+    assertEquals('simple', data:GetOptionsMode())
+    assertFalse(main.modeToggle.value)
+
+    main:SetAdvancedMode(true)
+    Mecha.AdvanceTime(1)
+    history:Clear()
+    Field('positionXOff'):SetValue('value', before + 5)
+    assertEquals(before + 5, X())
+    main:SetAdvancedMode(false)
+    Mecha.AdvanceTime(1)
+    Click(main.undoButton)
+    assertEquals(before, X())
+    assertEquals('advanced', data:GetOptionsMode())
+    assertTrue(main.modeToggle.value)
+end)
+
+test('both modes know the defaults of their own fields', function()
+    OpenPlayer()
+    data:SetOptionsMode('simple')
+    fields:Refresh()
+    Mecha.AdvanceTime(1)
+    local function HasDefault(kind)
+        for _, entry in pairs(history.page.entries) do
+            if entry.node.type == kind and entry.default ~= nil then
+                return true
+            end
+        end
+        return false
+    end
+    assertTrue(HasDefault('position-picker'))
+    main:SetAdvancedMode(true)
+    Mecha.AdvanceTime(1)
+    assertTrue(HasDefault('anchor-point'))
+end)
+
+test('the home page records its switches and controls, but not shape and font', function()
+    data:SetOptionsMode('simple')
+    main:Show()
+    controller:SetSelectedModule('Home')
+    Mecha.AdvanceTime(1)
+    history:Clear()
+    local bags = EXUI:GetModule('bags')
+    local wasOff = controller:IsModuleOff(bags)
+    Field('moduleBags').toggle:Toggle()
+    assertEquals(not wasOff, controller:IsModuleOff(bags))
+    assertEquals(1, #history.steps)
+    Click(main.undoButton)
+    assertEquals(wasOff, controller:IsModuleOff(bags))
+
+    history:Clear()
+    local function Control(name)
+        for _, frame in ipairs(fields.fields) do
+            for _, field in ipairs(frame.fields or {}) do
+                if field.optionData.name == name then
+                    return field
+                end
+            end
+        end
+    end
+    if not EXUI:GetModule('onboarding-features'):Get('unitFrames').get() then
+        EXUI:GetModule('onboarding-features'):Get('unitFrames').set(true)
+        fields:RefreshOptions()
+    end
+    local wasSmooth = ufCore:GetValueForUnit('general', 'useSmoothHealthColor')
+    Control('healthColor').optionData.onChange(wasSmooth and 'class' or 'health')
+    assertEquals(1, #history.steps)
+    Click(main.undoButton)
+    assertEquals(wasSmooth or false, ufCore:GetValueForUnit('general', 'useSmoothHealthColor') or false)
+
+    history:Clear()
+    Control('shape').optionData.onChange(EXUI:GetModule('styles').NONE)
+    assertEquals(0, #history.steps)
+end)
+
+test('a spot for the loot rolls and the grow direction it sets are one step', function()
+    Open('Custom Windows', nil, 'lootRolls')
+    local windows = EXUI:GetModule('custom-windows')
+    windows.Data:SetValue('LootRollsEnabled', true)
+    windows.Data:SetValue('LootRollsGrowth', 'up')
+    data:SetOptionsMode('simple')
+    fields:Refresh()
+    Mecha.AdvanceTime(1)
+    history:Clear()
+    PositionPicker():PickSpot('TOP', 'TOP')
+    assertEquals('down', windows.Data:GetValue('LootRollsGrowth'))
+    assertEquals(1, #history.steps)
+    Click(main.undoButton)
+    assertEquals('up', windows.Data:GetValue('LootRollsGrowth'))
+end)
+
+test('undo closes the search results first', function()
+    OpenPlayer()
+    local before = PlayerWidth()
+    Field('sizeWidth'):SetValue('value', before + 40)
+    local panel = EXUI:GetModule('options-search-panel')
+    panel.box:SetText('minimap')
+    panel.results:Show()
+    main.window.container:Hide()
+    Click(main.undoButton)
+    assertEquals(before, PlayerWidth())
+    assertFalse(panel.results:IsShown())
+    assertTrue(main.window.container:IsShown())
+    main.window:HideWindow()
+end)

@@ -392,7 +392,7 @@ EXUI:RegisterLocale('ukUA', {
     ['Shapes, health bars and text, for everything at once.'] = 'Форми, смуги здоров\'я та текст, для всього одразу.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Контур рамок, смуг і значків, для всього одразу.',
     ['Mixed'] = 'Різні',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Колір смуг здоров\'я рамок юнітів. За здоров\'ям: червоніють, коли здоров\'я падає.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Колір смуг здоров\'я рамок юнітів. За здоров\'ям: червоніють, коли здоров\'я падає.',
     ['One Color'] = 'Один колір',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Замінює шрифт більшості текстів. Тексти з іншим шрифтом його збережуть.',
     ['Bigger or Smaller'] = 'Більше або менше',

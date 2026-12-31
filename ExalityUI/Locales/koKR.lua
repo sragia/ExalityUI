@@ -392,7 +392,7 @@ EXUI:RegisterLocale('koKR', {
     ['Shapes, health bars and text, for everything at once.'] = '모양, 생명력 바, 글자를 한 번에 바꿉니다.',
     ['The outline of frames, bars and icons, for everything at once.'] = '프레임, 바, 아이콘의 윤곽을 한 번에 바꿉니다.',
     ['Mixed'] = '혼합',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = '유닛 프레임 생명력 바의 색상입니다. 생명력별은 생명력이 줄면 빨갛게 변합니다.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = '유닛 프레임 생명력 바의 색상입니다. 생명력별은 생명력이 줄면 빨갛게 변합니다.',
     ['One Color'] = '단색',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = '대부분의 글자가 쓰는 글꼴을 바꿉니다. 다른 글꼴을 지정한 글자는 그대로입니다.',
     ['Bigger or Smaller'] = '크게 또는 작게',

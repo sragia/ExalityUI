@@ -232,17 +232,26 @@ local function PositionOption(fieldType, label, name, key)
     }
 end
 
+local function GetLootRollsGrowth()
+    return customWindows.Data:GetValue('LootRollsGrowth') or 'up'
+end
+
+local function SetLootRollsGrowth(value)
+    customWindows.Data:SetValue('LootRollsGrowth', value)
+    lootRolls:Layout()
+end
+
 local function GetLootRollsOptions()
     local anchorOption = PositionOption('anchor-point', 'Anchor Point', 'lootRollsAnchor', 'LootRollsAnchor')
     anchorOption.screen = {
         frame = function() return lootRolls.anchor end,
-        onPlace = function(point)
-            if (point:find('TOP') or point:find('BOTTOM')) then
-                customWindows.Data:SetValue('LootRollsGrowth', point:find('TOP') and 'down' or 'up')
-                lootRolls:Layout()
-                optionsFields:RefreshOptions()
-            end
-        end,
+        linked = {
+            currentValue = GetLootRollsGrowth,
+            onChange = SetLootRollsGrowth,
+            forSpot = function(point)
+                return point:find('TOP') and 'down' or point:find('BOTTOM') and 'up' or nil
+            end,
+        },
     }
     return {
         {
@@ -274,13 +283,8 @@ local function GetLootRollsOptions()
                         down = { label = 'Down', order = 2 },
                     }
                 end,
-                currentValue = function()
-                    return customWindows.Data:GetValue('LootRollsGrowth') or 'up'
-                end,
-                onChange = function(value)
-                    customWindows.Data:SetValue('LootRollsGrowth', value)
-                    lootRolls:Layout()
-                end,
+                currentValue = GetLootRollsGrowth,
+                onChange = SetLootRollsGrowth,
             },
             {
                 label = 'Keep While Rolling',

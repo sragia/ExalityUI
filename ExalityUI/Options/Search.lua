@@ -93,7 +93,19 @@ local FORMER_LABELS = {
     ['Hide in Boss Fights'] = 'Hide On Encounter',
     ['Fight Timer'] = 'Encounter Timer',
     ['Color by Amount'] = 'Resource Color Curve',
-    ['Faded Opacity'] = 'Faded Alpha',
+    ['Faded Opacity'] = 'Faded Alpha, Dim Alpha',
+    ['Fade Other Enemies'] = 'Dim Others',
+    ['Background'] = 'Backdrop',
+    ['Background Color'] = 'Backdrop Color',
+    ['Custom Background Color'] = 'Custom Backdrop Color',
+    ['Use Custom Background Color'] = 'Use Custom Backdrop Color',
+    ['Use Class Color for Background'] = 'Use Class Colored Backdrop',
+    ['Removable Debuffs'] = 'Dispel Overlay',
+    ['Place on the Map Edge'] = 'Orbit Angle',
+    ['Taking Aggro'] = 'Overaggroing',
+    ['Below Health %'] = 'Threshold %',
+    ['Alignment'] = 'Justify',
+    ['Color by Health Left'] = 'Use Smooth Health Color',
 }
 
 -- Split names and other spellings, before the text is cut into words.

@@ -392,7 +392,7 @@ EXUI:RegisterLocale('plPL', {
     ['Shapes, health bars and text, for everything at once.'] = 'Kształty, paski zdrowia i tekst, wszystko naraz.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Obrys ramek, pasków i ikon, wszystko naraz.',
     ['Mixed'] = 'Różne',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Kolor pasków zdrowia ramek jednostek. „Wg zdrowia” barwi je na czerwono, gdy zdrowie spada.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Kolor pasków zdrowia ramek jednostek. „Wg zdrowia” barwi je na czerwono, gdy zdrowie spada.',
     ['One Color'] = 'Jeden kolor',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Zastępuje czcionkę używaną przez większość tekstów. Teksty z inną czcionką ją zachowają.',
     ['Bigger or Smaller'] = 'Większe lub mniejsze',

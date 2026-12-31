@@ -352,3 +352,24 @@ test('position: move on screen opens edit mode with the frame selected and comes
     Mecha.AdvanceTime(0.5)
     assertTrue(main.window:IsShown())
 end)
+
+test('position: move on screen comes back also after a visit from edit mode', function()
+    data:SetOptionsMode('simple')
+    main:Show()
+    controller:SetSelectedModule('XP Bar')
+    fields:RefreshOptions()
+    Mecha.AdvanceTime(0.5)
+    local module = controller:GetSelectedModule().module
+    editor.resumeKey = editor:GetEntryKey(editor:GetEntry(module.frame))
+    for _, field in ipairs(fields.fields) do
+        if field.optionData and field.optionData.type == 'position-picker' then
+            Click(field.moveButton)
+            break
+        end
+    end
+    Mecha.AdvanceTime(0.5)
+    assertTrue(editor:IsEditorEnabled())
+    main:ToggleEditMode()
+    Mecha.AdvanceTime(0.5)
+    assertTrue(main.window:IsShown())
+end)

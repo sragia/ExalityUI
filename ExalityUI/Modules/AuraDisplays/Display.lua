@@ -57,7 +57,7 @@ function displayModule:RegisterEditor(frame, display)
     if not editor:IsFrameRegistered(frame) then
         editor:RegisterFrameForEditor(
             frame,
-            display.name or EXUI.L['Aura Displays'],
+            display.name or EXUI.L['Buffs & Debuffs'],
             function(movedFrame)
                 local point, _, relativePoint, x, y = movedFrame:GetPoint(1)
                 auraDisplays:UpdateDisplayValue(frame.displayID, 'anchorPoint', point)
@@ -90,7 +90,7 @@ function displayModule:RegisterEditor(frame, display)
             }
         )
     else
-        editor:UpdateFrameLabel(frame, display.name or EXUI.L['Aura Displays'])
+        editor:UpdateFrameLabel(frame, display.name or EXUI.L['Buffs & Debuffs'])
     end
 end
 

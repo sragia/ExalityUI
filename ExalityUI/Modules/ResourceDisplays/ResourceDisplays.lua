@@ -1359,7 +1359,7 @@ core.RefreshDisplayByID = function(self, displayID)
 
     elseif not editor:IsFrameRegistered(frame) then
 
-        editor:RegisterFrameForEditor(frame, displayDB.name or EXUI.L['Resource Displays'], function()
+        editor:RegisterFrameForEditor(frame, displayDB.name or EXUI.L['Class Resources'], function()
 
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
 
@@ -1389,7 +1389,7 @@ core.RefreshDisplayByID = function(self, displayID)
 
     else
 
-        editor:UpdateFrameLabel(frame, displayDB.name or EXUI.L['Resource Displays'])
+        editor:UpdateFrameLabel(frame, displayDB.name or EXUI.L['Class Resources'])
 
     end
 

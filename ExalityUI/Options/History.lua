@@ -44,6 +44,10 @@ local NOT_UNDOABLE = {
     ['Damage Meters'] = {
         names = { '^copyStyleFrom$' },
     },
+    Home = {
+        -- They write over many settings that can all be different
+        names = { '^shape$', '^mainFont$' },
+    },
     ['Resource Displays'] = {
         -- Drops the settings of the old type
         names = { '^resourceType$' },
@@ -189,6 +193,13 @@ local function visit(nodes, path, found, group)
             local name = node.isModuleToggle and 'moduleToggle'
                 or string.format('%s|%s|%s', path, node.type, node.name or node.label or '')
             table.insert(found, { node = node, name = name, group = group, label = L[node.label or ''] or '' })
+        elseif node.toggle then
+            -- The switch on a module tile
+            table.insert(found, {
+                node = node.toggle,
+                name = string.format('%s|%s|%s', path, node.type, node.name),
+                label = L[node.label],
+            })
         end
     end
 end
@@ -266,7 +277,7 @@ history.GetPageDefaults = function(self, module)
         return
     end
     local tabID, itemID = optionsFields.currTabID, optionsFields.currItemID
-    local pageKey = string.format('%s:%s:%s', name, tabID or '', itemID or '')
+    local pageKey = string.format('%s:%s:%s:%s', name, tabID or '', itemID or '', tostring(optionsFields:IsAdvancedMode()))
     if not self.defaults[pageKey] then
         local defaults = {}
         self.defaultProfile = self.defaultProfile or data:BuildDefaultProfile()
@@ -291,6 +302,7 @@ history.BeginPage = function(self, module, nodes, defaults)
         tabID = optionsFields.currTabID,
         itemID = optionsFields.currItemID,
         groupID = GROUP_TABS[optionsFields.currTabID] and module.currGroupID,
+        isAdvanced = optionsFields:IsAdvancedMode(),
         entries = {},
         byNode = {},
         frames = {},
@@ -371,6 +383,7 @@ local function newStep(page, changes)
         tabID = page.tabID,
         itemID = page.itemID,
         groupID = page.groupID,
+        isAdvanced = page.isAdvanced,
         place = describePlace(page),
         changes = changes,
         time = GetTime(),
@@ -478,8 +491,27 @@ local function apply(changes, fromKey, toKey, first, last, direction)
     end
 end
 
-local function move(self, step, fromKey, toKey, first, last, direction)
+-- Simple and Advanced mode show some settings with different fields
+local function openStep(step)
     if openPage(step) then
+        local isComplete = true
+        for _, change in ipairs(step.changes) do
+            isComplete = isComplete and findEntry(history.page, change) ~= nil
+        end
+        if isComplete then
+            return true
+        end
+    end
+    if step.isAdvanced ~= optionsFields:IsAdvancedMode() then
+        local optionsMain = EXUI:GetModule('options-main')
+        optionsMain:SetAdvancedMode(step.isAdvanced)
+        optionsMain:SyncModeToggle()
+    end
+    return openPage(step)
+end
+
+local function move(self, step, fromKey, toKey, first, last, direction)
+    if openStep(step) then
         apply(step.changes, fromKey, toKey, first, last, direction)
         local entry = findEntry(self.page, step.changes[first])
         optionsFields:ShowField(entry and self.page.frames[entry])

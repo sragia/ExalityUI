@@ -175,7 +175,7 @@ local function healthColorFields()
         type = 'dropdown',
         name = 'healthColor',
         label = 'Health Bars',
-        tooltip = { text = 'The color of health bars on Unit Frames. By health turns them red as health drops.' },
+        tooltip = { text = 'The color of health bars on player, target and group frames. By health turns them red as health drops.' },
         depends = anyUnitFrame,
         getOptions = function()
             return {

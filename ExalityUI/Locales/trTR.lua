@@ -392,7 +392,7 @@ EXUI:RegisterLocale('trTR', {
     ['Shapes, health bars and text, for everything at once.'] = 'Şekiller, can barları ve metin, hepsi bir arada.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Çerçeve, bar ve simgelerin dış hattı, hepsi bir arada.',
     ['Mixed'] = 'Karışık',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Birim çerçevelerindeki can barlarının rengi. Cana göre seçeneğinde can azaldıkça kırmızıya döner.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Birim çerçevelerindeki can barlarının rengi. Cana göre seçeneğinde can azaldıkça kırmızıya döner.',
     ['One Color'] = 'Tek Renk',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Metinlerinin çoğunun kullandığı yazı tipini değiştirir. Başka yazı tipi verdiklerin aynı kalır.',
     ['Bigger or Smaller'] = 'Daha büyük veya küçük',

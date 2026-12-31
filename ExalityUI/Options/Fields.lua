@@ -1773,7 +1773,15 @@ end
 --- Finds a mounted field by its option's type, name, label and the label of the group it sits in.
 optionsFields.FindField = function(self, target)
     local sameLabel
+    local candidates = {}
     for _, frame in ipairs(self.fields) do
+        table.insert(candidates, frame)
+        -- Task cards hold fields of their own
+        for _, field in ipairs(frame.fields or {}) do
+            table.insert(candidates, field)
+        end
+    end
+    for _, frame in ipairs(candidates) do
         local option = sourceOption(frame)
         if option and option.type == target.type and option.name == target.name and option.label == target.label then
             local group = parentGroup(frame)

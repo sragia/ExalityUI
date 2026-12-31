@@ -392,7 +392,7 @@ EXUI:RegisterLocale('itIT', {
     ['Shapes, health bars and text, for everything at once.'] = 'Forme, barre della salute e testo, per tutto in una volta.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Il contorno di riquadri, barre e icone, per tutto in una volta.',
     ['Mixed'] = 'Misto',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Il colore delle barre della salute dei riquadri delle unità. «Per salute» le fa diventare rosse quando cala.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Il colore delle barre della salute dei riquadri delle unità. «Per salute» le fa diventare rosse quando cala.',
     ['One Color'] = 'Un colore',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Sostituisce il carattere usato dalla maggior parte dei testi. I testi con un altro carattere lo mantengono.',
     ['Bigger or Smaller'] = 'Più grande o più piccolo',

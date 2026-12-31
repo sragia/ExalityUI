@@ -86,7 +86,7 @@ objectiveTracker.RegisterEditor = function(self)
         return
     end
 
-    editor:RegisterFrameForEditor(frame, EXUI.L['Objective Tracker'], function()
+    editor:RegisterFrameForEditor(frame, EXUI.L['Quest Tracker'], function()
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         self.Data:SetValue('anchorPoint', point)
         self.Data:SetValue('relativeAnchor', relativePoint)

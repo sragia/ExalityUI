@@ -410,3 +410,17 @@ test('choosing a module or closing the window ends the search', function()
     assertNil(search.entries)
     assertTrue(main.window.container:IsShown())
 end)
+
+test('search finds the controls on the home page cards', function()
+    EXUI:GetModule('data'):SetOptionsMode('simple')
+    EXUI:GetModule('options-main'):Show()
+    EXUI:GetModule('options-controller'):SetSelectedModule('Home')
+    Mecha.AdvanceTime(1)
+    local field = EXUI:GetModule('options-fields'):FindField({
+        type = 'range',
+        name = 'uiScalePercent',
+        label = 'Size in %',
+        heading = 'What Do You Want to Do?',
+    })
+    assertNotNil(field)
+end)

@@ -392,7 +392,7 @@ EXUI:RegisterLocale('esES', {
     ['Shapes, health bars and text, for everything at once.'] = 'Formas, barras de salud y texto, para todo a la vez.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'El contorno de marcos, barras e iconos, para todo a la vez.',
     ['Mixed'] = 'Mezclado',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'El color de las barras de salud de los marcos de unidad. «Por salud» las vuelve rojas al bajar la salud.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'El color de las barras de salud de los marcos de unidad. «Por salud» las vuelve rojas al bajar la salud.',
     ['One Color'] = 'Un color',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Reemplaza la fuente que usan la mayoría de tus textos. Los textos con otra fuente la conservan.',
     ['Bigger or Smaller'] = 'Más grande o más pequeño',

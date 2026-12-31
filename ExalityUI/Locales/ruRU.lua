@@ -392,7 +392,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Shapes, health bars and text, for everything at once.'] = 'Формы, полосы здоровья и текст, для всего сразу.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Контур рамок, полос и значков, для всего сразу.',
     ['Mixed'] = 'Разные',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Цвет полос здоровья рамок юнитов. По здоровью: краснеют, когда здоровье падает.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Цвет полос здоровья рамок юнитов. По здоровью: краснеют, когда здоровье падает.',
     ['One Color'] = 'Один цвет',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Заменяет шрифт большинства текстов. Тексты с другим шрифтом его сохранят.',
     ['Bigger or Smaller'] = 'Крупнее или мельче',

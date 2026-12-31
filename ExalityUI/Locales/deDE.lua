@@ -392,7 +392,7 @@ EXUI:RegisterLocale('deDE', {
     ['Shapes, health bars and text, for everything at once.'] = 'Formen, Lebensbalken und Text, für alles auf einmal.',
     ['The outline of frames, bars and icons, for everything at once.'] = 'Der Umriss von Fenstern, Balken und Symbolen, für alles auf einmal.',
     ['Mixed'] = 'Gemischt',
-    ['The color of health bars on Unit Frames. By health turns them red as health drops.'] = 'Die Farbe der Lebensbalken der Einheitenfenster. Nach Gesundheit werden sie rot, wenn das Leben sinkt.',
+    ['The color of health bars on player, target and group frames. By health turns them red as health drops.'] = 'Die Farbe der Lebensbalken der Einheitenfenster. Nach Gesundheit werden sie rot, wenn das Leben sinkt.',
     ['One Color'] = 'Eine Farbe',
     ['Replaces the font most of your texts use. Texts you gave another font keep it.'] = 'Ersetzt die Schriftart, die die meisten deiner Texte nutzen. Texte mit einer anderen Schriftart behalten sie.',
     ['Bigger or Smaller'] = 'Größer oder kleiner',
