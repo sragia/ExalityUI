@@ -272,7 +272,11 @@ history.GetPageDefaults = function(self, module)
         self.defaultProfile = self.defaultProfile or data:BuildDefaultProfile()
         data:ReadFromProfile(self.defaultProfile, function()
             for _, entry in ipairs(collect(optionsFields:NormalizeOptions(module:GetOptions(tabID, itemID)))) do
-                defaults[entry.key] = read(entry.node)
+                -- A hidden setting may have nothing to read yet
+                local ok, value = pcall(read, entry.node)
+                if ok then
+                    defaults[entry.key] = value
+                end
             end
         end)
         self.defaults[pageKey] = defaults

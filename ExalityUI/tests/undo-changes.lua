@@ -345,3 +345,22 @@ test('undo for a deleted aura group, and for the display after a group was delet
     assertEquals(enabled, Entry('enable').node.currentValue())
     assertEquals(1, #display.groupOrder)
 end)
+
+test('a setting that cannot be read does not cost the page its other defaults', function()
+    history:Clear()
+    local function Node(name, currentValue)
+        return { type = 'toggle', name = name, currentValue = currentValue, onChange = function() end }
+    end
+    local defaults = history:GetPageDefaults({
+        GetName = function() return 'General' end,
+        GetOptions = function()
+            return {
+                Node('broken', function() error('no value') end),
+                Node('fine', function() return true end),
+            }
+        end,
+    })
+    history:Clear()
+    assertNil(defaults['|toggle|broken#1/1'])
+    assertTrue(defaults['|toggle|fine#1/1'])
+end)
