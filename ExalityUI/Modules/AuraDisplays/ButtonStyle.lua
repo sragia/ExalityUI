@@ -1945,8 +1945,6 @@ function buttonStyle:RegisterStyleTarget(id, module, def)
             end
         end
     end
-    -- The guided setup leaves the starter displays as they come.
-    def.skipInSetup = true
     def.get = function()
         local shared
         forEachIconGroup(function(visual)

@@ -195,7 +195,7 @@ test('places with nothing to style do not count for the shared shape', function(
     end
 end)
 
-test('the guided setup keeps the icons of the starter auras', function()
+test('the guided setup gives aura icons the picked shape', function()
     local wizard = EXUI:GetModule('onboarding-wizard')
     data.data.onboardingDone = false
     EXUI:GetModule('onboarding').Reload = function() end
@@ -205,8 +205,9 @@ test('the guided setup keeps the icons of the starter auras', function()
     wizard:Change(function(pending) pending.style = 'round-6' end)
     wizard:Finish()
     assertEquals('round-6', StyleTarget('uf-frames').get())
-    assertEquals(styles.NONE, StyleTarget('uf-auras').get())
-    assertEquals(styles.NONE, StyleTarget('np-auras').get())
+    assertEquals('round-6', StyleTarget('uf-auras').get())
+    assertEquals('round-6', StyleTarget('np-auras').get())
+    assertEquals('round-6', styles:GetShared())
 end)
 
 test('Simple mode shows every buff filter and flag that is set', function()
