@@ -40,7 +40,7 @@ for unit, frameKey in pairs({ target = 'target', boss = 'boss2', arena = 'arena1
         Detach(unit, 0, 0)
         local frame = core.frames[frameKey]
         assertNotNil(frame)
-        assertEquals(EXUI.utils.capitalize(unit) .. ' Cast Bar', frame.Castbar.container.editor.labelText:GetText())
+        assertEquals(EXUI.utils.capitalize(unit) .. ': Cast Bar', frame.Castbar.container.editor.labelText:GetText())
 
         Move(frame, 60, -70)
         assertEquals('TOP TOP 60 -70', Position(unit))
