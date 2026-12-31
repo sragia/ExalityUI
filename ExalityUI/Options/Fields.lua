@@ -210,6 +210,10 @@ local function showsSplitView(module, tabID)
     return not module.splitViewTabID or module.splitViewTabID == tabID
 end
 
+optionsFields.ShowsSplitView = function(self, module, tabID)
+    return showsSplitView(module, tabID)
+end
+
 -- Modules can pick their own initial list entry with module:GetDefaultItemID(items).
 local function defaultItemID(module, items)
     if module.GetDefaultItemID then
@@ -1195,8 +1199,10 @@ local function isAdvancedName(name)
     return cached
 end
 
+-- Search reads pages with modeOverride set, and looks at modeRead to see whether a page depends on the mode.
 optionsFields.IsAdvancedMode = function(self)
-    return EXUI:GetModule('data'):GetOptionsMode() == 'advanced'
+    self.modeRead = true
+    return (self.modeOverride or EXUI:GetModule('data'):GetOptionsMode()) == 'advanced'
 end
 
 optionsFields.IsAdvancedField = function(self, node)
@@ -1679,6 +1685,75 @@ end
 optionsFields.SetItemID = function(self, itemID)
     if (self.splitView) then
         self.splitView:onItemClick(itemID)
+    end
+end
+
+--- Opens a page of any module. tabID is a tab, or a section tab for modules with inner tabs.
+optionsFields.OpenPage = function(self, moduleName, tabID, itemID)
+    self._moduleKey = moduleName
+    self.currTabID = tabID
+    self.currItemID = itemID
+    self.lastInnerTabID = tabID
+    optionsController:SetSelectedModule(moduleName)
+end
+
+local function parentGroup(frame)
+    local parent = frame:GetParent()
+    while parent and not parent.SetBodyLayout do
+        parent = parent:GetParent()
+    end
+    return parent
+end
+
+local function sourceOption(frame)
+    local option = frame.optionData
+    return option and displaySource[option] or option
+end
+
+--- Finds a mounted field by its option's type, name, label and the label of the group it sits in.
+optionsFields.FindField = function(self, target)
+    local sameLabel
+    for _, frame in ipairs(self.fields) do
+        local option = sourceOption(frame)
+        if option and option.type == target.type and option.name == target.name and option.label == target.label then
+            local group = parentGroup(frame)
+            if (group and sourceOption(group).label) == target.heading then
+                return frame
+            end
+            sameLabel = sameLabel or frame
+        end
+    end
+    return sameLabel
+end
+
+--- The switch of a turned off module, or the button of the notice shown instead.
+optionsFields.FindModuleSwitch = function(self)
+    for _, frame in ipairs(self.fields) do
+        local option = sourceOption(frame)
+        if option and (option.isModuleToggle or option.name == 'enableModule') then
+            return frame
+        end
+    end
+end
+
+--- Expands the groups around a mounted field and scrolls to it.
+optionsFields.RevealField = function(self, frame)
+    local group = parentGroup(frame)
+    while group do
+        if not group:IsExpanded() then
+            group:SetExpanded(true)
+            if group.expandSessionKey then
+                self.optionGroupExpandSession[group.expandSessionKey] = true
+            end
+        end
+        group = parentGroup(group)
+    end
+    self:LayoutMountedFields()
+
+    local scroll = self:GetActiveScrollFrame()
+    local top, childTop = frame:GetTop(), scroll and scroll.child:GetTop()
+    if top and childTop then
+        scroll:SetVerticalScroll(childTop - top - scroll:GetHeight() / 3)
     end
 end
 
