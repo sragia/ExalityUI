@@ -128,7 +128,7 @@ barMod.RegisterEditor = function(self, frame, barId)
     end
 
     local actionBars = EXUI:GetModule('action-bars')
-    editor:RegisterFrameForEditor(frame, configResolver:GetBarConfig(actionBars:GetDB(), barId).name or barId, function(movedFrame)
+    editor:RegisterFrameForEditor(frame, actionBars:GetBarLabel(barId), function(movedFrame)
         if movedFrame:GetNumPoints() == 0 then
             return
         end
@@ -165,7 +165,7 @@ barMod.RegisterEditor = function(self, frame, barId)
             frame:SetAlpha(frame._exuiSavedAlpha)
             frame._exuiSavedAlpha = nil
         end
-    end, actionBars:GetEditorMeta(function(currentDb) return configResolver:GetBarConfig(currentDb, barId) end))
+    end, actionBars:GetBarEditorMeta(barId))
     frame.editorRegistered = true
 end
 

@@ -258,15 +258,28 @@ self:SetWidth(%d); self:SetHeight(%d);]], unitWidth, unitHeight)
     header:Show()
 
     self:UpdateHeader(unit)
-    editor:RegisterFrameForEditor(header, EXUI.utils.capitalize(unit) .. ' Frames', function(frame)
+    editor:RegisterFrameForEditor(header, self:GetUnitLabel(unit), function(frame)
         core:PersistEditorFramePosition(frame, unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()
     end, nil, self:GetEditorMeta(unit))
 end
 
+---@return string label translated name of the unit's options tab
+core.GetUnitLabel = function(self, unit)
+    for _, option in ipairs(EXUI:GetModule('uf-options-core').options) do
+        if option.id == unit then
+            return EXUI.L[option.name]
+        end
+    end
+    return unit
+end
+
 core.GetEditorMeta = function(self, unit)
     return {
+        page = { module = 'Unit Frames', tab = unit, item = 'general' },
+        toggle = 'enable',
+        size = { 'sizeWidth', 'sizeHeight', item = 'sizeposition' },
         isEnabled = function()
             local db = self:GetDBForUnit(unit)
             return db ~= nil and db.enable ~= false
@@ -285,6 +298,7 @@ end
 core.ApplyUnitFrameLayout = function(self, frame, db)
     local editorModule = EXUI:GetModule('editor')
     if editorModule and editorModule.enabled and frame.editor then
+        EXUI:SetSize(frame, db.sizeWidth, db.sizeHeight)
         return
     end
     frame:ClearAllPoints()
@@ -298,8 +312,13 @@ core.ApplyFrameStrata = function(self, frame, db, skipLevel)
 end
 
 core.ApplyContainerLayout = function(self, container, db, width, height)
+    -- Edit Mode hides the container of a unit that is turned off there.
+    if db.enable ~= false and not container:IsShown() then
+        container:Show()
+    end
     local editorModule = EXUI:GetModule('editor')
     if editorModule and editorModule.enabled and container.editor then
+        EXUI:SetSize(container, width, height)
         return
     end
     container:ClearAllPoints()
@@ -550,11 +569,6 @@ core.PersistEditorFramePosition = function(self, frame, unit)
 end
 
 core.UpdateHeader = function(self, unit)
-    local editorModule = EXUI:GetModule('editor')
-    if editorModule and editorModule.enabled then
-        return
-    end
-
     local header = core.headers[unit]
     if (not header) then return end
 
@@ -570,7 +584,9 @@ core.UpdateHeader = function(self, unit)
             end
         else
             -- Party
-            self:DisableHeader(self:GetPartySecureHeader(header))
+            local partyHeader = self:GetPartySecureHeader(header)
+            self:DisableHeader(partyHeader)
+            partyHeader._editorVisibility = nil
             header:Hide()
         end
         return
@@ -588,10 +604,16 @@ core.UpdateHeader = function(self, unit)
                     partyHeader:SetVisibility(partyHeader.originalVisibility)
                 end
             end
-            header:Show()
         end
+        header:Show()
     end
     header.isDisabled = false
+
+    -- Edit Mode owns the position and shows the header itself.
+    if editor:IsEditorEnabled() then
+        self:ApplyEditorGroupLayout(unit)
+        return
+    end
 
     header:ClearAllPoints()
     header:SetPoint(db.positionAnchorPoint, UIParent, db.positionRelativePoint, db.positionXOff, db.positionYOff)
@@ -1169,7 +1191,9 @@ core.UnforceFrame = function(self, frame)
     end
 
     UnregisterUnitWatch(frame)
-    RegisterUnitWatch(frame)
+    if (not frame.db or frame.db.enable ~= false) then
+        RegisterUnitWatch(frame)
+    end
 end
 
 core.UnforceAll = function(self)

@@ -445,6 +445,10 @@ dataBrokers.Displays = {
 
         return id
     end,
+    GetLabel = function(self, id)
+        local db = dataBrokers.Data:GetById(id)
+        return db and db.brokerName or EXUI.L['Data Brokers']
+    end,
     Create = function(self, id)
         local frame = self.pool:Acquire()
         frame.ID = id
@@ -472,13 +476,15 @@ dataBrokers.Displays = {
 
         frame:EnableMouse(true)
         frame:Show()
-        editor:RegisterFrameForEditor(frame, 'Broker: ' .. id, function(frame)
+        editor:RegisterFrameForEditor(frame, self:GetLabel(id), function(frame)
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
             dataBrokers.Data:UpdateValueForBroker(id, 'anchor', point)
             dataBrokers.Data:UpdateValueForBroker(id, 'relativeAnchor', relativePoint)
             dataBrokers.Data:UpdateValueForBroker(id, 'XOff', xOfs)
             dataBrokers.Data:UpdateValueForBroker(id, 'YOff', yOfs)
         end, nil, nil, {
+            page = { module = 'Data Brokers', item = id },
+            toggle = 'enable',
             isEnabled = function()
                 local db = dataBrokers.Data:GetById(id)
                 return db ~= nil and db.enable and true or false
@@ -500,6 +506,7 @@ dataBrokers.Displays = {
         frame:Show()
 
         frame.broker = db.brokerName
+        editor:UpdateFrameLabel(frame, self:GetLabel(id))
         EXUI:GetModule('data-broker-usage'):RequestRefresh()
 
         frame:ClearAllPoints()

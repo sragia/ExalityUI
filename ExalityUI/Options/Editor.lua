@@ -1,10 +1,10 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
----@class ExalityFrames
-local EXFrames = EXUI.EXFrames
-
 local L = EXUI.L
+
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
 
 ------------
 
@@ -75,14 +75,6 @@ local function isEntryEnabled(entry)
     return not isEnabled or isEnabled(entry.frame) ~= false
 end
 
-local function getEntryForFrame(frame)
-    for _, entry in ipairs(editor.frames) do
-        if entry.frame == frame then
-            return entry
-        end
-    end
-end
-
 editor.frames = {}
 editor.activeFrame = nil
 editor.enabled = false
@@ -90,10 +82,14 @@ editor.snapEnabled = false
 editor.lastClickX = nil
 editor.lastClickY = nil
 editor.cycleIndex = 1
-editor.lastHitsCount = 0
 editor.cachedHits = nil
 editor.positionClipboard = nil
 editor.onExitEditMode = nil
+editor.gridShown = false
+editor.GRID_SIZE = 32
+editor.resumeKey = nil
+editor.lostKey = nil
+editor.deferredHides = {}
 
 local COMBAT_EVENT_ID = 'editor-combat'
 
@@ -103,6 +99,14 @@ end
 
 editor.GetActiveFrame = function(self)
     return self.activeFrame
+end
+
+editor.GetEntry = function(self, frame)
+    for _, entry in ipairs(self.frames) do
+        if entry.frame == frame then
+            return entry
+        end
+    end
 end
 
 editor.GetFramePosition = function(self, frame)
@@ -127,36 +131,29 @@ local function copyHits(hits)
     return copy
 end
 
-local function getRegistrationIndex(entry)
-    for i, registered in ipairs(editor.frames) do
-        if registered == entry then
-            return i
-        end
-    end
-    return 9999
+local function getArea(entry)
+    local width, height = entry.frame.editor:GetSize()
+    return width * height
 end
 
-local function sortHitsByRegistration(hits)
+-- The smallest one first, so a frame inside a larger one is selected right away.
+local function sortHitsBySize(hits)
+    local areas, order = {}, {}
+    for i, entry in ipairs(hits) do
+        areas[entry] = getArea(entry)
+        order[entry] = i
+    end
     table.sort(hits, function(a, b)
-        return getRegistrationIndex(a) < getRegistrationIndex(b)
+        if areas[a] ~= areas[b] then
+            return areas[a] < areas[b]
+        end
+        return order[a] < order[b]
     end)
 end
 
 local function isUnitFrameEnabled(ufCore, unit)
     local db = ufCore:GetDBForUnit(unit)
     return db and db.enable ~= false
-end
-
-local function getFrameHitRect(frame)
-    if frame:IsShown() then
-        local left, bottom, width, height = frame:GetRect()
-        if left and bottom and width and height and width > 0 and height > 0 then
-            return left, bottom, width, height
-        end
-    end
-    if frame.editor and frame.editor:IsShown() then
-        return frame.editor:GetRect()
-    end
 end
 
 local function hitsSameSet(a, b)
@@ -178,22 +175,12 @@ local function hitsSameSet(a, b)
     return true
 end
 
-local function getTopmostHit(hits)
-    local top = hits[1]
-    for _, entry in ipairs(hits) do
-        if entry.frame.editor:GetFrameLevel() > top.frame.editor:GetFrameLevel() then
-            top = entry
-        end
-    end
-    return top
-end
-
 editor.GetFramesAtPoint = function(self, x, y)
     local hits = {}
     for _, entry in ipairs(self.frames) do
         local frame = entry.frame
         if frame.editor and frame.editor:IsShown() then
-            local left, bottom, width, height = getFrameHitRect(frame)
+            local left, bottom, width, height = frame.editor:GetRect()
             if left and bottom and width and height and width > 0 and height > 0 then
                 if x >= left and x <= left + width and y >= bottom and y <= bottom + height then
                     table.insert(hits, entry)
@@ -256,25 +243,32 @@ editor.HandleSelectionClick = function(self, x, y)
     else
         self.lastClickX = x
         self.lastClickY = y
-        self.lastHitsCount = #hits
         self.cachedHits = copyHits(hits)
-        sortHitsByRegistration(self.cachedHits)
-
-        if #hits > 1 then
-            local top = getTopmostHit(hits)
-            self.cycleIndex = 1
-            for i, entry in ipairs(self.cachedHits) do
-                if entry.frame == top.frame then
-                    self.cycleIndex = i
-                    break
-                end
-            end
-        else
-            self.cycleIndex = 1
-        end
+        sortHitsBySize(self.cachedHits)
+        self.cycleIndex = 1
     end
 
-    self:SetActiveFrame(self.cachedHits[self.cycleIndex].frame, #hits)
+    self:SetActiveFrame(self.cachedHits[self.cycleIndex].frame)
+end
+
+---@return number|nil index, number count Place of the selected frame among the ones under the last click
+editor.GetOverlap = function(self)
+    if self.cachedHits and #self.cachedHits > 1 then
+        for i, entry in ipairs(self.cachedHits) do
+            if entry.frame == self.activeFrame then
+                return i, #self.cachedHits
+            end
+        end
+    end
+    return nil, 1
+end
+
+editor.CycleOverlap = function(self, delta)
+    local index, count = self:GetOverlap()
+    if index then
+        self.cycleIndex = (index - 1 + delta) % count + 1
+        self:SetActiveFrame(self.cachedHits[self.cycleIndex].frame)
+    end
 end
 
 editor.HandleOverlayMouseDown = function(self, x, y)
@@ -287,24 +281,32 @@ editor.HandleOverlayMouseDown = function(self, x, y)
         return
     end
 
+    self.pressing = true
+    self:FocusKeyboardCapture()
     for _, entry in ipairs(hits) do
         if entry.frame == self.activeFrame then
             self.pendingSelectionClick = { x = x, y = y }
-            self:FocusKeyboardCapture()
             return
         end
     end
 
     self:HandleSelectionClick(x, y)
-    self:FocusKeyboardCapture()
 end
 
 editor.HandleOverlayMouseUp = function(self, x, y, frame, overlay, button)
     if button == 'RightButton' then
-        self:ShowContextMenu(frame, overlay)
+        if not self.activeFrame or not self.activeFrame.editor:IsMouseOver() then
+            self:SetActiveFrame(frame)
+        end
+        self:ShowContextMenu(self.activeFrame, overlay)
         return
     end
-    if button ~= 'LeftButton' or not self.pendingSelectionClick then
+    if button ~= 'LeftButton' then
+        return
+    end
+    self.pressing = nil
+    if not self.pendingSelectionClick then
+        self:RefreshSelection()
         return
     end
 
@@ -314,6 +316,8 @@ editor.HandleOverlayMouseUp = function(self, x, y, frame, overlay, button)
     local threshold = EXUI:ScalePixel(4, UIParent)
     if math.abs(x - pending.x) <= threshold and math.abs(y - pending.y) <= threshold then
         self:HandleSelectionClick(pending.x, pending.y)
+    else
+        self:RefreshSelection()
     end
 end
 
@@ -332,9 +336,8 @@ editor.CycleAllFrames = function(self)
         return
     end
 
-    self.cycleIndex = 1
-    self.lastHitsCount = 1
-    self:SetActiveFrame(active[(currentIndex % #active) + 1].frame, 1)
+    self.cachedHits = nil
+    self:SetActiveFrame(active[(currentIndex % #active) + 1].frame)
 end
 
 editor.RefreshEditorOverlayBorder = function(self, frame, isActive)
@@ -366,7 +369,7 @@ editor.RefreshEditorOverlayBorder = function(self, frame, isActive)
             overlay.labelText:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
         end
         if overlay.backdropTint then
-            overlay.backdropTint:SetVertexColor(0, 0, 0, 0.7)
+            overlay.backdropTint:SetVertexColor(0, 0, 0, 0.25)
         end
     end
 end
@@ -427,9 +430,6 @@ editor.RefreshMouseRouting = function(self)
         end
     end
 
-    if self.optionBar then
-        self.optionBar:SetFrameLevel(5000)
-    end
 end
 
 editor.SyncEditorOverlay = function(self, frame)
@@ -441,6 +441,18 @@ editor.SyncEditorOverlay = function(self, frame)
     frame.editor:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, 0)
 end
 
+---Offsets that keep the frame where it is with another anchor. The frame can have its own scale.
+editor.GetOffsets = function(self, frame, point, relativeTo, relativePoint)
+    local left, bottom, width, height = frame:GetRect()
+    if not left or not bottom or not width or not height then
+        return
+    end
+    local scale = frame:GetEffectiveScale() / relativeTo:GetEffectiveScale()
+    local anchorX, anchorY = getAnchorCoord(left * scale, bottom * scale, width * scale, height * scale, point)
+    local relX, relY = getRelativeAnchorCoord(relativeTo, relativePoint)
+    return (anchorX - relX) / scale, (anchorY - relY) / scale
+end
+
 editor.ConvertAnchor = function(self, frame, newPoint, newRelativePoint)
     local point, relativeTo, relativePoint, _, _ = frame:GetPoint(1)
     if not point then
@@ -450,14 +462,11 @@ editor.ConvertAnchor = function(self, frame, newPoint, newRelativePoint)
     newRelativePoint = newRelativePoint or relativePoint or point
     newPoint = newPoint or point
 
-    local left, bottom, width, height = frame:GetRect()
-    if not left or not bottom or not width or not height then
+    local x, y = self:GetOffsets(frame, newPoint, relativeTo, newRelativePoint)
+    if not x then
         return point, relativeTo, relativePoint, 0, 0
     end
-
-    local anchorX, anchorY = getAnchorCoord(left, bottom, width, height, newPoint)
-    local relX, relY = getRelativeAnchorCoord(relativeTo, newRelativePoint)
-    return newPoint, relativeTo, newRelativePoint, anchorX - relX, anchorY - relY
+    return newPoint, relativeTo, newRelativePoint, x, y
 end
 
 editor.ApplyPosition = function(self, frame, point, relativeTo, relativePoint, x, y, options)
@@ -473,19 +482,41 @@ editor.ApplyPosition = function(self, frame, point, relativeTo, relativePoint, x
         self:ApplyEdgeMagnetism(frame)
     end
 
-    if frame.editor and frame.editor.onChange then
-        frame.editor.onChange(frame)
-    end
+    self:SavePosition(frame, options.source)
 
     if not options.skipFinalize then
         self:FinalizeFrameMove(frame)
     end
 
-    self:RefreshOptionBarPosition()
+    self:RefreshSelection()
 end
 
-editor.ApplyEdgeMagnetism = function(self, frame, options)
-    options = options or {}
+-- Distance to the closest grid line for one of the two edges, the lines go out from the center of the screen.
+local function getGridOffset(low, high, center, threshold)
+    local best
+    for _, edge in ipairs({ low, high }) do
+        local lines = math.floor((edge - center) / editor.GRID_SIZE + 0.5)
+        local distance = center + lines * editor.GRID_SIZE - edge
+        if math.abs(distance) <= threshold and (not best or math.abs(distance) < math.abs(best)) then
+            best = distance
+        end
+    end
+    return best or 0
+end
+
+local function getSnapOffset(low, high, screenSize, threshold)
+    local center = screenSize * 0.5
+    if math.abs(low) <= threshold then
+        return -low
+    elseif math.abs(high - screenSize) <= threshold then
+        return screenSize - high
+    elseif math.abs((low + high) * 0.5 - center) <= threshold then
+        return center - (low + high) * 0.5
+    end
+    return editor.gridShown and getGridOffset(low, high, center, threshold) or 0
+end
+
+editor.ApplyEdgeMagnetism = function(self, frame)
     if not frame or frame:GetNumPoints() == 0 then
         return
     end
@@ -495,40 +526,19 @@ editor.ApplyEdgeMagnetism = function(self, frame, options)
         return
     end
 
-    local threshold = EXUI:ScalePixel(8, frame)
-    local screenW, screenH = GetScreenWidth(), GetScreenHeight()
-    local right = left + width
-    local top = bottom + height
-    local centerX = left + width * 0.5
-    local centerY = bottom + height * 0.5
-    local screenCenterX = screenW * 0.5
-    local screenCenterY = screenH * 0.5
-
-    local dx, dy = 0, 0
-
-    if math.abs(left) <= threshold then
-        dx = -left
-    elseif math.abs(right - screenW) <= threshold then
-        dx = screenW - right
-    elseif math.abs(centerX - screenCenterX) <= threshold then
-        dx = screenCenterX - centerX
-    end
-
-    if math.abs(bottom) <= threshold then
-        dy = -bottom
-    elseif math.abs(top - screenH) <= threshold then
-        dy = screenH - top
-    elseif math.abs(centerY - screenCenterY) <= threshold then
-        dy = screenCenterY - centerY
-    end
-
+    local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local threshold = EXUI:ScalePixel(8, UIParent)
+    local screenLeft, screenBottom, screenWidth, screenHeight = UIParent:GetRect()
+    left, bottom = left * scale - screenLeft, bottom * scale - screenBottom
+    local dx = getSnapOffset(left, left + width * scale, screenWidth, threshold)
+    local dy = getSnapOffset(bottom, bottom + height * scale, screenHeight, threshold)
     if dx == 0 and dy == 0 then
         return
     end
 
     local point, relativeTo, relativePoint, xOfs, yOfs = frame:GetPoint(1)
     frame:ClearAllPoints()
-    frame:SetPoint(point, relativeTo, relativePoint, xOfs + dx, yOfs + dy)
+    frame:SetPoint(point, relativeTo, relativePoint, xOfs + dx / scale, yOfs + dy / scale)
 end
 
 editor.ShouldSkipPixelSnap = function(self, frame)
@@ -562,13 +572,6 @@ editor.FocusKeyboardCapture = function(self)
     if not self.enabled or not self.keyboardCapture or not self.keyboardCapture:IsShown() then
         return
     end
-    if self.optionBar and self.optionBar.xInput and self.optionBar.xInput.editBox:HasFocus() then
-        return
-    end
-    if self.optionBar and self.optionBar.yInput and self.optionBar.yInput.editBox:HasFocus() then
-        return
-    end
-    self.keyboardCapture:Show()
     self.keyboardCapture:SetFocus()
 end
 
@@ -580,10 +583,8 @@ editor.NudgeFrame = function(self, frame, deltaX, deltaY)
     frame:ClearAllPoints()
     frame:SetPoint(point, relativeTo, relativePoint, xOfs + deltaX, yOfs + deltaY)
     self:FinalizeFrameMove(frame)
-    if frame.editor and frame.editor.onChange then
-        frame.editor.onChange(frame)
-    end
-    self:RefreshOptionBarPosition()
+    self:SavePosition(frame, 'nudge')
+    self:RefreshSelection()
 end
 
 editor.FinalizeFrameMove = function(self, frame)
@@ -629,30 +630,33 @@ editor.AnchorToUIParent = function(self, frame)
     if not point or relativeTo ~= nil then
         return
     end
-    local left, bottom, width, height = frame:GetRect()
-    if not left or not bottom or not width or not height then
+    relativePoint = relativePoint or point
+    local x, y = self:GetOffsets(frame, point, UIParent, relativePoint)
+    if not x then
         return
     end
-    relativePoint = relativePoint or point
-    local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    local anchorX, anchorY = getAnchorCoord(left * scale, bottom * scale, width * scale, height * scale, point)
-    local relX, relY = getRelativeAnchorCoord(UIParent, relativePoint)
     frame:ClearAllPoints()
-    frame:SetPoint(point, UIParent, relativePoint, (anchorX - relX) / scale, (anchorY - relY) / scale)
+    frame:SetPoint(point, UIParent, relativePoint, x, y)
 end
 
 editor.OnFrameDragStop = function(self, frame)
+    self.pressing = nil
+    self.cachedHits = nil
     self:AnchorToUIParent(frame)
     if self.snapEnabled then
         self:ApplyEdgeMagnetism(frame)
     end
-    if frame.editor and frame.editor.onChange then
-        frame.editor.onChange(frame)
-    end
+    self:SavePosition(frame)
     self:FinalizeFrameMove(frame)
-    self:RefreshOptionBarPosition()
+    self:RefreshSelection()
 end
 
+---@param label string translated name shown in Edit Mode
+---@param onChange fun(frame: Frame) saves the position
+---@param onShow fun(frame: Frame)|nil Edit Mode opened
+---@param onHide fun(frame: Frame)|nil Edit Mode closed, or the frame was turned off in it
+---@param meta table|nil see EditorSettings.lua, and isEnabled(frame), getDefaults(frame), resetPosition(frame),
+---keySuffix (tells frames with the same page apart), sharedPosition (those frames also share one saved position), sharedPreview (onHide ends the preview of other frames too)
 editor.RegisterFrameForEditor = function(self, frame, label, onChange, onShow, onHide, meta)
     table.insert(self.frames, {
         label = label,
@@ -662,67 +666,138 @@ editor.RegisterFrameForEditor = function(self, frame, label, onChange, onShow, o
         meta = meta,
     })
     self:AddEditorOverlay(frame, label, onChange)
+    if self.enabled then
+        C_Timer.After(0, function()
+            self:SyncEntries()
+        end)
+    end
 end
 
 editor.IsFrameRegistered = function(self, frame)
-    for _, f in ipairs(self.frames) do
-        if f.frame == frame then
-            return true
-        end
-    end
-    return false
+    return self:GetEntry(frame) ~= nil
 end
 
 --- Whether Edit Mode shows the frame, so that it can be moved there.
 editor.CanEditFrame = function(self, frame)
-    local entry = frame and getEntryForFrame(frame)
+    local entry = frame and self:GetEntry(frame)
     return entry ~= nil and isEntryEnabled(entry)
 end
 
 editor.UpdateFrameLabel = function(self, frame, label)
-    for _, f in ipairs(self.frames) do
-        if f.frame == frame then
-            f.label = label
-            f.frame.editor.labelText:SetText(label)
-            break
-        end
+    local entry = self:GetEntry(frame)
+    if entry then
+        entry.label = label
+        frame.editor.labelText:SetText(label)
     end
-    self:RefreshOptionBarPosition()
+    self:RefreshSelection()
 end
 
-editor.UnregisterFrameForEditor = function(self, frame)
-    local index = nil
-    for i, f in ipairs(self.frames) do
-        if f.frame == frame then
-            index = i
-            break
+editor.ActivateEntry = function(self, entry)
+    local frame = entry.frame
+    entry.editorActive = true
+    if not frame:IsShown() then
+        frame:Show()
+    end
+    if entry.onShow then
+        entry.onShow(frame)
+    end
+    frame.editor:SetEditorAsMovable()
+    frame.editor:Show()
+    self:SyncEditorOverlay(frame)
+    self:RefreshEditorOverlayBorder(frame)
+    self:TrackPosition(entry)
+end
+
+---@param stillOpen boolean|nil only this frame leaves Edit Mode
+editor.DeactivateEntry = function(self, entry, stillOpen)
+    local frame = entry.frame
+    entry.editorActive = nil
+    frame.editor:HideArrows()
+    frame.editor:Hide()
+    if entry.onHide then
+        if stillOpen and entry.meta and entry.meta.sharedPreview then
+            self.deferredHides[entry] = true
+        else
+            entry.onHide(frame)
         end
     end
-
-    if index then
-        table.remove(self.frames, index)
+    if frame.isMovable or frame:IsMovable() then
+        frame:StopMovingOrSizing()
+        self:AnchorToUIParent(frame)
+    end
+    frame.isMovable = false
+    frame:SetMovable(false)
+    frame.editorMoveOverride = nil
+    if frame.editor then
+        frame:EnableMouse(frame.editor.isMouseEnabledByDefault)
     end
     if self.activeFrame == frame then
         self.activeFrame = nil
-        self:RefreshOptionBarPosition()
     end
 end
 
-editor.SetActiveFrame = function(self, frame, overlapCount)
-    if not frame then
+---Picks up frames that were turned on or off, or registered, while Edit Mode is open.
+editor.SyncEntries = function(self)
+    if not self.enabled or InCombatLockdown() then
         return
     end
+    for _, entry in ipairs(copyHits(self.frames)) do
+        local isEnabled = isEntryEnabled(entry)
+        if isEnabled and not entry.editorActive then
+            self:ActivateEntry(entry)
+        elseif not isEnabled and entry.editorActive then
+            self:DeactivateEntry(entry, true)
+            entry.frame:Hide()
+        end
+    end
+    -- A module can rebuild its frames after a change, the selection moves on to the new one.
+    local replacement = self.lostKey and not self.activeFrame and self:GetEntryByKey(self.lostKey)
+    self.lostKey = nil
+    if replacement and replacement.editorActive then
+        self:SetActiveFrame(replacement.frame)
+        return
+    end
+    self:RefreshMouseRouting()
+    self:RefreshSelection()
+end
 
+editor.UnregisterFrameForEditor = function(self, frame)
+    local entry
+    for i, registered in ipairs(self.frames) do
+        if registered.frame == frame then
+            entry = table.remove(self.frames, i)
+            break
+        end
+    end
+
+    if not entry then
+        return
+    end
+    if self.enabled and self.activeFrame == frame then
+        self.lostKey = self:GetEntryKey(entry)
+    end
+    if entry.editorActive then
+        self:DeactivateEntry(entry, true)
+        self:RefreshSelection()
+    end
+end
+
+---@param frame Frame|nil nil selects nothing
+editor.SetActiveFrame = function(self, frame)
+    -- Ends typing in the panel, which still belongs to the previous frame.
+    self:FocusKeyboardCapture()
     if self.activeFrame and self.activeFrame.editor then
         self.activeFrame.editor:HideArrows()
     end
 
     self.activeFrame = frame
-    frame.editor:ShowArrows()
+    self.turnedOffLabel = nil
+    if frame then
+        frame.editor:ShowArrows()
+    end
     self:RefreshAllOverlayStyles()
     self:RefreshMouseRouting()
-    self:RefreshOptionBarPosition(overlapCount)
-    self:FocusKeyboardCapture()
+    self:RefreshSelection()
 end
 
 editor.EnsureClickCatcher = function(self)
@@ -778,6 +853,14 @@ editor.EnsureKeyboardCapture = function(self)
             editor:CycleAllFrames()
             return
         end
+        if IsControlKeyDown() and (key == 'Z' or key == 'Y') then
+            if key == 'Y' or IsShiftKeyDown() then
+                editor:Redo()
+            else
+                editor:Undo()
+            end
+            return
+        end
 
         local frame = editor.activeFrame
         if not frame then
@@ -810,116 +893,73 @@ editor.ShowContextMenu = function(self, frame, anchor)
         return
     end
 
-    if MenuUtil and MenuUtil.CreateContextMenu then
-        MenuUtil.CreateContextMenu(anchor, function(_, rootDescription)
-            rootDescription:CreateTitle(frame.editor.labelText and frame.editor.labelText:GetText() or L['Frame'])
+    MenuUtil.CreateContextMenu(anchor, function(_, rootDescription)
+        rootDescription:CreateTitle(frame.editor.labelText:GetText() or L['Frame'])
 
+        if self:HasSettings(frame) then
+            rootDescription:CreateButton(L['Open Settings'], function()
+                self:OpenSettings(frame)
+            end)
+        end
+        if self:GetOverlap() then
             rootDescription:CreateButton(L['Next Overlapping Frame'], function()
-                local x, y = GetCursorPosition()
-                local scale = UIParent:GetEffectiveScale()
-                editor:HandleSelectionClick(x / scale, y / scale)
+                self:CycleOverlap(1)
             end)
+        end
 
-            rootDescription:CreateDivider()
+        rootDescription:CreateDivider()
 
-            rootDescription:CreateButton(L['Center on Screen'], function()
-                editor:ApplyPosition(frame, 'CENTER', UIParent, 'CENTER', 0, 0)
-            end)
+        rootDescription:CreateButton(L['Center on Screen'], function()
+            self:AlignOnScreen(frame, 'CENTER', 'CENTER')
+        end)
+        rootDescription:CreateButton(L['Align Top'], function()
+            self:AlignOnScreen(frame, nil, 'TOP')
+        end)
+        rootDescription:CreateButton(L['Align Bottom'], function()
+            self:AlignOnScreen(frame, nil, 'BOTTOM')
+        end)
 
-            rootDescription:CreateButton(L['Align Top'], function()
-                local left = select(1, frame:GetRect())
-                local inset = EXUI:ScalePixel(4, frame)
-                editor:ApplyPosition(frame, 'TOP', UIParent, 'TOP', left or 0, -inset)
-            end)
-
-            rootDescription:CreateButton(L['Align Bottom'], function()
-                local left = select(1, frame:GetRect())
-                local inset = EXUI:ScalePixel(4, frame)
-                editor:ApplyPosition(frame, 'BOTTOM', UIParent, 'BOTTOM', left or 0, inset)
-            end)
-
+        if optionsFields:IsAdvancedMode() then
             local anchorMenu = rootDescription:CreateButton(L['Anchor Point'])
             for _, anchorPoint in ipairs(ANCHOR_POINTS) do
                 anchorMenu:CreateButton(anchorPoint, function()
-                    local pos = editor:GetFramePosition(frame)
-                    if not pos then return end
-                    local point, relativeTo, relativePoint, x, y = editor:ConvertAnchor(frame, anchorPoint,
-                        pos.relativePoint)
-                    editor:ApplyPosition(frame, point, relativeTo, relativePoint, x, y)
+                    self:SetAnchor(frame, anchorPoint)
                 end)
             end
+        end
 
-            rootDescription:CreateDivider()
+        rootDescription:CreateDivider()
 
-            rootDescription:CreateButton(L['Copy Position'], function()
-                editor.positionClipboard = editor:GetFramePosition(frame)
-            end)
-
-            rootDescription:CreateButton(L['Paste Position'], function()
-                local clip = editor.positionClipboard
-                if not clip then return end
-                editor:ApplyPosition(frame, clip.point, clip.relativeTo, clip.relativePoint, clip.x, clip.y)
-            end)
-
-            local entry = getEntryForFrame(frame)
-            local meta = entry and entry.meta
-            if meta and meta.getDefaults then
-                rootDescription:CreateButton(L['Reset to Default'], function()
-                    local defaults = meta.getDefaults(frame)
-                    if defaults then
-                        editor:ApplyPosition(
-                            frame,
-                            defaults.anchorPoint or defaults.point,
-                            defaults.relativeTo or UIParent,
-                            defaults.relativeAnchorPoint or defaults.relativePoint or defaults.anchorPoint,
-                            defaults.XOff or defaults.x or defaults.xOff or 0,
-                            defaults.YOff or defaults.y or defaults.yOff or 0
-                        )
-                    end
-                    if meta.resetPosition then
-                        meta.resetPosition(frame)
-                    end
-                end)
-            end
-
-            if meta and meta.openSettings then
-                rootDescription:CreateButton(L['Open Settings'], function()
-                    meta.openSettings(frame)
-                end)
+        rootDescription:CreateButton(L['Copy Position'], function()
+            self.positionClipboard = self:GetFramePosition(frame)
+        end)
+        rootDescription:CreateButton(L['Paste Position'], function()
+            local clip = self.positionClipboard
+            if clip then
+                self:ApplyPosition(frame, clip.point, clip.relativeTo, clip.relativePoint, clip.x, clip.y)
             end
         end)
-        return
-    end
 
-    if EXFrames and EXFrames.GetFrame then
-        local listMenu = EXFrames:GetFrame('list-menu-frame')
-        if listMenu then
-            local entries = {
-                {
-                    label = L['Center on Screen'],
-                    onClick = function()
-                        editor:ApplyPosition(frame, 'CENTER', UIParent, 'CENTER', 0, 0)
-                    end
-                },
-                {
-                    label = L['Copy Position'],
-                    onClick = function()
-                        editor.positionClipboard = editor:GetFramePosition(frame)
-                    end
-                },
-                {
-                    label = L['Paste Position'],
-                    onClick = function()
-                        local clip = editor.positionClipboard
-                        if clip then
-                            editor:ApplyPosition(frame, clip.point, clip.relativeTo, clip.relativePoint, clip.x, clip.y)
-                        end
-                    end
-                },
-            }
-            listMenu:ShowAt(anchor, entries)
+        local meta = self:GetEntry(frame).meta
+        if meta and meta.getDefaults then
+            rootDescription:CreateButton(L['Reset to Default'], function()
+                local defaults = meta.getDefaults(frame)
+                if defaults then
+                    self:ApplyPosition(
+                        frame,
+                        defaults.anchorPoint or defaults.point,
+                        defaults.relativeTo or UIParent,
+                        defaults.relativeAnchorPoint or defaults.relativePoint or defaults.anchorPoint,
+                        defaults.XOff or defaults.x or defaults.xOff or 0,
+                        defaults.YOff or defaults.y or defaults.yOff or 0
+                    )
+                end
+                if meta.resetPosition then
+                    meta.resetPosition(frame)
+                end
+            end)
         end
-    end
+    end)
 end
 
 editor.AddEditorOverlay = function(self, frame, label, onChange)
@@ -940,15 +980,22 @@ editor.AddEditorOverlay = function(self, frame, label, onChange)
         self:RegisterForDrag('LeftButton')
         self:SetScript('OnDragStart', function(overlay)
             editor.pendingSelectionClick = nil
-            local owner = overlay.__owner
-            if owner ~= editor.activeFrame then
-                editor:SetActiveFrame(owner, 1)
+            -- The press already picked a frame, which can be one below this overlay.
+            if not editor.activeFrame then
+                editor:SetActiveFrame(overlay.__owner)
             end
+            local owner = editor.activeFrame
+            editor.draggedFrame = owner
             owner:SetMovable(true)
             owner:StartMoving()
+            editor:RefreshSelection()
         end)
-        self:SetScript('OnDragStop', function(overlay)
-            local owner = overlay.__owner
+        self:SetScript('OnDragStop', function()
+            local owner = editor.draggedFrame
+            editor.draggedFrame = nil
+            if not owner or not editor.enabled then
+                return
+            end
             if owner:IsMovable() then
                 owner:StopMovingOrSizing()
                 owner:SetMovable(false)
@@ -978,7 +1025,7 @@ editor.AddEditorOverlay = function(self, frame, label, onChange)
     frame.editor:SetPoint('TOPLEFT', frame, 'TOPLEFT', 0, 0)
     frame.editor:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, 0)
     frame.editor:SetFrameStrata('FULLSCREEN_DIALOG')
-    EXUI:ApplySolidBorder(frame.editor, 1, { 1, 1, 1, 1 }, { 0, 0, 0, 0.7 }, {
+    EXUI:ApplySolidBorder(frame.editor, 1, { 1, 1, 1, 1 }, { 0, 0, 0, 0.3 }, {
         register = false,
         layer = 'OVERLAY',
         outwardBottom = false,
@@ -986,7 +1033,7 @@ editor.AddEditorOverlay = function(self, frame, label, onChange)
 
     local backdropTint = frame.editor:CreateTexture(nil, 'BACKGROUND', nil, -1)
     backdropTint:SetAllPoints()
-    backdropTint:SetColorTexture(0, 0, 0, 0.7)
+    backdropTint:SetColorTexture(1, 1, 1, 1)
     frame.editor.backdropTint = backdropTint
 
     frame.editor:SetPropagateMouseClicks(true)
@@ -1073,7 +1120,7 @@ editor.AddOffsetArrow = function(self, frame, direction, sign)
     end)
 
     arrow:SetScript('OnClick', function()
-        editor:SetActiveFrame(frame, 1)
+        editor:SetActiveFrame(frame)
         local nudge = EXUI:ScalePixels(1, frame)
         if direction == 'X' then
             editor:NudgeFrame(frame, sign * nudge, 0)
@@ -1096,39 +1143,29 @@ editor.EnableEditor = function(self)
     end
     self.enabled = true
     self.cycleIndex = 1
-    self.lastHitsCount = 0
     self.cachedHits = nil
     self.pendingSelectionClick = nil
+    self.pressing = nil
+    self.draggedFrame = nil
+    self.lostKey = nil
+    local resumeKey = self.resumeKey
+    self.resumeKey = nil
+    self:StartHistory(resumeKey ~= nil)
     self:EnsureKeyboardCapture()
     self.keyboardCapture:Show()
     self:FocusKeyboardCapture()
 
     self:SyncUnitFrameEditVisibility(true)
 
-    local firstFrame = nil
-    for _, f in ipairs(self.frames) do
-        f.editorActive = isEntryEnabled(f)
-        if f.editorActive then
-            if not f.frame:IsShown() then
-                f.frame:Show()
-            end
-            if f.onShow then
-                f.onShow(f.frame)
-            end
-            f.frame.editor:Show()
-            self:SyncEditorOverlay(f.frame)
-            self:RefreshEditorOverlayBorder(f.frame)
-            firstFrame = firstFrame or f.frame
+    self:ShowOptionBar()
+    for _, entry in ipairs(copyHits(self.frames)) do
+        if isEntryEnabled(entry) then
+            self:ActivateEntry(entry)
         end
     end
 
-    if firstFrame then
-        self:SetActiveFrame(firstFrame, 1)
-    else
-        self:RefreshAllOverlayStyles()
-    end
-
-    self:ShowOptionBar()
+    local resumed = resumeKey and self:GetEntryByKey(resumeKey)
+    self:SetActiveFrame(resumed and resumed.editorActive and resumed.frame or nil)
 
     EXUI:RegisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_EVENT_ID, function()
         EXUI.utils.printOut(L['Edit Mode closed because you entered combat.'])
@@ -1137,10 +1174,14 @@ editor.EnableEditor = function(self)
     return true
 end
 
-editor.CommitAllFramePositions = function(self)
+---Modules apply a new position only once Edit Mode is closed. Frames that did not move are not written.
+editor.CommitFramePositions = function(self)
+    local committed = {}
     for _, entry in ipairs(self.frames) do
         local frame = entry.frame
-        if frame and frame.editor and frame.editor.onChange and frame:GetNumPoints() > 0 then
+        if frame and frame.editor and frame.editor.onChange and self:HasPositionChanged(entry)
+            and not committed[self:GetPositionKey(entry)] then
+            committed[self:GetPositionKey(entry)] = true
             frame.editor.onChange(frame)
         end
     end
@@ -1154,30 +1195,16 @@ editor.DisableEditor = function(self, skipReopen)
     EXUI:UnregisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_EVENT_ID)
     self.pendingSelectionClick = nil
 
-    if self.activeFrame and self.activeFrame.editor then
-        self.activeFrame.editor:HideArrows()
-    end
     self.activeFrame = nil
-
-    for _, f in ipairs(copyHits(self.frames)) do
-        if f.frame.editor then
-            f.frame.editor:Hide()
-        end
-        if f.editorActive and f.frame.editor then
-            f.editorActive = nil
-            if f.onHide then
-                f.onHide(f.frame)
-            end
-            if f.frame.isMovable or f.frame:IsMovable() then
-                f.frame:StopMovingOrSizing()
-                self:AnchorToUIParent(f.frame)
-            end
-            f.frame.isMovable = false
-            f.frame:SetMovable(false)
-            f.frame.editorMoveOverride = nil
-            f.frame:EnableMouse(f.frame.editor.isMouseEnabledByDefault)
+    for _, entry in ipairs(copyHits(self.frames)) do
+        if entry.editorActive then
+            self:DeactivateEntry(entry)
         end
     end
+    for entry in pairs(self.deferredHides) do
+        entry.onHide(entry.frame)
+    end
+    wipe(self.deferredHides)
 
     if self.keyboardCapture then
         self.keyboardCapture:ClearFocus()
@@ -1185,9 +1212,10 @@ editor.DisableEditor = function(self, skipReopen)
     end
 
     self:HideOptionBar()
+    self:RefreshSelection()
 
     self.enabled = false
-    self:CommitAllFramePositions()
+    self:CommitFramePositions()
 
     self:SyncUnitFrameEditVisibility(false)
 
@@ -1201,25 +1229,24 @@ editor.DisableEditor = function(self, skipReopen)
     end
 end
 
--- Option bar UI is defined in EditorOptionBar.lua
-editor.RefreshOptionBarPosition = function(self, overlapCount)
-    if self.optionBar and self.optionBar.RefreshPosition then
-        self.optionBar:RefreshPosition(overlapCount)
+-- Option bar UI is defined in EditorOptionBar.lua, the panel of the selected frame in EditorPanel.lua
+editor.RefreshSelection = function(self)
+    if self.optionBar then
+        self.optionBar:Refresh()
     end
+    self:RefreshPanel()
 end
 
 editor.ShowOptionBar = function(self)
-    if self.EnsureOptionBar then
-        self:EnsureOptionBar()
-    end
-    if self.optionBar then
-        self.optionBar:ShowBar()
-    end
+    self:EnsureOptionBar()
+    self.optionBar:Show()
+    self:RefreshGrid()
 end
 
 editor.HideOptionBar = function(self)
     if self.optionBar then
-        self.optionBar:HideBar()
+        self.optionBar:Hide()
+        self:RefreshGrid(true)
     end
 end
 
@@ -1232,27 +1259,16 @@ editor.GetRegisteredFrameEntries = function(self)
 end
 
 editor.SelectRegisteredFrame = function(self, frame)
-    self.cycleIndex = 1
-    self.lastHitsCount = 1
-    self:SetActiveFrame(frame, 1)
+    self.cachedHits = nil
+    self:SetActiveFrame(frame)
 end
 
-editor.ApplyPositionFromBar = function(self, frame, point, relativePoint, x, y)
-    local pos = self:GetFramePosition(frame)
-    if not pos then
-        return
+---Changes the anchor and keeps the frame where it is.
+editor.SetAnchor = function(self, frame, point, relativePoint)
+    if self:GetFramePosition(frame) then
+        local newPoint, relativeTo, newRelativePoint, x, y = self:ConvertAnchor(frame, point, relativePoint)
+        self:ApplyPosition(frame, newPoint, relativeTo, newRelativePoint, x, y, { skipMagnetism = true })
     end
-
-    x = tonumber(x) or 0
-    y = tonumber(y) or 0
-
-    if point ~= pos.point or relativePoint ~= pos.relativePoint then
-        frame:ClearAllPoints()
-        frame:SetPoint(pos.point, pos.relativeTo, pos.relativePoint, pos.x, pos.y)
-        point, pos.relativeTo, relativePoint, x, y = self:ConvertAnchor(frame, point, relativePoint)
-    end
-
-    self:ApplyPosition(frame, point, pos.relativeTo, relativePoint, x, y)
 end
 
 editor.GetAnchorPoints = function()

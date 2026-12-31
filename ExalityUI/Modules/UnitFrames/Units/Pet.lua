@@ -126,7 +126,7 @@ pet.Create = function(self, frame)
     frame.HealthPrediction = EXUI:GetModule('uf-element-healthprediction'):Create(frame)
     frame.CustomTexts = EXUI:GetModule('uf-element-custom-texts'):Create(frame)
 
-    editor:RegisterFrameForEditor(frame, 'Pet', function(frame)
+    editor:RegisterFrameForEditor(frame, core:GetUnitLabel(self.unit), function(frame)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()

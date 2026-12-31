@@ -674,7 +674,7 @@ xpBar.CreateFrame = function(self)
         xpBar:ApplyContentInsets()
     end
 
-    editor:RegisterFrameForEditor(self.frame, 'XP Bar', function(frame)
+    editor:RegisterFrameForEditor(self.frame, EXUI.L['XP Bar'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         self.Data:SetValue('anchorPoint', point)
         self.Data:SetValue('relativeAnchor', relativePoint)
@@ -687,6 +687,9 @@ xpBar.CreateFrame = function(self)
             self.frame:Hide()
         end
     end, {
+        page = { module = 'XP Bar' },
+        toggle = 'enable',
+        size = { 'width', 'height' },
         isEnabled = function()
             return self.Data:GetValue('enable') and true or false
         end,

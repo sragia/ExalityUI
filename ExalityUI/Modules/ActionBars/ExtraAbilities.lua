@@ -381,7 +381,7 @@ extraAbilities.Apply = function(self, db)
 
     if not self.editorRegistered then
         local actionBars = EXUI:GetModule('action-bars')
-        editor:RegisterFrameForEditor(frame, config.name or 'Extra Abilities', function(movedFrame)
+        editor:RegisterFrameForEditor(frame, actionBars:GetBarLabel('extra'), function(movedFrame)
             if movedFrame:GetNumPoints() == 0 then
                 return
             end
@@ -415,10 +415,8 @@ extraAbilities.Apply = function(self, db)
                 frame._exuiSavedAlpha = nil
             end
             self:ApplyLayout()
-        end, actionBars:GetEditorMeta(function(currentDb) return configResolver:GetBarConfig(currentDb, 'extra') end))
+        end, actionBars:GetBarEditorMeta('extra'))
         self.editorRegistered = true
-    elseif frame.editor then
-        editor:UpdateFrameLabel(frame, config.name or 'Extra Abilities')
     end
 end
 

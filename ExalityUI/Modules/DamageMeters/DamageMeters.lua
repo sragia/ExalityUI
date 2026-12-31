@@ -338,12 +338,16 @@ function meters:Create(ID)
     return frame
 end
 
+function meters:GetWindowLabel(frame)
+    return frame.db and frame.db.name or L['Damage Meters']
+end
+
 function meters:RegisterEditor(frame)
     if not frame or editor:IsFrameRegistered(frame) then
         return
     end
 
-    editor:RegisterFrameForEditor(frame, 'Meter: ' .. (frame.db and frame.db.name or frame.ID), function(refFrame)
+    editor:RegisterFrameForEditor(frame, self:GetWindowLabel(frame), function(refFrame)
         local point, _, relativePoint, xOfs, yOfs = refFrame:GetPoint(1)
         self:UpdateValue(frame.ID, 'anchorPoint', point)
         self:UpdateValue(frame.ID, 'relativePoint', relativePoint)
@@ -359,6 +363,12 @@ function meters:RegisterEditor(frame)
         self.editorShowing = false
         self:UpdateAll()
     end, {
+        page = function()
+            return { module = 'Damage Meters', tab = 'general', item = frame.ID }
+        end,
+        toggle = 'enable',
+        size = { 'width', 'height' },
+        sharedPreview = true,
         isEnabled = function()
             return self.enabled and frame.db ~= nil and frame.db.enable and true or false
         end,
@@ -650,7 +660,7 @@ function meters:UpdateById(ID)
 
     if frame.db then
         if editor:IsFrameRegistered(frame) then
-            editor:UpdateFrameLabel(frame, 'Meter: ' .. (frame.db.name or ID))
+            editor:UpdateFrameLabel(frame, self:GetWindowLabel(frame))
         else
             self:RegisterEditor(frame)
         end

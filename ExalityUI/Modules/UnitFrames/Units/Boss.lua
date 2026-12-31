@@ -189,7 +189,7 @@ boss.Init = function(self)
         core:GetValueForUnit('boss', 'positionYOff')
     )
 
-    editor:RegisterFrameForEditor(self.container, 'Boss Frames', function(frame)
+    editor:RegisterFrameForEditor(self.container, core:GetUnitLabel(self.unit), function(frame)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()

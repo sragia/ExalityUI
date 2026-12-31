@@ -1359,7 +1359,7 @@ core.RefreshDisplayByID = function(self, displayID)
 
     elseif not editor:IsFrameRegistered(frame) then
 
-        editor:RegisterFrameForEditor(frame, displayDB.name, function()
+        editor:RegisterFrameForEditor(frame, displayDB.name or EXUI.L['Resource Displays'], function()
 
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
 
@@ -1377,11 +1377,19 @@ core.RefreshDisplayByID = function(self, displayID)
             core:SetEditing(frame, true)
         end, function()
             core:SetEditing(frame, nil)
-        end)
+        end, {
+            page = { module = 'Resource Displays', tab = 'general', item = displayID },
+            toggle = 'enable',
+            size = { 'width', 'height', 'scale', tab = 'display' },
+            isEnabled = function()
+                local db = self:GetDBByDisplayID(displayID)
+                return db ~= nil and db.enable and true or false
+            end,
+        })
 
     else
 
-        editor:UpdateFrameLabel(frame, displayDB.name or 'Resource Display')
+        editor:UpdateFrameLabel(frame, displayDB.name or EXUI.L['Resource Displays'])
 
     end
 

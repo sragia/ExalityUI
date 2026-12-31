@@ -50,6 +50,9 @@ Options/Controller.lua
 Options/NavIcons.lua
 Options/ModuleInfo.lua
 Options/Editor.lua
+Options/EditorSettings.lua
+Options/EditorHistory.lua
+Options/EditorPanel.lua
 Options/EditorOptionBar.lua
 Options/Main.lua
 Options/ModuleSelector.lua

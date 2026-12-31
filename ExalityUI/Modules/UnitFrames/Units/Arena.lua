@@ -190,7 +190,7 @@ arena.Init = function(self)
         core:GetValueForUnit('arena', 'positionYOff')
     )
 
-    editor:RegisterFrameForEditor(self.container, 'Arena Frames', function(frame)
+    editor:RegisterFrameForEditor(self.container, core:GetUnitLabel(self.unit), function(frame)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()

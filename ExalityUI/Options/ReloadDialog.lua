@@ -13,6 +13,9 @@ local optionsReloadDialog = EXUI:GetModule('options-reload-dialog')
 
 optionsReloadDialog.dialog = nil
 
+-- Above the frame overlays and the panels of Edit Mode.
+local EDIT_MODE_LEVEL = 7000
+
 optionsReloadDialog.CreateDialog = function(self)
     self.dialog = EXFrames:GetFrame('dialog-frame'):Create()
     self.dialog:SetButtons({
@@ -40,4 +43,7 @@ optionsReloadDialog.ShowDialog = function(self, message)
     end
     self.dialog:SetText(message or L['Reload UI to apply changes.'])
     self.dialog:ShowDialog()
+    if EXUI:GetModule('editor'):IsEditorEnabled() then
+        self.dialog:SetFrameLevel(EDIT_MODE_LEVEL)
+    end
 end

@@ -57,7 +57,7 @@ function displayModule:RegisterEditor(frame, display)
     if not editor:IsFrameRegistered(frame) then
         editor:RegisterFrameForEditor(
             frame,
-            display.name or 'Aura Display',
+            display.name or EXUI.L['Aura Displays'],
             function(movedFrame)
                 local point, _, relativePoint, x, y = movedFrame:GetPoint(1)
                 auraDisplays:UpdateDisplayValue(frame.displayID, 'anchorPoint', point)
@@ -71,10 +71,26 @@ function displayModule:RegisterEditor(frame, display)
             end,
             function()
                 onEditModeChange(false)
-            end
+            end,
+            {
+                page = function()
+                    return { module = 'Aura Displays', tab = 'container', item = frame.displayID }
+                end,
+                toggle = 'enable',
+                isEnabled = function()
+                    return auraDisplays:IsDisplayShown(auraDisplays:GetDisplay(frame.displayID))
+                end,
+                -- Groups have their own sizes, so a display with more of them has no single one to change here.
+                size = function()
+                    local groups = auraDisplays:GetDisplay(frame.displayID).groups
+                    if groups and CountTable(groups) == 1 then
+                        return { 'iconWidth', 'iconHeight', 'barWidth', 'barHeight', tab = 'visual' }
+                    end
+                end,
+            }
         )
     else
-        editor:UpdateFrameLabel(frame, display.name or 'Aura Display')
+        editor:UpdateFrameLabel(frame, display.name or EXUI.L['Aura Displays'])
     end
 end
 

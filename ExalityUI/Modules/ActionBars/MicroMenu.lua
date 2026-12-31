@@ -250,7 +250,7 @@ microMenu.ApplyBags = function(self, db)
 
     if not self.bagsEditorRegistered then
         local actionBars = EXUI:GetModule('action-bars')
-        editor:RegisterFrameForEditor(BagsBar, 'Bag Bar', function(movedFrame)
+        editor:RegisterFrameForEditor(BagsBar, EXUI.L['Bag Bar'], function(movedFrame)
             if movedFrame:GetNumPoints() == 0 then
                 return
             end
@@ -280,7 +280,8 @@ microMenu.ApplyBags = function(self, db)
             if BagsBar.Layout then
                 BagsBar:Layout()
             end
-        end, actionBars:GetEditorMeta(function(currentDb) return currentDb.bags or {} end))
+        end, actionBars:GetEditorMeta(function(currentDb) return currentDb.bags or {} end,
+            'bags', 'bags_enable', { 'bags_scale' }))
         self.bagsEditorRegistered = true
     end
 end
@@ -328,7 +329,7 @@ microMenu.Apply = function(self, db)
 
     if not self.editorRegistered and config.enable ~= false then
         local actionBars = EXUI:GetModule('action-bars')
-        editor:RegisterFrameForEditor(MicroMenuContainer, 'Micro Menu', function(movedFrame)
+        editor:RegisterFrameForEditor(MicroMenuContainer, EXUI.L['Micro Menu'], function(movedFrame)
             if movedFrame:GetNumPoints() == 0 then
                 return
             end
@@ -354,7 +355,8 @@ microMenu.Apply = function(self, db)
             MicroMenuContainer.editorMoveOverride = nil
             self:ConfigureMicroMouse(actionBars:GetDB().microMenu or {})
             self:ApplyLayout()
-        end, actionBars:GetEditorMeta(function(currentDb) return currentDb.microMenu or {} end))
+        end, actionBars:GetEditorMeta(function(currentDb) return currentDb.microMenu or {} end,
+            'microMenu', 'micro_enable', { 'micro_scale' }))
         self.editorRegistered = true
     end
 end

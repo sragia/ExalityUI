@@ -618,7 +618,19 @@ optionsFields.ResolveOptionIDs = function(self, module)
     end
 end
 
+---@param tabID string|nil the first one when left out, same for itemID
+optionsFields.OpenPage = function(self, moduleName, tabID, itemID)
+    self._moduleKey = moduleName
+    self.currTabID = tabID
+    self.currItemID = itemID
+    self.lastInnerTabID = nil
+    optionsController:SetSelectedModule(moduleName)
+end
+
 optionsFields.Refresh = function(self)
+    if not self.host then
+        return
+    end
     self._refreshingFields = false
     local module = optionsController:GetSelectedModule()
     if not module then
@@ -1574,6 +1586,9 @@ optionsFields.GetPageOptions = function(self, module)
 end
 
 optionsFields._RefreshFields = function(self)
+    if not self.host then
+        return
+    end
     local module = optionsController:GetSelectedModule()
     if (not module) then
         return

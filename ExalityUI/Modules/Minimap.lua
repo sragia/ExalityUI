@@ -3820,13 +3820,17 @@ minimap.RegisterEditorFrames = function(self)
         frame.editor:SetEditorAsMovable()
     end
 
-    editor:RegisterFrameForEditor(Minimap, 'Minimap', function(frame)
+    editor:RegisterFrameForEditor(Minimap, EXUI.L['Minimap'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         self.Data:SetValue('anchorPoint', point)
         self.Data:SetValue('relativeAnchor', relativePoint)
         self.Data:SetValue('xOffset', xOfs)
         self.Data:SetValue('yOffset', yOfs)
-    end, editorOnShow)
+    end, editorOnShow, nil, {
+        page = { module = 'Minimap', tab = 'general' },
+        toggle = 'enable',
+        size = { 'size' },
+    })
 end
 
 minimap.RefreshRuntime = function(self)

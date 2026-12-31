@@ -223,6 +223,7 @@ castBar.Update = function(self, frame)
     end
 
     frame:EnableElement('Castbar')
+    container:Show() -- Edit Mode hides it when the cast bar is turned off there
     if frame == core.frames.player then
         self:SetPlayerCastWatch(true)
         Castbar.ShouldShow = function(element, unit)
@@ -340,14 +341,24 @@ castBar.UpdateMover = function(self, baseFrame)
     if (not editor:IsFrameRegistered(container) and not baseFrame.db.castbarAnchorToFrame) then
         local unit = core:GetSettingsUnit(baseFrame)
 
-        editor:RegisterFrameForEditor(container, EXUI.utils.capitalize(unit) .. ' Cast Bar', function(frame)
+        editor:RegisterFrameForEditor(container, core:GetUnitLabel(unit) .. ': ' .. EXUI.L['Cast Bar'], function(frame)
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
             core:UpdateValueForUnit(unit, 'castbarAnchorPointUIParent', point)
             core:UpdateValueForUnit(unit, 'castbarRelativeAnchorPointUIParent', relativePoint)
             core:UpdateValueForUnit(unit, 'castbarXOffUIParent', xOfs)
             core:UpdateValueForUnit(unit, 'castbarYOffUIParent', yOfs)
             core:UpdateFrameForUnit(unit)
-        end)
+        end, nil, nil, {
+            page = { module = 'Unit Frames', tab = unit, item = 'castbar' },
+            keySuffix = baseFrame.isFake and baseFrame.originalUnit or baseFrame.__unit,
+            sharedPosition = true,
+            toggle = 'castbarEnable',
+            size = { 'castbarWidth', 'castbarHeight' },
+            isEnabled = function()
+                local db = core:GetDBForUnit(unit)
+                return db.enable ~= false and db.castbarEnable and true or false
+            end,
+        })
     elseif (editor:IsFrameRegistered(container) and baseFrame.db.castbarAnchorToFrame) then
         editor:UnregisterFrameForEditor(container)
     end
