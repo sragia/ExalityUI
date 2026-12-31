@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('koKR', {
     ['Nothing to redo'] = '다시 실행할 항목 없음',
     ['Reset of %d settings'] = '설정 %d개 초기화',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '"%s" 설정은 그사이 다른 방법으로 변경되어 그대로 두었습니다.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '"%s" 설정이 더 이상 없어 되돌릴 것이 없습니다.',
     ['These settings on this page go back to their default (%d):'] = '이 페이지의 다음 설정이 기본값으로 돌아갑니다 (%d):',
     ['and %d more'] = '외 %d개',
     ['You can undo this.'] = '실행 취소할 수 있습니다.',

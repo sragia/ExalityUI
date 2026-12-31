@@ -1395,6 +1395,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Nothing to redo'] = 'Nav ko atkārtot',
     ['Reset of %d settings'] = '%d iestatījumu atiestatīšana',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '"%s" pa šo laiku tika mainīts citādi, tāpēc tas palika, kā ir.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '"%s" vairs neeksistē, tāpēc nav ko mainīt atpakaļ.',
     ['These settings on this page go back to their default (%d):'] = 'Šie iestatījumi šajā lapā atgriezīsies pie noklusējuma (%d):',
     ['and %d more'] = 'un vēl %d',
     ['You can undo this.'] = 'To var atsaukt.',

@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('zhTW', {
     ['Nothing to redo'] = '沒有可重做的內容',
     ['Reset of %d settings'] = '重設 %d 項設定',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '「%s」在此期間已透過其他方式變更，因此維持原樣。',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '「%s」已不存在，因此沒有可還原的內容。',
     ['These settings on this page go back to their default (%d):'] = '此頁面上的這些設定將恢復為預設值（%d）：',
     ['and %d more'] = '以及另外 %d 項',
     ['You can undo this.'] = '此操作可以復原。',

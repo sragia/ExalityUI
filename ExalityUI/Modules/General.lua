@@ -158,6 +158,7 @@ generalModule.GetOptions = function(self)
             {
                 label = 'Replace All Fonts',
                 name = 'replaceFonts',
+                isFeatureToggle = true,
                 type = 'toggle',
                 onChange = function(value)
                     data:SetDataByKey('replaceFonts', value)
@@ -278,6 +279,7 @@ generalModule.GetOptions = function(self)
             {
                 label = 'Enable Skins',
                 name = 'skinsEnabled',
+                isFeatureToggle = true,
                 type = 'toggle',
                 onChange = function(value)
                     data:SetDataByKey('skinsEnabled', value)
@@ -301,6 +303,7 @@ generalModule.GetOptions = function(self)
         table.insert(skinsGroup.children[2].children, {
             label = entry.label,
             name = 'skin_' .. skinKey,
+            isFeatureToggle = true,
             type = 'checkbox',
             depends = function()
                 return data:GetDataByKey('skinsEnabled') ~= false

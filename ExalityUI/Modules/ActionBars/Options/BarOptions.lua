@@ -153,6 +153,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
                 type = 'toggle',
                 label = 'Enable',
                 name = 'enable',
+                isFeatureToggle = true,
                 width = 100,
                 currentValue = function() return bar.enable end,
                 onChange = function(v) bar.enable = v; mod.Data:SetDB(db); mod:RefreshBar(barId) end,
@@ -278,6 +279,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
                     type = 'toggle',
                     label = 'Enable State Paging',
                     name = 'statesEnabled',
+                    isFeatureToggle = true,
                     width = 100,
                     currentValue = function() return bar.states.enabled ~= false end,
                     onChange = function(v)

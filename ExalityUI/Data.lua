@@ -268,6 +268,7 @@ data.BuildDefaultProfile = function(self)
         for _, id in ipairs({ 'np-core', 'action-bars' }) do
             EXUI:GetModule(id):EnsureDB()
         end
+        EXUI:GetModule('np-cvars'):SetDefaults(EXUI:GetModule('np-core'):GetDB())
     end)
     return profile
 end

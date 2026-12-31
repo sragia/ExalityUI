@@ -1,3 +1,4 @@
+"%s" no longer exists, so there is nothing to change back.
 "%s" was changed in another way in the meantime, so it was left as it is.
 %d displays
 %d of %d

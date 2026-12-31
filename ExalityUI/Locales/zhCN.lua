@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('zhCN', {
     ['Nothing to redo'] = '没有可重做的内容',
     ['Reset of %d settings'] = '重置 %d 项设置',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '“%s”在此期间已通过其他方式更改，因此保持原样。',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '“%s”已不存在，因此没有可还原的内容。',
     ['These settings on this page go back to their default (%d):'] = '此页面上的这些设置将恢复为默认值（%d）：',
     ['and %d more'] = '以及另外 %d 项',
     ['You can undo this.'] = '此操作可以撤销。',

@@ -44,6 +44,10 @@ local NOT_UNDOABLE = {
     ['Damage Meters'] = {
         names = { '^copyStyleFrom$' },
     },
+    ['Resource Displays'] = {
+        -- Drops the settings of the old type
+        names = { '^resourceType$' },
+    },
     Styles = {
         -- Choices for the buttons below them, and "use this style" boxes that forget the style used before
         names = { '^media%-', '^target%-', '^default%-for%-new$' },
@@ -69,11 +73,16 @@ local DEFAULTS_KNOWN = {
     ['XP Bar'] = true,
 }
 
--- Colors whose default follows another setting
+-- Settings that are not part of the profile, colors that follow another setting, and client settings with an unknown default
 local NO_DEFAULT = {
+    General = { uiScale = true, optionsWindowScale = true, locale = true },
     Minimap = { borderColor = true },
+    Nameplates = { stackEnemies = true, stackFriendlies = true },
     ['Unit Frames'] = { castbarForegroundColor = true },
 }
+
+-- Tabs that show the settings of the selected group (Aura Displays)
+local GROUP_TABS = { visual = true, conditions = true, load = true }
 
 local ANCHOR_LABELS = {
     TOPLEFT = 'Top Left',
@@ -241,8 +250,9 @@ local function isUndoable(page, node)
     return true
 end
 
+-- Switches that turn a feature on or off have no mark and stay as they are when a page is reset
 local function keepsState(node)
-    return node.isModuleToggle or node.isElementToggle or (node.type == 'toggle' and (node.label or ''):find('^Enable'))
+    return node.isModuleToggle or node.isElementToggle or node.isFeatureToggle
 end
 
 --- What the page shows in a profile that was never changed. The page is built a second time for it, because some
@@ -276,7 +286,7 @@ history.BeginPage = function(self, module, nodes, defaults)
         module = module:GetName(),
         tabID = optionsFields.currTabID,
         itemID = optionsFields.currItemID,
-        groupID = module.currGroupID,
+        groupID = GROUP_TABS[optionsFields.currTabID] and module.currGroupID,
         entries = {},
         byNode = {},
         frames = {},
@@ -439,33 +449,38 @@ local function findEntry(page, change)
     return match
 end
 
+local function printSkipped(change, isMissing)
+    local text = isMissing and L['"%s" no longer exists, so there is nothing to change back.']
+        or L['"%s" was changed in another way in the meantime, so it was left as it is.']
+    EXUI.utils.printOut(string.format(text, change.label))
+end
+
 local function apply(changes, fromKey, toKey, first, last, direction)
     local page = history.page
-    local skipped
+    local skipped, isMissing
     optionsFields:HoldRefresh(function()
         for i = first, last, direction do
             local change = changes[i]
             local entry = findEntry(page, change)
             if entry and equal(read(entry.node), change[fromKey]) then
                 entry.node.onChange(copy(change[toKey]))
-            else
-                skipped = skipped or change
+            elseif not skipped then
+                skipped, isMissing = change, not entry
             end
         end
     end)
-    return skipped
+    if skipped then
+        printSkipped(skipped, isMissing)
+    end
 end
 
 local function move(self, step, fromKey, toKey, first, last, direction)
-    local skipped = step.changes[1]
     if openPage(step) then
-        skipped = apply(step.changes, fromKey, toKey, first, last, direction)
+        apply(step.changes, fromKey, toKey, first, last, direction)
         local entry = findEntry(self.page, step.changes[first])
         optionsFields:ShowField(entry and self.page.frames[entry])
-    end
-    if skipped then
-        EXUI.utils.printOut(string.format(
-            L['"%s" was changed in another way in the meantime, so it was left as it is.'], skipped.label))
+    else
+        printSkipped(step.changes[1], true)
     end
     self:Notify()
 end

@@ -111,6 +111,28 @@ cvars.Read = function(self, key)
     end
 end
 
+--- Value on a client where nobody changed it. Unknown (nil) for bits, their default comes encoded.
+cvars.ReadDefault = function(self, key)
+    local spec = self.SPEC[key]
+    if spec.kind == 'bit' or not cvarExists(spec.cvar) then
+        return nil
+    end
+    local default = GetCVarDefault(spec.cvar)
+    if default == nil or spec.kind == 'number' then
+        return tonumber(default)
+    end
+    return default == '1'
+end
+
+--- Replaces the settings taken over from the client with what an untouched client gives.
+cvars.SetDefaults = function(self, db)
+    for key in pairs(self.SPEC) do
+        db[key] = self:ReadDefault(key)
+    end
+    -- SeedMissing only takes this one over when it was changed
+    db.friendlyShowRealm = false
+end
+
 cvars.ApplyKey = function(self, key, value)
     local spec = self.SPEC[key]
     if not spec then

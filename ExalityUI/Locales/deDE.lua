@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('deDE', {
     ['Nothing to redo'] = 'Nichts zu wiederholen',
     ['Reset of %d settings'] = '%d Einstellungen zurückgesetzt',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '„%s“ wurde inzwischen anders geändert und bleibt deshalb, wie es ist.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '„%s“ gibt es nicht mehr, daher lässt sich nichts zurücksetzen.',
     ['These settings on this page go back to their default (%d):'] = 'Diese Einstellungen auf dieser Seite werden auf den Standard zurückgesetzt (%d):',
     ['and %d more'] = 'und %d weitere',
     ['You can undo this.'] = 'Du kannst das rückgängig machen.',

@@ -223,7 +223,7 @@ function health:GetMenu()
                     colorWhen('Minus', 'classificationMinus', 'colorClassification'),
                     colorWhen('Trivial', 'classificationTrivial', 'colorClassification'),
                     { type = 'title', label = 'Execute Range', width = 100 },
-                    helpers.Toggle('Enable', 'executeEnable', 100),
+                    helpers.FeatureToggle('executeEnable', 100),
                     (function()
                         local field = helpers.Range('Threshold %', 'executeThreshold', 5, 50, 1, 33)
                         field.depends = when('executeEnable')
@@ -275,13 +275,13 @@ function health:GetMenu()
                 end
                 return {
                     { type = 'title', label = 'Damage Absorb', width = 100 },
-                    helpers.Toggle('Enable', 'damageAbsorbEnable', 50),
+                    helpers.FeatureToggle('damageAbsorbEnable', 50),
                     when('damageAbsorbEnable', helpers.Color('Color', 'damageAbsorbColor', 25)),
                     when('damageAbsorbEnable', helpers.TextureDropdown('Texture', 'damageAbsorbTexture', 25)),
                     showAt,
                     overDamage,
                     { type = 'title', label = 'Heal Absorb', width = 100 },
-                    helpers.Toggle('Enable', 'healAbsorbEnable', 50),
+                    helpers.FeatureToggle('healAbsorbEnable', 50),
                     when('healAbsorbEnable', helpers.Color('Color', 'healAbsorbColor', 25)),
                     when('healAbsorbEnable', helpers.TextureDropdown('Texture', 'healAbsorbTexture', 25)),
                     when('healAbsorbEnable', helpers.Toggle('Over Absorb Indicator', 'healAbsorbShowOverIndicator', 50)),

@@ -50,6 +50,7 @@ dispelOverlay.GetOptions = function(self, unit)
             type = 'toggle',
             label = 'Enable',
             name = 'dispelOverlayEnable',
+            isFeatureToggle = true,
             onChange = function(value)
                 UFCore:UpdateValueForUnit(unit, 'dispelOverlayEnable', value)
                 refreshUnit(unit)

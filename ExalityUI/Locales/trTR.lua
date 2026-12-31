@@ -1395,6 +1395,7 @@ EXUI:RegisterLocale('trTR', {
     ['Nothing to redo'] = 'Yinelenecek bir şey yok',
     ['Reset of %d settings'] = '%d ayarın sıfırlanması',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '"%s" bu arada başka bir şekilde değiştirildi, bu yüzden olduğu gibi bırakıldı.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '"%s" artık yok, bu yüzden geri alınacak bir şey yok.',
     ['These settings on this page go back to their default (%d):'] = 'Bu sayfadaki şu ayarlar varsayılana döner (%d):',
     ['and %d more'] = 've %d tane daha',
     ['You can undo this.'] = 'Bunu geri alabilirsin.',

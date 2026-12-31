@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Nothing to redo'] = 'Нечего повторять',
     ['Reset of %d settings'] = 'Сброс настроек: %d',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = 'Настройка «%s» тем временем была изменена иначе, поэтому осталась как есть.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = 'Настройка «%s» больше не существует, поэтому возвращать нечего.',
     ['These settings on this page go back to their default (%d):'] = 'Эти настройки на странице вернутся к значениям по умолчанию (%d):',
     ['and %d more'] = 'и ещё %d',
     ['You can undo this.'] = 'Это можно отменить.',

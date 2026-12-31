@@ -125,6 +125,7 @@ generalFrame.GetOptions = function(self, unit)
             type = 'toggle',
             label = 'Enable',
             name = 'enable',
+            isFeatureToggle = true,
             onChange = function(value)
                 core:UpdateValueForUnit(unit, 'enable', value)
                 core:UpdateFrameForUnit(unit)
@@ -633,6 +634,7 @@ generalFrame.GetOptions = function(self, unit)
                     type = 'toggle',
                     label = 'Enable',
                     name = 'executeEnable',
+                    isFeatureToggle = true,
                     tooltip = { text = 'Highlights attackable units when their health drops below the threshold.' },
                     currentValue = executeOn,
                     onChange = function(value)

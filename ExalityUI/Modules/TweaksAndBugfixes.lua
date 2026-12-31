@@ -69,6 +69,7 @@ tweaksAndBugfixes.GetOptions = function(self)
                 type = 'toggle',
                 label = tweak.label,
                 name = key,
+                isFeatureToggle = true,
                 onChange = function(value)
                     self.Data:SetValue(key, value)
                     self:RefreshTweak(key)
@@ -101,6 +102,7 @@ tweaksAndBugfixes.GetOptions = function(self)
                 type = 'toggle',
                 label = tweak.label,
                 name = key,
+                isFeatureToggle = true,
                 onChange = function(value)
                     self.Data:SetValue(key, value)
                     self:RefreshTweak(key)

@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('frFR', {
     ['Nothing to redo'] = 'Rien à rétablir',
     ['Reset of %d settings'] = 'Réinitialisation de %d réglages',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = '« %s » a été modifié autrement entre-temps et reste donc tel quel.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = '« %s » n\'existe plus, il n\'y a donc rien à rétablir.',
     ['These settings on this page go back to their default (%d):'] = 'Ces réglages de cette page reviennent à leur valeur par défaut (%d) :',
     ['and %d more'] = 'et %d de plus',
     ['You can undo this.'] = 'Vous pourrez annuler.',

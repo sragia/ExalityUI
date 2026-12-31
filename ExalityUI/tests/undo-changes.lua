@@ -28,6 +28,11 @@ local function Field(name)
     end
 end
 
+-- Mecha.Click does not work for the Forever client
+local function Click(button)
+    button:GetScript('OnClick')(button, 'LeftButton')
+end
+
 local function PlayerWidth()
     return ufCore:GetValueForUnit('player', 'sizeWidth')
 end
@@ -46,12 +51,12 @@ test('undo and redo a slider', function()
     assertContains(history:GetUndoText(), 'Unit Frames > Player')
     assertContains(history:GetUndoText(), string.format('%d > %d', before + 40, before))
 
-    Mecha.Click(main.undoButton)
+    Click(main.undoButton)
     assertEquals(before, PlayerWidth())
     assertEquals(before, Field('sizeWidth').value)
     assertFalse(main.undoButton:IsEnabled())
 
-    Mecha.Click(main.redoButton)
+    Click(main.redoButton)
     assertEquals(before + 40, PlayerWidth())
     history:Undo()
 end)
@@ -78,7 +83,7 @@ test('undo opens the page of the setting', function()
     Field('sizeWidth'):SetValue('value', before + 40)
     fields:OpenPage('Minimap', 'clock')
     Mecha.AdvanceTime(0.5)
-    Mecha.Click(main.undoButton)
+    Click(main.undoButton)
     assertEquals('Unit Frames', controller:GetSelectedModuleName())
     assertEquals('player', fields.currTabID)
     assertEquals(before, PlayerWidth())
@@ -153,7 +158,7 @@ test('the mark follows the value and puts the setting back', function()
     assertFalse(mark ~= nil and mark:IsShown())
     Field('sizeWidth'):SetValue('value', default + 15)
     assertTrue(Field('sizeWidth').exuiMark:IsShown())
-    Mecha.Click(Field('sizeWidth').exuiMark)
+    Click(Field('sizeWidth').exuiMark)
     assertEquals(default, PlayerWidth())
     assertFalse(Field('sizeWidth').exuiMark:IsShown())
     history:Undo()
@@ -170,7 +175,7 @@ test('reset of a page lists the settings, leaves switches alone and is one step'
     history:Clear()
     local enabled = ufCore:GetValueForUnit('player', 'enable')
     assertTrue(main.resetPageButton:IsShown())
-    Mecha.Click(main.resetPageButton)
+    Click(main.resetPageButton)
     assertContains(history.dialog.bodyText, string.format('%d > ', width + 11))
     history.dialog.buttonConfigs[1].onClick()
 
@@ -247,4 +252,96 @@ test('undo brings every setting back', function()
     end
     assertTrue(count > 50)
     assertEquals('', table.concat(failed, ', '))
+end)
+
+local function Entry(name)
+    for _, entry in pairs(history.page.entries) do
+        if entry.node.name == name then
+            return entry
+        end
+    end
+end
+
+-- Runs fn and returns what it printed
+local function Printed(fn)
+    local lines, original = {}, EXUI.utils.printOut
+    EXUI.utils.printOut = function(text)
+        table.insert(lines, text)
+    end
+    fn()
+    EXUI.utils.printOut = original
+    return table.concat(lines, ' ')
+end
+
+test('the default of a nameplate setting does not follow the client setting', function()
+    local cvars = EXUI:GetModule('np-cvars')
+    local before = data:BuildDefaultProfile().nameplates
+    local old = {}
+    for key, spec in pairs(cvars.SPEC) do
+        old[key] = cvars:Read(key)
+        if spec.kind == 'number' and old[key] then
+            cvars:ApplyKey(key, old[key] + 1)
+        elseif spec.kind == 'bool' and old[key] ~= nil then
+            cvars:ApplyKey(key, not old[key])
+        end
+    end
+    local after = data:BuildDefaultProfile().nameplates
+    assertNotEquals(old.maxScale, cvars:Read('maxScale'))
+    for key, value in pairs(old) do
+        cvars:ApplyKey(key, value)
+    end
+    assertNotNil(before.maxScale)
+    for key in pairs(cvars.SPEC) do
+        assertEquals(before[key], after[key], key)
+    end
+end)
+
+test('settings outside the profile have no default', function()
+    Open('General')
+    for _, name in ipairs({ 'uiScale', 'optionsWindowScale', 'locale' }) do
+        assertNotNil(Entry(name))
+        assertNil(Entry(name).default)
+    end
+    assertNotNil(Entry('bottomVignette').default)
+end)
+
+test('feature switches have no default', function()
+    Open('General')
+    for _, entry in pairs(history.page.entries) do
+        if entry.node.name:find('^skin') then
+            assertNil(entry.default)
+        end
+    end
+    Open('Tweaks/Bugfixes')
+    assertNotNil(Entry('repair-notification'))
+    assertNil(Entry('repair-notification').default)
+end)
+
+test('the type of a resource display is not recorded', function()
+    local displayID = EXUI:GetModule('resource-displays-core'):CreateNewDisplay('Mana')
+    Open('Resource Displays', nil, displayID)
+    assertFalse(Entry('resourceType').undoable)
+end)
+
+test('undo for a deleted aura group, and for the display after a group was deleted', function()
+    local auraDisplays = EXUI:GetModule('aura-displays')
+    local displayID = auraDisplays:CreateNewDisplay()
+    local display = auraDisplays:GetDisplay(displayID)
+    local groupID = auraDisplays:AddGroup(displayID)
+
+    auraDisplays.currGroupID = groupID
+    Open('Aura Displays', 'container', displayID)
+    local enabled = Entry('enable').node.currentValue()
+    Field('enable').optionData.onChange(not enabled)
+    fields:OpenPage('Aura Displays', 'visual', displayID)
+    assertEquals(groupID, auraDisplays.currGroupID)
+    Field('showStacks').optionData.onChange(not Entry('showStacks').node.currentValue())
+    assertEquals(2, #history.steps)
+
+    auraDisplays:RemoveGroup(displayID, groupID)
+    fields:RefreshOptions()
+    assertContains(Printed(function() history:Undo() end), 'no longer exists')
+    assertEquals('', Printed(function() history:Undo() end))
+    assertEquals(enabled, Entry('enable').node.currentValue())
+    assertEquals(1, #display.groupOrder)
 end)

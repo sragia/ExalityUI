@@ -22,6 +22,7 @@ bagsOptions.GetOptions = function(self, mod)
             type = 'toggle',
             label = 'Show Bags',
             name = 'bags_enable',
+            isFeatureToggle = true,
             width = 100,
             currentValue = function() return db.bags.enable end,
             onChange = function(v)

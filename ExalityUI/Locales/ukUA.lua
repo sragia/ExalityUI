@@ -1401,6 +1401,7 @@ EXUI:RegisterLocale('ukUA', {
     ['Nothing to redo'] = 'Нічого повторювати',
     ['Reset of %d settings'] = 'Скидання налаштувань: %d',
     ['"%s" was changed in another way in the meantime, so it was left as it is.'] = 'Налаштування «%s» тим часом змінено інакше, тому воно лишилося як є.',
+    ['"%s" no longer exists, so there is nothing to change back.'] = 'Налаштування «%s» більше не існує, тому повертати нічого.',
     ['These settings on this page go back to their default (%d):'] = 'Ці налаштування на сторінці повернуться до типових значень (%d):',
     ['and %d more'] = 'і ще %d',
     ['You can undo this.'] = 'Це можна скасувати.',
