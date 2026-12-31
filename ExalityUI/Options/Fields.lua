@@ -1689,14 +1689,14 @@ optionsFields.SelectNewItem = function(self, itemID)
     self:SetItemID(itemID)
 end
 
--- The fill and handle are drawn above the bar's border, so they are inset to keep the border visible.
+-- The fill and handle are drawn above the bar's border, so they start inside it. The bottom line sits outside the bar.
 local function styleSliderLayout(range, handleX)
     local pixel = EXFrames:ScalePixels(1, range.bar)
     local x = EXFrames:ScalePixel(handleX, range.bar)
     range.exuiFill:SetPoint('TOPLEFT', pixel, -pixel)
-    range.exuiFill:SetPoint('BOTTOMRIGHT', 0, pixel)
+    range.exuiFill:SetPoint('BOTTOMRIGHT')
     range.sparkTex:SetPoint('TOPLEFT', range.bar, 'TOPLEFT', x, -pixel)
-    range.sparkTex:SetPoint('BOTTOMLEFT', range.bar, 'BOTTOMLEFT', x, pixel)
+    range.sparkTex:SetPoint('BOTTOMLEFT', range.bar, 'BOTTOMLEFT', x, 0)
     range.sparkTex:SetWidth(EXFrames:ScalePixels(SLIDER_HANDLE_PIXELS, range.bar))
 end
 
@@ -1706,9 +1706,11 @@ optionsFields.CreateRange = function()
         local fill = f.fillFrame:GetRegions()
         f.exuiFill = fill
         fill:ClearAllPoints()
-        fill:SetSnapToPixelGrid(true)
+        fill:SetSnapToPixelGrid(false)
         fill:SetTexelSnappingBias(0)
         EXUI:EnableNativeRounding(fill)
+        f.sparkTex:SetSnapToPixelGrid(false)
+        EXUI:EnableNativeRounding(f.sparkTex)
         fill:SetVertexColor(1, 1, 1, 1)
         fill:SetGradient('HORIZONTAL', SLIDER_FILL_START, SLIDER_FILL_END)
         f.sparkTex:SetVertexColor(unpack(SLIDER_HANDLE_COLOR))

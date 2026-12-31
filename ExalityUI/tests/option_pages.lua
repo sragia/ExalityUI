@@ -90,16 +90,17 @@ test('slider handle keeps its width after hovering', function()
     range:Destroy()
 end)
 
-test('slider fill and handle leave the border visible', function()
+test('slider fill and handle meet the border without covering it', function()
     local range = fields:CreateRange()
     range:SetParent(UIParent)
     range:SetPoint('CENTER')
     range:SetSize(200, 32)
     range:ApplySparkLayout(100)
-    assertTrue(range.exuiFill:GetTop() < range.bar:GetTop())
-    assertTrue(range.sparkTex:GetTop() < range.bar:GetTop())
-    assertTrue(range.sparkTex:GetBottom() > range.bar:GetBottom())
-    assertTrue(range.exuiFill:GetLeft() > range.bar:GetLeft())
-    assertTrue(range.exuiFill:GetBottom() > range.bar:GetBottom())
+    local border = range.bar.PPBorder
+    for _, texture in ipairs({ range.exuiFill, range.sparkTex }) do
+        assertTrue(math.abs(texture:GetTop() - border.Top:GetBottom()) < 0.01)
+        assertTrue(math.abs(texture:GetBottom() - border.Bottom:GetTop()) < 0.01)
+    end
+    assertTrue(math.abs(range.exuiFill:GetLeft() - border.Left:GetRight()) < 0.01)
     range:Destroy()
 end)
