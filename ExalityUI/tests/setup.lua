@@ -320,6 +320,11 @@ test('resource bars cover every class, one shows at a time', function()
     for _, entry in ipairs(apply:GetClassResources()) do
         assert(found[entry.resource] and #found[entry.resource].loadClasses > 0, entry.resource)
     end
+    if EXUI.IsRetail() then
+        assertEquals('Monk', found.Stagger.loadClasses[1])
+        assertEquals(EXUI:GetModule('cdm-data'):GetSpecName(268), found.Stagger.loadSpecs[1])
+        assertTrue(found.Stagger.loadSpecs[1] ~= found.Chi.loadSpecs[1])
+    end
 end)
 
 test('meters, info texts, nameplates and frame details are saved', function()

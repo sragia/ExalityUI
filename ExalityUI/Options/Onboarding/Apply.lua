@@ -22,12 +22,13 @@ local MAX_TARGET_BARS = 6
 local DARK_HEALTH = { r = 0.125, g = 0.125, b = 0.125, a = 1 }
 
 -- resource: Resource Display type, count: segments, keys: prefix of its size settings, nil for a plain bar, classes: names
--- of loadClasses, specs: spec IDs, nil for all
+-- of loadClasses, specs: spec IDs, nil for all, color: in the preview, nil for the class color
 local CLASS_RESOURCES = {
     { resource = 'Combo Points', count = 5, keys = 'comboPoints', classes = { ROGUE = 'Rogue', DRUID = 'Druid' },
         forever = true },
     { resource = 'Holy Power', count = 5, keys = 'hp', classes = { PALADIN = 'Paladin' } },
     { resource = 'Chi', count = 5, keys = 'chi', classes = { MONK = 'Monk' }, specs = { 269 } },
+    { resource = 'Stagger', count = 1, classes = { MONK = 'Monk' }, specs = { 268 }, color = { 0, 0.61, 0.09, 1 } },
     { resource = 'DK Runes', count = 6, keys = 'rune', classes = { DEATHKNIGHT = 'Death Knight' } },
     { resource = 'Soul Shards', count = 5, keys = 'ss', classes = { WARLOCK = 'Warlock' } },
     { resource = 'Essence', count = 5, keys = 'essence', classes = { EVOKER = 'Evoker' } },

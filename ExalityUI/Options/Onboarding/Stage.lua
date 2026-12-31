@@ -331,6 +331,10 @@ DRAW.resource = function(piece, look, data)
 end
 
 DRAW.points = function(piece, look, data)
+    if data.count == 1 then
+        drawCell(piece, look, 0, 0, data.width, data.height, { fill = look.pointColor, gradient = true, value = 0.45 })
+        return
+    end
     local gap = 3
     local width = (data.width - (data.count - 1) * gap) / data.count
     for index = 0, data.count - 1 do
