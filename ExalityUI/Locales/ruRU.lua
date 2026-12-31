@@ -341,6 +341,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Where It Sits'] = 'Где находится',
     ['Place on Screen'] = 'Место на экране',
     ['Move on Screen'] = 'Переместить на экране',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = 'Сейчас этого нет на экране. Возможно, это выключено, ждёт перезагрузки или предназначено для другой специализации. Место на маленьком экране всё равно можно выбрать.',
     ['Drag it where you want it'] = 'Перетащите туда, куда нужно',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = 'Или выберите место на маленьком экране и подправьте стрелками.',
     ['Inside: %s'] = 'Внутри: %s',

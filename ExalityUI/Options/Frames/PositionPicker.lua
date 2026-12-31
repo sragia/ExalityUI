@@ -43,6 +43,8 @@ local COLUMN_GAP = 16
 local TITLE_HEIGHT = 16
 local TEXT_LEFT = STAGE_WIDTH + NUDGE_SIZE * 3 + COLUMN_GAP * 2
 local DEFAULT_SCREEN_MARGIN = 10
+local DISABLED_TOOLTIP_WIDTH = 300
+local SPOT_TOLERANCE = 0.5 -- frames are snapped to pixels
 local REPEAT_DELAY, REPEAT_INTERVAL = 0.35, 0.05
 
 local SPOT_COLOR = { 1, 1, 1, 0.12 }
@@ -214,6 +216,12 @@ local function writeOffset(field, value)
     write(field, clamp(value, field.min or value, field.max or value))
 end
 
+-- An offset that is already outside of the slider's range can only come back, one step at a time.
+local function nudgeOffset(field, change)
+    local current = field.currentValue() or 0
+    write(field, clamp(current + change, math.min(field.min or -math.huge, current), math.max(field.max or math.huge, current)))
+end
+
 local function describeSpot(point, relativePoint)
     if point == relativePoint then
         return L['Inside: %s']:format(pointNames[point])
@@ -253,9 +261,9 @@ positionPicker.Init = function(self)
     self.pool = CreateFramePool('Frame', UIParent)
 end
 
-local function showTooltip(owner, text)
+local function showTooltip(owner, text, width)
     if not owner.Tooltip then
-        owner.Tooltip = EXFrames:GetFrame('tooltip'):Get({ text = text }, owner)
+        owner.Tooltip = EXFrames:GetFrame('tooltip'):Get({ text = text, width = width }, owner)
     end
     owner.Tooltip:SetText(text)
     owner.Tooltip:ShowTooltip()
@@ -455,6 +463,14 @@ local function configure(f)
 
     f.moveButton = EXFrames:GetFrame('simple-button'):Create(f)
     f.moveButton:SetPoint('TOPLEFT', f.Moved, 'BOTTOMLEFT', 0, -10)
+    f.moveButton:HookScript('OnEnter', function(self)
+        f:RefreshMoveButton()
+        if self.disabled then
+            showTooltip(self, L['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'],
+                DISABLED_TOOLTIP_WIDTH)
+        end
+    end)
+    f.moveButton:HookScript('OnLeave', hideTooltip)
 
     f.Refresh = function(self)
         local option = self.optionData
@@ -486,7 +502,8 @@ local function configure(f)
         local onSpot = false
         for _, spot in ipairs(self.screenArea.spots) do
             local spotX, spotY = self:GetScreenOffsets(spot.point)
-            local active = spot.point == point and point == relativePoint and spotX == x and spotY == y
+            local active = spot.point == point and point == relativePoint
+                and math.abs(spotX - x) < SPOT_TOLERANCE and math.abs(spotY - y) < SPOT_TOLERANCE
             spot:SetActive(active)
             onSpot = onSpot or active
         end
@@ -536,10 +553,10 @@ local function configure(f)
         local parts = self.optionData.parts
         local step = IsShiftKeyDown() and 10 or 1
         if x ~= 0 then
-            writeOffset(parts.x, (parts.x.currentValue() or 0) + x * step)
+            nudgeOffset(parts.x, x * step)
         end
         if y ~= 0 then
-            writeOffset(parts.y, (parts.y.currentValue() or 0) + y * step)
+            nudgeOffset(parts.y, y * step)
         end
         self:Refresh()
     end
@@ -555,6 +572,28 @@ local function configure(f)
         end
     end
 
+    f.RefreshMoveButton = function(self)
+        local screen = self.optionData.screen
+        local disabled = not editor:CanEditFrame(screen.frame())
+        local shown = self.moveButton.optionData
+        if shown and shown.screen == screen and shown.disabled == disabled then
+            return
+        end
+        self.moveButton:SetOptionData({
+            label = L['Move on Screen'],
+            screen = screen,
+            disabled = disabled,
+            color = disabled and EXFrames.Theme.backgroundLight or EXFrames.Theme.accent,
+            borderColor = disabled and EXFrames.Theme.border or EXFrames.Theme.accent,
+            hoverColor = EXFrames.Theme.accentLight,
+            onClick = function()
+                if not positionPicker:MoveOnScreen(screen.frame()) then
+                    self:RefreshMoveButton()
+                end
+            end,
+        })
+    end
+
     f.SetOptionData = function(self, option)
         self.optionData = option
         self.Label:SetText(option.label)
@@ -566,15 +605,7 @@ local function configure(f)
         if screen then
             self.Spot:SetText(L['Drag it where you want it'])
             self.Moved:SetText(L['Or pick a spot on the small screen, and use the arrows for the last bit.'])
-            self.moveButton:SetOptionData({
-                label = L['Move on Screen'],
-                color = EXFrames.Theme.accent,
-                borderColor = EXFrames.Theme.accent,
-                hoverColor = EXFrames.Theme.accentLight,
-                onClick = function()
-                    positionPicker:MoveOnScreen(screen.frame())
-                end,
-            })
+            self:RefreshMoveButton()
         end
         self:Refresh()
     end
@@ -599,17 +630,17 @@ positionPicker.Create = function(self)
 end
 
 --- Opens Edit Mode with the frame selected; the options come back when it closes.
+---@return boolean opened
 positionPicker.MoveOnScreen = function(self, frame)
+    if not editor:CanEditFrame(frame) then
+        return false
+    end
     if not editor:IsEditorEnabled() then
         optionsMain:ToggleEditMode()
     end
-    if not frame or not editor:IsEditorEnabled() then
-        return
+    if not editor:IsEditorEnabled() then
+        return false
     end
-    for _, entry in ipairs(editor:GetRegisteredFrameEntries()) do
-        if entry.frame == frame and entry.editorActive then
-            editor:SelectRegisteredFrame(frame)
-            return
-        end
-    end
+    editor:SelectRegisteredFrame(frame)
+    return true
 end

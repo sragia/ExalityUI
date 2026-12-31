@@ -860,6 +860,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Where It Sits'] = 'Kur tas atrodas',
     ['Place on Screen'] = 'Vieta ekrānā',
     ['Move on Screen'] = 'Pārvietot ekrānā',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = 'Šobrīd tas nav redzams ekrānā. Iespējams, tas ir izslēgts, gaida pārlādi vai ir paredzēts citai specializācijai. Vietu mazajā ekrānā vari izvēlēties tik un tā.',
     ['Drag it where you want it'] = 'Velc to, kur vēlies',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = 'Vai izvēlies vietu mazajā ekrānā un ar bultiņām pielāgo līdz galam.',
     ['Inside: %s'] = 'Iekšpusē: %s',

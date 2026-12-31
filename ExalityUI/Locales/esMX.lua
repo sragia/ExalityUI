@@ -341,6 +341,7 @@ EXUI:RegisterLocale('esMX', {
     ['Where It Sits'] = 'Dónde está',
     ['Place on Screen'] = 'Lugar en la pantalla',
     ['Move on Screen'] = 'Mover en la pantalla',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = 'Ahora mismo no está en tu pantalla. Puede estar desactivado, esperando una recarga o ser de otra especialización. Aun así puedes elegir un lugar en la pantalla pequeña.',
     ['Drag it where you want it'] = 'Arrástralo a donde quieras',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = 'O elige un lugar en la pantalla pequeña y usa las flechas para el último ajuste.',
     ['Inside: %s'] = 'Dentro: %s',

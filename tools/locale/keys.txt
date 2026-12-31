@@ -710,6 +710,7 @@ Is Active
 Is Missing
 Is Missing, Is Active And checks and effects the aura does not draw itself read from Blizzard's Cooldown Manager (Tracked Buffs, visibility Always in Edit Mode). Missing auras are added automatically when possible and take effect after a reload.
 It follows your class
+It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.
 Item
 Item Enchants
 Items Per Line

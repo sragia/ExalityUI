@@ -860,6 +860,7 @@ EXUI:RegisterLocale('trTR', {
     ['Where It Sits'] = 'Nerede duruyor',
     ['Place on Screen'] = 'Ekrandaki yeri',
     ['Move on Screen'] = 'Ekranda taşı',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = 'Şu anda ekranında değil. Kapalı olabilir, yeniden yükleme bekliyor olabilir ya da başka bir uzmanlık için yapılmış olabilir. Yine de küçük ekranda bir yer seçebilirsin.',
     ['Drag it where you want it'] = 'İstediğin yere sürükle',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = 'Ya da küçük ekranda bir yer seç ve son ayarı oklarla yap.',
     ['Inside: %s'] = 'İçeride: %s',

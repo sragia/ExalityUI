@@ -341,6 +341,7 @@ EXUI:RegisterLocale('koKR', {
     ['Where It Sits'] = '놓인 위치',
     ['Place on Screen'] = '화면에 배치',
     ['Move on Screen'] = '화면에서 이동',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = '지금은 화면에 없습니다. 꺼져 있거나, 다시 불러오기를 기다리고 있거나, 다른 전문화용일 수 있습니다. 작은 화면에서 위치를 고르는 것은 가능합니다.',
     ['Drag it where you want it'] = '원하는 곳으로 끌어다 놓으세요',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = '또는 작은 화면에서 위치를 고르고 화살표로 마무리하세요.',
     ['Inside: %s'] = '안쪽: %s',

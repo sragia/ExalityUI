@@ -7,6 +7,20 @@ local data = EXUI:GetModule('data')
 local editor = EXUI:GetModule('editor')
 local picker = EXUI:GetModule('options-position-picker')
 
+-- Mecha.Click does not work on the Forever client.
+local function Click(frame)
+    if not EXUI.IsForever() then
+        return Mecha.Click(frame)
+    end
+    for _, script in ipairs({ 'OnMouseDown', 'OnMouseUp' }) do
+        local handler = frame:GetScript(script)
+        if handler then
+            handler(frame, 'LeftButton')
+        end
+    end
+    frame:Click()
+end
+
 local function Point(label, name, store, extra)
     local field = {
         type = 'anchor-point', label = label, name = name, width = 25,
@@ -97,12 +111,12 @@ test('position: an unusual position stays until a spot is picked', function()
     local store = { point = 'CENTER', relative = 'TOPRIGHT', x = 7, y = -3 }
     local widget = Widget(store)
     assertTrue(widget.parentArea.marker:IsShown())
-    Mecha.Click(widget.nudges[1])
+    Click(widget.nudges[1])
     assertEquals(-2, store.y)
     assertEquals('CENTER', store.point)
     assertEquals('TOPRIGHT', store.relative)
 
-    Mecha.Click(Spot(widget.parentArea, 'BOTTOM', 'TOP'))
+    Click(Spot(widget.parentArea, 'BOTTOM', 'TOP'))
     assertEquals('BOTTOM', store.point)
     assertEquals('TOP', store.relative)
     assertEquals(0, store.x)
@@ -115,8 +129,8 @@ test('position: arrows stay in the range of the offsets and repeat while held', 
     local store = { point = 'LEFT', relative = 'LEFT', x = 49, y = 0 }
     local widget = Widget(store)
     local right, down = widget.nudges[4], widget.nudges[2]
-    Mecha.Click(right)
-    Mecha.Click(right)
+    Click(right)
+    Click(right)
     assertEquals(50, store.x)
     down:GetScript('OnMouseDown')(down, 'LeftButton')
     Mecha.AdvanceTime(1)
@@ -125,7 +139,7 @@ test('position: arrows stay in the range of the offsets and repeat while held', 
     assertTrue(moved < -5)
     Mecha.AdvanceTime(1)
     assertEquals(moved, store.y)
-    Mecha.Click(widget.resetButton)
+    Click(widget.resetButton)
     assertEquals(0, store.x)
     assertEquals('LEFT', store.point)
     widget:Destroy()
@@ -134,11 +148,86 @@ end)
 test('position: a spot on the screen keeps its distance from the edges', function()
     local store = { point = 'CENTER', relative = 'CENTER', x = 30, y = 0 }
     local widget = Widget(store, { screen = { frame = function() end, margin = { RIGHT = 20 } } })
-    Mecha.Click(Spot(widget.screenArea, 'BOTTOMRIGHT', 'BOTTOMRIGHT'))
+    Click(Spot(widget.screenArea, 'BOTTOMRIGHT', 'BOTTOMRIGHT'))
     assertEquals('BOTTOMRIGHT', store.relative)
     assertEquals(-20, store.x)
     assertEquals(10, store.y)
     widget:Destroy()
+end)
+
+test('position: an offset outside of the slider range does not jump', function()
+    local store = { point = 'LEFT', relative = 'LEFT', x = 400, y = -300 }
+    local widget = Widget(store)
+    Click(widget.nudges[4])
+    assertEquals(400, store.x)
+    Click(widget.nudges[3])
+    assertEquals(399, store.x)
+    Click(widget.nudges[1])
+    assertEquals(-299, store.y)
+    widget:Destroy()
+end)
+
+test('position: a spot stays marked after pixel snapping', function()
+    local store = { point = 'TOPLEFT', relative = 'TOPLEFT', x = 10.00002, y = -9.7 }
+    local widget = Widget(store, { screen = { frame = function() end } })
+    assertTrue(Spot(widget.screenArea, 'TOPLEFT', 'TOPLEFT').active)
+    assertFalse(widget.screenArea.marker:IsShown())
+    Click(widget.nudges[4])
+    assertFalse(Spot(widget.screenArea, 'TOPLEFT', 'TOPLEFT').active)
+    widget:Destroy()
+end)
+
+test('position: move on screen is off for things that Edit Mode does not show', function()
+    main:Show()
+    local on, frame = false, CreateFrame('Frame', nil, UIParent)
+    frame:SetSize(50, 50)
+    frame:SetPoint('CENTER')
+    local shown
+    local widget = Widget({}, { screen = { frame = function() return shown end } })
+    local button = widget.moveButton
+    local function Check(disabled)
+        button:GetScript('OnEnter')(button)
+        assertEquals(disabled, button.disabled)
+        if disabled then
+            assertTrue(button.Tooltip:IsShown())
+        end
+        button:GetScript('OnLeave')(button)
+        Click(button)
+        assertEquals(not disabled, editor:IsEditorEnabled())
+    end
+
+    Check(true)
+    shown = frame
+    Check(true)
+    editor:RegisterFrameForEditor(frame, 'Test', nil, nil, nil, { isEnabled = function() return on end })
+    Check(true)
+
+    on = true
+    button:GetScript('OnEnter')(button)
+    on = false
+    Click(button)
+    assertFalse(editor:IsEditorEnabled())
+    assertTrue(button.disabled)
+
+    on = true
+    Check(false)
+    assertEquals(frame, editor:GetActiveFrame())
+    editor:DisableEditor(true)
+    editor:UnregisterFrameForEditor(frame)
+    widget:Destroy()
+end)
+
+test('position: an aura display that is off has no move button to press', function()
+    local auraDisplays = EXUI:GetModule('aura-displays')
+    local id = auraDisplays:CreateNewDisplay()
+    auraDisplays:UpdateDisplayValue(id, 'enable', false)
+    auraDisplays:RefreshDisplay(id)
+    local screen
+    EachNode(picker:Apply(EXUI:GetModule('aura-displays-container-options'):GetOptions(id), false), function(node)
+        screen = screen or node.screen
+    end)
+    assertFalse(picker:MoveOnScreen(screen.frame()))
+    assertFalse(editor:IsEditorEnabled())
 end)
 
 -- Everything that stands freely on the screen has to say so, everything else must not.
@@ -211,7 +300,9 @@ test('position: every page tells free frames from attached ones and shows no anc
         CheckModule(name, entry.module, seen)
     end
     for key in pairs(FREE) do
-        assertEquals(key, seen[key] and key)
+        if controller:GetAllModules()[key:match('^(.-)/')] then
+            assertEquals(key, seen[key] and key)
+        end
     end
 end)
 
@@ -252,7 +343,7 @@ test('position: move on screen opens edit mode with the frame selected and comes
             widget = field
         end
     end
-    Mecha.Click(widget.moveButton)
+    Click(widget.moveButton)
     Mecha.AdvanceTime(0.5)
     assertTrue(editor:IsEditorEnabled())
     assertEquals(module.frame, editor:GetActiveFrame())

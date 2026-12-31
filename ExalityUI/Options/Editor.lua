@@ -673,6 +673,12 @@ editor.IsFrameRegistered = function(self, frame)
     return false
 end
 
+--- Whether Edit Mode shows the frame, so that it can be moved there.
+editor.CanEditFrame = function(self, frame)
+    local entry = frame and getEntryForFrame(frame)
+    return entry ~= nil and isEntryEnabled(entry)
+end
+
 editor.UpdateFrameLabel = function(self, frame, label)
     for _, f in ipairs(self.frames) do
         if f.frame == frame then

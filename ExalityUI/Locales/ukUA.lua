@@ -341,6 +341,7 @@ EXUI:RegisterLocale('ukUA', {
     ['Where It Sits'] = 'Де розташовано',
     ['Place on Screen'] = 'Місце на екрані',
     ['Move on Screen'] = 'Перемістити на екрані',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = 'Зараз цього немає на екрані. Можливо, це вимкнено, чекає на перезавантаження або призначено для іншої спеціалізації. Місце на маленькому екрані все одно можна вибрати.',
     ['Drag it where you want it'] = 'Перетягніть туди, куди потрібно',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = 'Або виберіть місце на маленькому екрані та підправте стрілками.',
     ['Inside: %s'] = 'Усередині: %s',

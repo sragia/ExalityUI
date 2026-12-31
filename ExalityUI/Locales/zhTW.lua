@@ -341,6 +341,7 @@ EXUI:RegisterLocale('zhTW', {
     ['Where It Sits'] = '所在位置',
     ['Place on Screen'] = '螢幕上的位置',
     ['Move on Screen'] = '在螢幕上移動',
+    ['It is not on your screen right now. It may be turned off, waiting for a reload, or made for another specialization. You can still pick a spot on the small screen.'] = '它現在不在螢幕上。可能已關閉、正在等待重新載入，或屬於其他專精。你仍然可以在小螢幕上選擇位置。',
     ['Drag it where you want it'] = '拖到你想要的地方',
     ['Or pick a spot on the small screen, and use the arrows for the last bit.'] = '也可以在小螢幕上選一個位置，再用箭頭微調。',
     ['Inside: %s'] = '內部：%s',
