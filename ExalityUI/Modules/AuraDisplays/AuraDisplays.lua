@@ -745,10 +745,10 @@ function auraDisplays:GetSectionTabs(itemId)
     end
     groupNav:EnsureGroupSelected(itemId)
     return {
-        { ID = 'container', label = 'Container' },
-        { ID = 'visual', label = 'Visual' },
+        { ID = 'container', label = 'General' },
+        { ID = 'visual', label = 'Appearance' },
         { ID = 'conditions', label = 'Conditions' },
-        { ID = 'load', label = 'Load' },
+        { ID = 'load', label = 'Who & Where' },
     }
 end
 

@@ -149,7 +149,7 @@ definitions.BARS = {
     },
     override = {
         id = 'override',
-        label = 'Override Bar',
+        label = 'Vehicle Bar',
         blizzardFrame = 'OverrideActionBar',
         barType = 'override',
         numButtons = 6,

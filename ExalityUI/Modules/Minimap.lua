@@ -991,7 +991,7 @@ minimap.GetSplitViewItems = function(self)
     local items = {
         { ID = '__buttonGeneral__',   label = 'General' },
         { ID = '__drawer__',           label = 'Button Drawer' },
-        { ID = '__addonCompartment__', label = 'Addon Compartment' },
+        { ID = '__addonCompartment__', label = 'Addon Menu Button' },
         { ID = '__blizzard__',         label = 'Blizzard Buttons' },
     }
     -- Saved entries are kept for addons that aren't loaded, only list registered ones
@@ -1395,7 +1395,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
             },
             {
                 type = 'range',
-                label = 'POI Scale',
+                label = 'Map Icon Size',
                 name = 'poiScale',
                 min = 0.5,
                 max = 2,
@@ -1581,7 +1581,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     max = 2,
                     step = 0.05,
                     depends = enabled,
-                    tooltip = { text = 'Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.' },
+                    tooltip = { text = 'Applies to addon buttons on the minimap, the mail icon and the button drawer.' },
                     currentValue = function()
                         return self:GetButtonScale()
                     end,
@@ -1694,7 +1694,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
             local fields = {
                 {
                     type = 'toggle',
-                    label = 'Show Addon Compartment',
+                    label = 'Show Addon Menu Button',
                     name = 'addonCompartmentShow',
                     depends = enabled,
                     currentValue = function() return self.Data:GetValue('addonCompartmentShow') end,
@@ -1749,7 +1749,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 if (key ~= 'missions') then
                     table.insert(fields, {
                         type = 'range',
-                        label = 'Orbit Angle',
+                        label = 'Place on the Map Edge',
                         name = 'blizz_angle_' .. key,
                         min = 0,
                         max = 360,
@@ -1812,7 +1812,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 },
                 {
                     type = 'range',
-                    label = 'Orbit Angle',
+                    label = 'Place on the Map Edge',
                     name = 'ldb_angle_' .. currItemID,
                     min = 0,
                     max = 360,

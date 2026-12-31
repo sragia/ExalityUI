@@ -23,19 +23,19 @@ local ORIENTATION = {
 }
 
 local GLOW_TYPES = {
-    libbuttonglow = 'LibButtonGlow (Default)',
-    button = 'LibCustomGlow: Action Button Glow',
-    pixel = 'LibCustomGlow: Pixel Glow',
-    autocast = 'LibCustomGlow: Autocast Shine',
-    proc = 'LibCustomGlow: Proc Glow',
-    ants = 'Marching Ants',
-    pandemic = 'Pandemic',
+    libbuttonglow = { label = 'Default' },
+    button = { label = 'Button Glow' },
+    pixel = { label = 'Moving Lines' },
+    autocast = { label = 'Sparkles' },
+    proc = { label = 'Bright Frame' },
+    ants = { label = 'Marching Ants' },
+    pandemic = { label = 'Pandemic' },
 }
 
 local TEXT_GROUPS = {
-    hotkey = { label = 'Hotkey Text' },
-    count = { label = 'Stack Text' },
-    macro = { label = 'Macro Text' },
+    hotkey = { label = 'Key Binding Text' },
+    count = { label = 'Item & Charge Count' },
+    macro = { label = 'Macro Name' },
     cooldown = { label = 'Cooldown Text' },
 }
 
@@ -118,7 +118,7 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey)
     if not isGlobal then
         table.insert(children, {
             type = 'toggle',
-            label = 'Use Global Settings',
+            label = 'Same as All Bars',
             name = textKey .. '_useGlobal',
             width = 100,
             currentValue = function()
@@ -320,7 +320,7 @@ globalOptions.GetOptions = function(self, mod, section)
         end
         local function noMasque() return not db.global.useMasque end
         return {
-            { type = 'title', label = 'Global Button Defaults', width = 100 },
+            { type = 'title', label = 'Defaults for All Bars', width = 100 },
             {
                 type = 'dropdown',
                 label = 'Default Visibility',
@@ -489,7 +489,7 @@ globalOptions.GetOptions = function(self, mod, section)
             { type = 'title', label = 'Glow', width = 100 },
             {
                 type = 'dropdown',
-                label = 'Action Proc Glow',
+                label = 'Glow When a Spell Lights Up',
                 name = 'global_glowType',
                 width = 50,
                 getOptions = function() return self:GetGlowTypeOptions() end,

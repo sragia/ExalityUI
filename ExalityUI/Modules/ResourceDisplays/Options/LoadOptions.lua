@@ -102,7 +102,7 @@ function loadOptions:GetOptions(displayID)
     local fields = {
         {
             type = 'toggle',
-            label = 'Enable Load Conditions',
+            label = 'Limit Who & Where',
             name = 'hasLoadConditions',
             width = 100,
             currentValue = function()
@@ -116,7 +116,7 @@ function loadOptions:GetOptions(displayID)
         },
         {
             type = 'edit-box',
-            label = 'Only Load On Player',
+            label = 'Only for These Characters',
             name = 'onlyLoadOnPlayer',
             width = 50,
             tooltip = {
@@ -135,7 +135,7 @@ function loadOptions:GetOptions(displayID)
         },
         {
             type = 'edit-box',
-            label = 'Dont Load On Player',
+            label = 'Not for These Characters',
             name = 'dontLoadOnPlayer',
             width = 50,
             tooltip = {

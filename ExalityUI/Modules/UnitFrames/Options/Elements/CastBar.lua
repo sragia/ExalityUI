@@ -211,7 +211,7 @@ castBar.GetOptions = function(self, unit)
         color({ name = 'castbarBackgroundBorderColor', label = 'Border Color' }),
         {
             type = 'toggle',
-            label = 'Override Bar Colors',
+            label = 'Use Own Colors',
             name = 'castbarOverrideColor',
             tooltip = { text = 'Use these instead of the Cast Bar colors in General > Colors.' },
             currentValue = function()

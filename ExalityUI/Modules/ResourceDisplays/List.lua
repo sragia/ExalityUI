@@ -621,7 +621,7 @@ function core:GetSectionTabs(itemId)
     return {
         { ID = 'general', label = 'General' },
         { ID = 'display', label = 'Display' },
-        { ID = 'load', label = 'Load' },
+        { ID = 'load', label = 'Who & Where' },
     }
 end
 

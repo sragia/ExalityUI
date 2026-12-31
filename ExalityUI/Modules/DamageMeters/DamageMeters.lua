@@ -146,7 +146,7 @@ function meters:RegisterStyleTarget()
                     end
                 end
             end
-            return shared
+            return shared, shared == nil
         end,
         set = function(styleID)
             local db = self:GetBaseDB()

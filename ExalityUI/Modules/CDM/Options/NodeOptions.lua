@@ -216,7 +216,7 @@ function nodeOptions:GetScopeFields(id)
     local fields = {
         {
             type = 'dropdown',
-            label = 'Scope',
+            label = 'Used By',
             name = 'scopeMode',
             width = 50,
             tooltip = { text = 'Who uses this. A group for all characters shares its look and position, while every class and specialization has its own items in it.' },
@@ -472,7 +472,7 @@ local function resourceDisplayFields(id, node)
             'The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger displays with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the display goes back to its own position.'),
     })
     if not next(options) then
-        append(fields, { B:Disclaimer('resourceDisplayNone', 'There are no Resource Displays yet. Create one under Resource Displays first.') })
+        append(fields, { B:Disclaimer('resourceDisplayNone', 'There are no resource bars yet. Create one under Class Resources first.') })
     elseif not displayID then
         append(fields, { B:Disclaimer('resourceDisplayPick', 'Pick the Resource Display to place here.') })
     elseif not exists then
@@ -978,7 +978,7 @@ local function textFields(id, listPath, index, text, nested)
     append(fields, row({
         B:Range(id, spec('fontSize', 'Font Size', 25), 6, 64, 1),
         B:Color(id, spec('color', 'Color', 25)),
-        B:Dropdown(id, spec('justify', 'Justify', 25), JUSTIFY),
+        B:Dropdown(id, spec('justify', 'Alignment', 25), JUSTIFY),
     }))
     append(fields, row({
         B:Font(id, spec('font', 'Font', 25)),
@@ -1180,7 +1180,7 @@ local function cooldownVisibilityFields(id, node)
     end
     local fields = row({
         B:Dropdown(id, { path = 'visibility.combat', label = 'Combat', width = 50 }, COMBAT),
-        B:Dropdown(id, { path = 'visibility.cooldownState', label = 'State', width = 50, refresh = true },
+        B:Dropdown(id, { path = 'visibility.cooldownState', label = 'Show When', width = 50, refresh = true },
             isSpell and STATE or ITEM_STATE),
     })
     append(fields, row({ hiddenAlphaField(id, 50) }))
@@ -1204,7 +1204,7 @@ local function auraVisibilityFields(id, node)
     local active = node.visibility.auraState == 'active'
     local fields = row({
         B:Dropdown(id, { path = 'visibility.combat', label = 'Combat', width = 50 }, COMBAT),
-        B:Dropdown(id, { path = 'visibility.auraState', label = 'State', width = 50, refresh = true, list = true },
+        B:Dropdown(id, { path = 'visibility.auraState', label = 'Show When', width = 50, refresh = true, list = true },
             AURA_STATE),
     })
     local second = { hiddenAlphaField(id, 50) }

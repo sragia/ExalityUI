@@ -18,6 +18,9 @@ becomes, so the whole group hides). CDM builder specs take it as `spec(..., { ad
   Dropdowns with `isFontDropdown = true` are hidden too: Styles > Fonts changes fonts everywhere, so per-element
   font faces are fine tuning. Font size and colour stay in Simple.
   Titles and fields without a `name` are never caught by the heuristic. Anchor points are never hidden.
+- `ADVANCED_NAMES` in `ExalityUI/Options/PlainWords.lua` lists further field names (Lua patterns, whole name) that only
+  fine tuners need: spark, tapped, co-tank and classification colors, overlap markers, pet / guardian / totem
+  nameplates and so on. A name ending in `Gradient` follows the name without it.
 - `depends` and `advanced` are independent: a field shows only when its `depends` returns true and it is not hidden
   by Simple mode.
 - To hide everything after a feature toggle while it is off, use `optionsFields:DependOn(fields, isOn)` (copies the
@@ -25,29 +28,44 @@ becomes, so the whole group hides). CDM builder specs take it as `spec(..., { ad
   Unit Frames and Nameplates do this automatically for pages whose first field is an element Enable toggle
   (`isElementToggle = true`, set by `uf-options-generic-enable` and `helpers.ElementToggle`).
 
+## Words
+
+Labels should make sense to a player who never set up an addon. In order of preference: use a plain word for
+everybody, explain the word, or hide the setting in Simple mode.
+
+- `EXPLAINED` in `PlainWords.lua` maps an English label to a one sentence tooltip. It is used for every field with that
+  label and no `tooltip` of its own, and as the info icon of a group with that title. Leave obvious labels out.
+- `ExalityUI/Options/Catalog.lua` holds the sidebar: headings, order, display name (`label`) and tooltip of each module.
+  Module names (`GetName`) are keys for saved data, exports and `SetSelectedModule`, so never rename those. Show a
+  module name with `optionsController:GetDisplayName(name)`. The old name stays in the sidebar tooltip.
+- A renamed label is a new locale key: move the translation in every file under `Locales`.
+
 ## What Simple mode hides, per module
+
+`ADVANCED_NAMES` is not repeated in the table. Module names below are the keys, see `Catalog.lua` for the shown names.
 
 Collected by walking every options page in wowless with the default profile (Retail). Aura Displays, Data Brokers and
 the Unit Frame / Nameplate aura and custom text editors have no items on a new profile, so they come from reading the
 code. Cooldown Manager and Resource Displays were walked in wowless with a group holding one item per source type
 (and a bar item), and one display per resource type.
 
-Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow setting (toggle, X/Y, colour), border Thickness, Reverse Fill and glow/orbit angles (Minimap button Orbit Angle keeps `advanced = false`, those buttons can't be dragged). The table lists the rest.
+Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow setting (toggle, X/Y, colour), border Thickness, Reverse Fill and glow/orbit angles (Minimap button Place on the Map Edge keeps `advanced = false`, those buttons can't be dragged). The table lists the rest.
 
 | Module | Hidden by heuristic | Hidden by explicit `advanced = true` |
 | --- | --- | --- |
-| Action Bars | X/Y offsets (bar position and hotkey/count/macro/cooldown text offsets); Frame Strata; Frame Level, Glow Frame Level; Horizontal/Vertical Padding; Icon Zoom; Glow Frequency | Hide Cooldown Charge; Pixel Lines/Length/Border; Autocast Particles/Scale; Proc Duration, Proc Start Animation |
-| Aura Displays | Screen Position and text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap (`barIconGap`); Padding Left/Right/Top/Bottom; Item Enchant spacing/gap; Icon Zoom | - |
+| Action Bars | X/Y offsets (bar position and hotkey/count/macro/cooldown text offsets); Frame Strata; Frame Level, Glow Frame Level; Horizontal/Vertical Padding; Icon Zoom; Glow Frequency | Hide Cooldown Charge; Pixel Lines/Length/Border; Autocast Particles/Scale; Proc Duration, Proc Start Animation; Paging |
+| Aura Displays | Screen Position and text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap (`barIconGap`); Padding Left/Right/Top/Bottom; Item Enchant spacing/gap; Icon Zoom | Aura Flags; filters without an entry in `FILTER_TOKEN_LABELS` (same in both aura editors) |
 | Bags | Frame Strata (bags and bank) | Spacing, Bank Spacing |
 | Cooldown Manager | group and free item X/Y Offset; Frame Strata; Frame Level; group Horizontal/Vertical Spacing (`layout.spacingX/Y`); icon Zoom; bar icon Gap and Zoom; text X/Y Offset | text Update Every (sec), Icon Alpha When Missing (`advanced = false`: Text Position rule X/Y Offset) |
 | Chat | X/Y Offset | - |
 | Custom Windows | Loot roll frames X/Y Offset | Hide After Finished (sec) |
 | Damage Meters | window, icon and text X/Y offsets; text Shadow X/Y; Frame Strata; Frame Level; icon Zoom | Update Interval |
 | Data Brokers | X/Y Offset, text X/Y offsets | - |
-| General, Styles | nothing (Styles margins and Fonts > To use `advanced = false`) | Styles Target Glow group |
+| General | nothing | - |
+| Styles | nothing (Fonts > To uses `advanced = false`) | the pages of single styles: Simple mode shows one gallery page (`galleryFields` in `Styles/Options.lua`) instead of mask files, margins, glow and usage. Fonts and Bar Textures hide From and Current Usage |
 | M+ Timer | X/Y Offset; Frame Strata; Frame Level | Also use previous key level (-1) |
-| Minimap | X/Y offsets (minimap, clock, coordinates, difficulty, zone, drawer, addon compartment); text Shadow X/Y | - |
-| Nameplates | text and cast bar text X/Y offsets, cast bar Y Offset, raid target X/Y; raid target Frame Strata / Frame Level; Name Max Width %; absorb textures; Overlap H/V, Occluded Alpha; Interrupted Hold Duration; Lighten Amount; Dim Alpha | Cast Bar Spark Width, Target Behind Distance |
+| Minimap | X/Y offsets (minimap, clock, coordinates, difficulty, zone, drawer, addon menu button); text Shadow X/Y | - |
+| Nameplates | text and cast bar text X/Y offsets, cast bar Y Offset, raid target X/Y; raid target Frame Strata / Frame Level; Name Max Width %; absorb textures; Overlap H/V, Opacity Behind Walls; Interrupted Hold Duration; Lighten Amount; Faded Opacity | Cast Bar Spark Width, Target Behind Distance |
 | Nameplates aura editor | text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap; Padding; Icon Zoom | - (`advanced = false`: position on nameplate X/Y) |
 | Nameplates custom texts | X/Y Offset | - |
 | Notifications | X/Y Offset; Frame Strata; Frame Level; Icon Zoom; icon shadow | Spacing |
@@ -55,7 +73,7 @@ Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow
 | Raid Tools | X/Y offsets for each tool; text Shadow X/Y; Frame Strata; Frame Level | - |
 | Resource Displays | X/Y Offset; Frame Strata; Frame Level; text, rune and essence text X/Y Offset; text Shadow X/Y | - |
 | Tweaks/Bugfixes | Flight Timer Frame Strata / Frame Level | - |
-| Unit Frames | frame position X/Y, cast bar X/Y, text and indicator X/Y offsets; Frame Strata; Frame Level (frame, texts, indicators); Name Max Width %; absorb textures | detached cast bar X/Y Offset (`castbarXOffUIParent`, `castbarYOffUIParent` were missed by the heuristic), Empowered Stage Width, Spark Width (`advanced = false`: raid Spacing X/Y, to match party/arena/boss Spacing) |
+| Unit Frames | frame position X/Y, cast bar X/Y, text and indicator X/Y offsets; Frame Strata; Frame Level (frame, texts, indicators); Name Max Width %; absorb textures | detached cast bar X/Y Offset (`castbarXOffUIParent`, `castbarYOffUIParent` were missed by the heuristic), Empowered Stage Width, Spark Width, the Textures, Bar Fill and Shields groups under Only for This Frame (`advanced = false`: raid Spacing X/Y, to match party/arena/boss Spacing) |
 | Unit Frames aura editor | text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap; Padding; Icon Zoom; glow Min/Max Alpha | Hide When Unit Not Visible, glow Blend, glow Pulse Interval (`advanced = false`: position on unit frame X/Y) |
 | Unit Frames custom texts | X/Y Offset; Frame Level | - |
 | XP Bar | X/Y Offset; text Shadow X/Y; Frame Strata; Frame Level | - |

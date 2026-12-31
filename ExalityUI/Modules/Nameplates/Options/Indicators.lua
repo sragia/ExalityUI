@@ -11,7 +11,7 @@ function indicators:GetMenu()
     return {
         {
             id = 'raidtarget',
-            name = 'Raid Target',
+            name = 'Raid Marker',
             options = function()
                 local fields = {
                     helpers.ElementToggle('raidTargetIndicatorEnable'),
@@ -47,7 +47,7 @@ function indicators:GetMenu()
             id = 'targethighlight',
             name = 'Target',
             options = function()
-                local dimAlpha = helpers.Range('Dim Alpha', 'targetHighlightDimAlpha', 0.1, 1, 0.05, 25)
+                local dimAlpha = helpers.Range('Faded Opacity', 'targetHighlightDimAlpha', 0.1, 1, 0.05, 25)
                 dimAlpha.depends = function()
                     return helpers.Get('targetHighlightDimOthers')
                 end
@@ -61,7 +61,7 @@ function indicators:GetMenu()
                         }
                     end, 50),
                     helpers.Color('Color', 'targetHighlightColor', 25),
-                    helpers.Toggle('Dim Others', 'targetHighlightDimOthers', 50),
+                    helpers.Toggle('Fade Other Enemies', 'targetHighlightDimOthers', 50),
                     dimAlpha,
                 }
             end,

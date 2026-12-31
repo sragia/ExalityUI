@@ -35,9 +35,9 @@ local COLOR_KEYS = {
 }
 
 local TEXTS = {
-    { prefix = 'container', label = 'Container Title' },
+    { prefix = 'container', label = 'Main Title' },
     { prefix = 'moduleHeader', label = 'Category Header' },
-    { prefix = 'blockHeader', label = 'Block Title' },
+    { prefix = 'blockHeader', label = 'Quest Title' },
     { prefix = 'line', label = 'Objective Line' },
 }
 
@@ -201,7 +201,7 @@ function styleOptions:GetOptions()
     EXUI.utils.append(options, {
         {
             type = 'color-picker',
-            label = 'Super-Track Highlight',
+            label = 'Tracked Quest Highlight',
             name = 'superTrackColor',
             depends = enabled,
             currentValue = function()

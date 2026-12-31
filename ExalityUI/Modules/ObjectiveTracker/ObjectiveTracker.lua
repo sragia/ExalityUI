@@ -53,10 +53,6 @@ objectiveTracker.GetName = function(self)
     return 'Objective Tracker'
 end
 
-objectiveTracker.GetCategory = function(self)
-    return 'Quality of Life'
-end
-
 objectiveTracker.GetOrder = function(self)
     return 30
 end

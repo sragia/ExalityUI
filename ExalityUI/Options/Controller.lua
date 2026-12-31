@@ -21,6 +21,11 @@ optionsController.GetSelectedModuleName = function(self)
     return self.selectedModule
 end
 
+---The name players see in the sidebar and titles.
+optionsController.GetDisplayName = function(self, moduleName)
+    return EXUI:GetModule('options-catalog'):GetLabel(moduleName)
+end
+
 optionsController.SetSelectedModule = function(self, moduleName)
     self:SetValue('selectedModule', moduleName)
 end
@@ -57,7 +62,6 @@ optionsController.GetProfileExportModules = function(self)
                 id = spec.id,
                 name = mod:GetName(),
                 keys = spec.keys,
-                category = mod.GetCategory and mod:GetCategory() or nil,
             })
         end
     end

@@ -116,7 +116,7 @@ generalModule.GetOptions = function(self)
                 type = 'row',
                 children = {
                     {
-                        label = 'Options Window Scale',
+                        label = 'Size of This Window',
                         name = 'optionsWindowScale',
                         type = 'range',
                         min = 0.6,
@@ -143,7 +143,7 @@ generalModule.GetOptions = function(self)
         expanded = true,
         children = {
             {
-                label = 'Add Bottom Vignette',
+                label = 'Darken the Bottom of the Screen',
                 name = 'bottomVignette',
                 tooltip = { text = 'Adds a dark gradient along the bottom of the screen, behind the interface.' },
                 type = 'toggle',

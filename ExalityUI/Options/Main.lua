@@ -155,9 +155,9 @@ optionsMain.UpdateNavToggleLayout = function(self)
     self:UpdateNavToggleIcon()
 end
 
-optionsMain.SetPageTitle = function(self, title)
+optionsMain.SetPageTitle = function(self, moduleName)
     if self.window then
-        self.window:SetTitle(title and L[title] or '')
+        self.window:SetTitle(moduleName and optionsController:GetDisplayName(moduleName) or '')
     end
 end
 
@@ -401,7 +401,7 @@ optionsMain.CreateWindow = function(self)
 
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = LAYOUT.window,
-        title = L[optionsController:GetSelectedModuleName() or 'General'],
+        title = optionsController:GetDisplayName(optionsController:GetSelectedModuleName()),
         versionBottom = true,
         onVersionClick = function()
             changelog:Show()
@@ -460,12 +460,6 @@ optionsMain.CreateWindow = function(self)
         label = L['Setup'],
         onClick = function()
             EXUI:GetModule('onboarding'):Show()
-        end,
-    })
-    window:AddFooterLink({
-        label = L['Styles'],
-        onClick = function()
-            EXUI:GetModule('styles-options'):Open()
         end,
     })
     self:CreateModeToggle(window)

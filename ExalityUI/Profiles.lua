@@ -896,7 +896,7 @@ profiles.GetModuleDialog = function(self)
         local checkbox = EXFrames:GetFrame('checkbox'):Create()
         checkbox:SetParent(content)
         checkbox:SetOptionData({
-            label = L[mod.name],
+            label = EXUI:GetModule('options-catalog'):GetLabel(mod.name),
             onChange = function(value)
                 dialog.selected[mod.id] = value
                 setCheckboxValue(selectAll, self:AreAllModulesSelected())

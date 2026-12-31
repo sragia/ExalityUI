@@ -63,7 +63,7 @@ function friendly:GetMenu()
         },
         {
             id = 'hitbox',
-            name = 'Hit Box',
+            name = 'Clickable Area',
             options = function()
                 return {
                     helpers.Range('Width', 'friendlyHitWidth', 1, 400, 1, 50),

@@ -154,7 +154,8 @@ end
 
 local targets = {}
 
--- def: label, order, get() returning the style ID in use, set(styleID)
+-- def: label, order, get() returning the style ID in use (nil when mixed) and true when there is nothing to style
+-- yet, set(styleID)
 styles.RegisterTarget = function(self, id, def)
     def.id = id
     targets[id] = def

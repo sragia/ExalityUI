@@ -63,7 +63,7 @@ function general:GetMenu()
                             EXUI:GetModule('styles-options'):Open()
                         end,
                     },
-                    helpers.TextureDropdown('Status Bar Texture', 'statusBarTexture', 50),
+                    helpers.TextureDropdown('Bar Texture', 'statusBarTexture', 50),
                     { type = 'title', label = 'Border', width = 100, size = 18 },
                     helpers.Color('Color', 'borderColor', 25),
                     helpers.Range('Thickness', 'borderThickness', 0, 4, 1, 25),

@@ -193,7 +193,7 @@ function cdm:OfferHideBlizzard()
                 color = EXFrames.Theme.faded,
             },
         })
-        dialog:SetTitle(L['Hide Cooldown Manager'])
+        dialog:SetTitle(L['Hide Blizzard\'s Cooldown Manager'])
         dialog:SetText(L['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'])
         self.hideBlizzardDialog = dialog
     end
@@ -686,13 +686,13 @@ function cdm:GetSectionTabs(id)
             { ID = 'layout', label = 'Layout' },
             { ID = 'appearance', label = 'Appearance' },
             { ID = 'texts', label = 'Texts' },
-            { ID = 'load', label = 'Load' },
+            { ID = 'load', label = 'Who & Where' },
         }
     end
     if node.source.type == 'resourceDisplay' then
         return {
             { ID = 'general', label = 'General' },
-            { ID = 'load', label = 'Load' },
+            { ID = 'load', label = 'Who & Where' },
         }
     end
     local tabs = {
@@ -708,7 +708,7 @@ function cdm:GetSectionTabs(id)
         label = 'Conditions',
         contextMenuItems = conditionCopyMenu(function() return id end),
     }
-    tabs[#tabs + 1] = { ID = 'load', label = 'Load' }
+    tabs[#tabs + 1] = { ID = 'load', label = 'Who & Where' }
     return tabs
 end
 

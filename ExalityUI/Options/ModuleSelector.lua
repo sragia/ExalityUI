@@ -9,6 +9,9 @@ local L = EXUI.L
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
+---@class EXUIOptionsCatalog
+local catalog = EXUI:GetModule('options-catalog')
+
 ---@class EXUIOptionsNavIcons
 local navIcons = EXUI:GetModule('options-nav-icons')
 
@@ -31,16 +34,10 @@ optionsModuleSelector.flyoutItems = nil
 optionsModuleSelector.flyoutAnchor = nil
 optionsModuleSelector.flyoutClickCatcher = nil
 
-local categoryItems = {
-    {
-        name = 'Quality of Life',
-        order = 80
-    }
-}
-
 local COMPACT_GAP = 3
-local ITEM_GAP = 3
-local CATEGORY_TOP_GAP = 14
+local ITEM_HEIGHT = 26
+local ITEM_GAP = 2
+local CATEGORY_TOP_GAP = 10
 local CATEGORY_AFTER_GAP = 2
 local CATEGORY_HEADER_HEIGHT = 16
 local CATEGORY_TITLE_BLEND = 0.42
@@ -73,7 +70,7 @@ local function CreateCategoryHeader(parent, name)
     text:SetTextColor(unpack(CategoryTitleColor()))
     text:SetPoint('LEFT', LABEL_LEFT, 0)
     text:SetJustifyH('LEFT')
-    text:SetText(L[name])
+    text:SetText(name)
     header.label = text
 
     return header
@@ -107,6 +104,38 @@ local function CreateOffIcon(item)
     icon:SetPoint('RIGHT', -6, 0)
     icon:SetAlpha(OFF_ICON_ALPHA)
     return icon
+end
+
+-- The item's own tooltip only repeats its label in the compact sidebar.
+local function AddItemTooltip(item)
+    item.tooltipText = nil
+    if item.exuiTooltip then
+        return
+    end
+    item.exuiTooltip = true
+    item.main:HookScript('OnEnter', function(button)
+        local name = item._navModule and item._navModule.name
+        local description, formerName = catalog:GetTooltip(name)
+        if not description then
+            return
+        end
+        GameTooltip:SetOwner(button, 'ANCHOR_RIGHT', 4, -ITEM_HEIGHT)
+        GameTooltip:SetText(catalog:GetLabel(name), 1, 1, 1)
+        GameTooltip:AddLine(description, nil, nil, nil, true)
+        if formerName then
+            local muted = EXFrames.Theme.textMuted
+            GameTooltip:AddLine(formerName, muted[1], muted[2], muted[3], true)
+        end
+        GameTooltip:Show()
+    end)
+    item.main:HookScript('OnLeave', function()
+        GameTooltip:Hide()
+    end)
+end
+
+local function ApplyItemHeight(item)
+    item:SetHeight(ITEM_HEIGHT)
+    item.main:SetHeight(ITEM_HEIGHT)
 end
 
 optionsModuleSelector.Init = function(self)
@@ -313,8 +342,10 @@ end
 optionsModuleSelector.ConfigureItem = function(self, item, module)
     item._navModule = module
     item:SetIcon(navIcons:Get(module.name, module.data))
-    item:SetText(L[module.name])
+    item:SetText(catalog:GetLabel(module.name))
     item:SetLabelInset(LABEL_LEFT)
+    AddItemTooltip(item)
+    ApplyItemHeight(item)
     item:SetExpandable(false)
     item:SetOnClick(module.onClick)
     item:SetData(module.data)
@@ -324,6 +355,7 @@ end
 optionsModuleSelector.RestoreExpandedItem = function(self, item, module)
     item:SetOnClick(nil)
     item:SetExpandable(false)
+    ApplyItemHeight(item)
     item:SetOnClick(module.onClick)
     item:SetData(module.data)
     item:SetSelected(optionsController.selectedModule)
@@ -372,21 +404,25 @@ optionsModuleSelector.SetCompactMode = function(self, compact)
 end
 
 optionsModuleSelector.BuildNavList = function(self)
-    local tree = self:BuildTree()
+    local modules = optionsController:GetAllModules()
     local list = {}
-
-    for _, node in EXUI.utils.spairs(tree, function(t, a, b) return t[a].order < t[b].order end) do
-        if (node.subMenu and #node.subMenu > 0) then
-            table.insert(list, { kind = 'category', name = node.name })
-            table.sort(node.subMenu, function(a, b) return a.order < b.order end)
-            for _, sub in ipairs(node.subMenu) do
-                table.insert(list, { kind = 'item', module = sub })
-            end
-        elseif (node.data) then
-            table.insert(list, { kind = 'item', module = node })
+    for _, group in ipairs(catalog:GetGroups(modules)) do
+        if group.label then
+            table.insert(list, { kind = 'category', name = group.label })
+        end
+        for _, name in ipairs(group.modules) do
+            table.insert(list, {
+                kind = 'item',
+                module = {
+                    name = name,
+                    data = modules[name].module,
+                    onClick = function(item)
+                        optionsController:SetSelectedModule(item.data:GetName())
+                    end,
+                },
+            })
         end
     end
-
     return list
 end
 
@@ -412,46 +448,4 @@ optionsModuleSelector.Populate = function(self)
     end
 
     self:Relayout()
-end
-
-optionsModuleSelector.BuildTree = function(self)
-    local tree = {}
-    for _, category in pairs(categoryItems) do
-        tree[category.name] = {
-            order = category.order,
-            name = category.name,
-            subMenu = {}
-        }
-    end
-    local modules = optionsController:GetAllModules()
-    for _, module in pairs(modules) do
-        if (module.module.hideFromMenu) then
-            -- Opened from elsewhere, e.g. a footer link
-        elseif (module.module.GetCategory) then
-            local category = module.module:GetCategory()
-            if (tree[category]) then
-                table.insert(tree[category].subMenu, {
-                    order = module.module:GetOrder(),
-                    name = module.module:GetName(),
-                    isExpandable = false,
-                    data = module.module,
-                    onClick = function(self)
-                        optionsController:SetSelectedModule(self.data:GetName())
-                    end
-                })
-            end
-        else
-            tree[module.module:GetName()] = {
-                order = module.module:GetOrder(),
-                name = module.module:GetName(),
-                isExpandable = false,
-                data = module.module,
-                onClick = function(self)
-                    optionsController:SetSelectedModule(self.data:GetName())
-                end
-            }
-        end
-    end
-
-    return tree
 end

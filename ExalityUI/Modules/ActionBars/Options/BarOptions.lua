@@ -273,7 +273,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
                 return bar.states.enabled ~= false
             end
             appendFields(fields, {
-                { type = 'title', label = 'Paging', width = 100, expanded = false },
+                { type = 'title', label = 'Paging', width = 100, expanded = false, advanced = true },
                 {
                     type = 'toggle',
                     label = 'Enable State Paging',
@@ -390,7 +390,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
             { type = 'title', label = 'Size', width = 100 },
             {
                 type = 'toggle',
-                label = 'Use Global Size',
+                label = 'Same as All Bars',
                 name = 'useGlobalSize',
                 width = 100,
                 currentValue = function() return bar.useGlobalSize ~= false end,
@@ -437,7 +437,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
             { type = 'title', label = 'Style', width = 100 },
             {
                 type = 'toggle',
-                label = 'Use Global Style',
+                label = 'Same as All Bars',
                 name = 'useGlobalStyle',
                 width = 100,
                 currentValue = function() return bar.useGlobalStyle ~= false end,
@@ -469,7 +469,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
             { type = 'title', label = 'Appearance', width = 100 },
             {
                 type = 'toggle',
-                label = 'Use Global Appearance',
+                label = 'Same as All Bars',
                 name = 'useGlobalAppearance',
                 width = 100,
                 currentValue = function() return bar.useGlobalAppearance ~= false end,

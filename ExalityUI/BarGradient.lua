@@ -226,7 +226,7 @@ barGradient.FillFields = function(self, prefix, get, set, opts)
     return {
         {
             type = 'dropdown',
-            label = opts.label or 'Fill',
+            label = opts.label or 'Bar Fill',
             name = prefix .. 'GradientMode',
             width = width,
             depends = depends,

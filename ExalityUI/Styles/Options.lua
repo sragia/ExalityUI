@@ -22,7 +22,6 @@ local mediaOptions = EXUI:GetModule('styles-media-options')
 local stylesOptions = EXUI:GetModule('styles-options')
 
 stylesOptions.NAME = 'Styles'
-stylesOptions.hideFromMenu = true
 stylesOptions.useSplitView = true
 stylesOptions.splitViewItemStyle = 'advanced'
 stylesOptions.useInnerTabs = true
@@ -31,6 +30,10 @@ local PREVIEW_ICON = 136081
 local MISSING_ICON = 134400
 local GUIDE_ICON_COLOR = { 0.2, 0.4, 0.75, 1 }
 local LIST_BORDER_COLOR = { 0.85, 0.85, 0.85, 1 }
+local EVERYWHERE_COLOR = { 25 / 255, 120 / 255, 0, 1 }
+
+-- Simple mode has one gallery page in place of a page per style.
+local GALLERY_ID = 'shapes'
 
 -- Edit boxes report every keystroke, styles are re-applied once typing stops.
 local applyTimer
@@ -53,7 +56,7 @@ local function selectStyle(id)
 end
 
 stylesOptions.Init = function(self)
-    self.splitViewExtraButton = {
+    local createButton = {
         actions = {
             {
                 icon = 'plus',
@@ -72,6 +75,9 @@ stylesOptions.Init = function(self)
             },
         },
     }
+    self.splitViewExtraButton = function()
+        return optionsFields:IsAdvancedMode() and createButton or nil
+    end
     optionsController:RegisterModule(self)
 end
 
@@ -151,13 +157,145 @@ local function usageText(styleID)
     end
     for _, target in ipairs(styles:GetTargets()) do
         if target.get() == styleID then
-            table.insert(used, target.label)
+            table.insert(used, L[target.label])
         end
     end
     return table.concat(used, ', ')
 end
 
+-- Places that have something to style. New items take the default style.
+local function galleryPlaces()
+    local places = {}
+    for _, target in ipairs(styles:GetTargets()) do
+        local _, isEmpty = target.get()
+        if not isEmpty then
+            table.insert(places, target)
+        end
+    end
+    return places
+end
+
+-- Shapes a player can pick in the gallery, own styles after the ones that come with the addon.
+local function galleryShapes()
+    local shapes = {
+        { id = styles.NONE, label = L['Square'] },
+        { id = 'round-4', label = L['Slightly rounded'] },
+        { id = 'round-6', label = L['Rounded'] },
+        { id = 'round-10', label = L['Very rounded'] },
+        { id = 'cut-4', label = L['Slightly cut corners'] },
+        { id = 'cut-6', label = L['Cut corners'] },
+        { id = 'cut-10', label = L['Strongly cut corners'] },
+    }
+    for _, style in ipairs(styles:List()) do
+        if not style.builtin then
+            table.insert(shapes, { id = style.id, label = style.name })
+        end
+    end
+    local targets = galleryPlaces()
+    for _, shape in ipairs(shapes) do
+        local count = 0
+        for _, target in ipairs(targets) do
+            if target.get() == shape.id then
+                count = count + 1
+            end
+        end
+        if count == #targets then
+            shape.note = L['Used everywhere']
+        elseif count > 0 then
+            shape.note = string.format(L['Used in %d of %d places'], count, #targets)
+        end
+    end
+    return shapes
+end
+
+local function gallerySelection()
+    local selected = stylesOptions.gallerySelection
+    if selected == styles.NONE or styles:IsStyle(selected) then
+        return selected
+    end
+    return styles:GetShared() or styles:GetDefaultForNew() or styles.NONE
+end
+
+local function galleryFields()
+    local selected = gallerySelection()
+    local fields = {
+        { type = 'title', label = 'Shape', width = 100, size = 18 },
+        {
+            type = 'description',
+            label = 'Pick the corners you like, then use them everywhere or only in some places.',
+            width = 100,
+        },
+        {
+            type = 'style-gallery',
+            name = 'style-gallery',
+            width = 100,
+            getStyles = galleryShapes,
+            currentValue = gallerySelection,
+            onChange = function(id)
+                stylesOptions.gallerySelection = id
+                optionsFields:RefreshOptions()
+            end,
+        },
+        {
+            type = 'button',
+            label = 'Use This Shape Everywhere',
+            name = 'style-everywhere',
+            width = 50,
+            color = EVERYWHERE_COLOR,
+            onClick = function()
+                for _, target in ipairs(styles:GetTargets()) do
+                    target.set(selected)
+                end
+                styles:SetDefaultForNew(selected ~= styles.NONE and selected or nil)
+                optionsFields:RefreshOptions()
+            end,
+        },
+    }
+    -- Square is what a place falls back to, so there is nothing to turn off.
+    if selected == styles.NONE then
+        table.insert(fields, {
+            type = 'description',
+            label = 'Pick another shape above to choose where it is used.',
+            width = 100,
+        })
+        return fields
+    end
+    table.insert(fields, { type = 'title', label = 'Where to Use It', width = 100, size = 18 })
+    for _, target in ipairs(galleryPlaces()) do
+        table.insert(fields, {
+            type = 'checkbox',
+            label = target.label,
+            name = 'target-' .. target.id,
+            width = 33,
+            currentValue = function()
+                return target.get() == selected
+            end,
+            onChange = function(value)
+                target.set(value and selected or styles.NONE)
+                optionsFields:RefreshOptions()
+            end,
+        })
+    end
+    return fields
+end
+
 stylesOptions.GetSplitViewItems = function(self)
+    if not optionsFields:IsAdvancedMode() then
+        local shared = styles:GetShared()
+        local style = shared and styles:Get(shared)
+        local items = {
+            {
+                ID = GALLERY_ID,
+                label = L['Shape'],
+                sublabel = '',
+                reserveSubtext = true,
+                icon = PREVIEW_ICON,
+                iconDecorator = style and style.mask and iconDecorator(shared) or nil,
+            },
+        }
+        return EXUI.utils.append(items, mediaOptions:GetSplitViewItems())
+    end
+
     local items = {}
     local lastGroup
     for _, style in ipairs(styles:List()) do
@@ -193,7 +331,7 @@ end
 
 stylesOptions.UpdateOptionsChrome = function(self, fields)
     local preview = EXUI:GetModule('options-style-preview')
-    if mediaOptions:IsItem(fields.currItemID) then
+    if mediaOptions:IsItem(fields.currItemID) or not fields:IsAdvancedMode() then
         preview:Hide()
         return
     end
@@ -337,7 +475,7 @@ local function targetFields(id)
             label = L['Default for New Items'],
             name = 'default-for-new',
             width = 100,
-            tooltip = { text = L['New Resource Displays, Aura Displays, Cooldown Manager groups and items and Damage Meter windows start with this style.'] },
+            tooltip = { text = L['New resource bars, buff and debuff icons, Cooldown Manager groups and items and Damage Meter windows start with this style.'] },
             currentValue = function()
                 return styles:GetDefaultForNew() == id
             end,
@@ -350,7 +488,7 @@ local function targetFields(id)
                 optionsFields:RefreshItemList()
             end,
         },
-        { type = 'title', label = L['Modules'], width = 100, size = 14 },
+        { type = 'title', label = L['Where to Use It'], width = 100, size = 14 },
         {
             type = 'disclaimer',
             width = 100,
@@ -376,7 +514,7 @@ local function targetFields(id)
 end
 
 stylesOptions.GetSectionTabs = function(self, itemID)
-    if mediaOptions:IsItem(itemID) or not styles:IsStyle(resolveStyleID(itemID)) then
+    if mediaOptions:IsItem(itemID) or not optionsFields:IsAdvancedMode() or not styles:IsStyle(resolveStyleID(itemID)) then
         return {}
     end
     return {
@@ -388,6 +526,9 @@ end
 stylesOptions.GetOptions = function(self, tabID, itemID)
     if mediaOptions:IsItem(itemID) then
         return mediaOptions:GetOptions(itemID)
+    end
+    if not optionsFields:IsAdvancedMode() then
+        return galleryFields()
     end
     itemID = resolveStyleID(itemID)
     local style = styles:Get(itemID)

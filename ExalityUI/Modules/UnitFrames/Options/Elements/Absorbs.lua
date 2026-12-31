@@ -14,7 +14,7 @@ absorbs.GetOptions = function(self, unit)
     return {
         {
             type = 'title',
-            label = 'Damage Absorb',
+            label = 'Shields',
             width = 100
         },
         {
@@ -33,7 +33,7 @@ absorbs.GetOptions = function(self, unit)
         },
         {
             type = 'dropdown',
-            label = 'Show Damage Absorb',
+            label = 'Shield Position',
             name = 'damageAbsorbShowAt',
             getOptions = function()
                 return {

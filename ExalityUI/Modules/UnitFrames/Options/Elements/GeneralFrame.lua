@@ -48,7 +48,7 @@ local function withCustomHealthColor(unit, children)
     EXUI.utils.insertAfterField(children, 'useCustomHealthColor',
         colorFields('customHealthColor', 'Custom Color', 'useCustomHealthColor'))
     return EXUI.utils.insertAfterField(children, 'useCustomBackdropColor',
-        colorFields('customBackdropColor', 'Custom Backdrop Color', 'useCustomBackdropColor'))
+        colorFields('customBackdropColor', 'Custom Background Color', 'useCustomBackdropColor'))
 end
 
 local function barFillGroup(unit)
@@ -86,6 +86,7 @@ local function barFillGroup(unit)
         type = 'optionGroup',
         label = 'Bar Fill',
         accent = EXUI.const.colors.accentSecondary,
+        advanced = true,
         titleSize = 14,
         collapsible = true,
         expanded = false,
@@ -157,7 +158,7 @@ generalFrame.GetOptions = function(self, unit)
         },
         {
             type = 'optionGroup',
-            label = 'Overrides',
+            label = 'Only for This Frame',
             flex = 1,
             collapsible = true,
             expanded = false,
@@ -246,6 +247,7 @@ generalFrame.GetOptions = function(self, unit)
                     type = 'optionGroup',
                     label = 'Textures',
                     accent = EXUI.const.colors.accentSecondary,
+                    advanced = true,
                     titleSize = 14,
                     collapsible = true,
                     expanded = false,
@@ -253,7 +255,7 @@ generalFrame.GetOptions = function(self, unit)
         {
             type = 'dropdown',
             name = 'overrideStatusBarTexture',
-            label = 'Status Bar Texture',
+            label = 'Bar Texture',
             getOptions = function()
                 local list = LSM:List('statusbar')
                 local options = {
@@ -425,7 +427,7 @@ generalFrame.GetOptions = function(self, unit)
         },
         {
             type = 'toggle',
-            label = 'Use Smooth Health Color',
+            label = 'Color by Health Left',
             name = 'useSmoothHealthColor',
             currentValue = function()
                 return core:GetValueForUnit(unit, 'useSmoothHealthColor')
@@ -448,7 +450,7 @@ generalFrame.GetOptions = function(self, unit)
         },
         {
             type = 'toggle',
-            label = 'Use Custom Backdrop Color',
+            label = 'Use Custom Background Color',
             name = 'useCustomBackdropColor',
             currentValue = function()
                 return core:GetValueForUnit(unit, 'useCustomBackdropColor')
@@ -465,7 +467,7 @@ generalFrame.GetOptions = function(self, unit)
         },
         {
             type = 'toggle',
-            label = 'Use Class Colored Backdrop',
+            label = 'Use Class Color for Background',
             name = 'useClassColoredBackdrop',
             currentValue = function()
                 return core:GetValueForUnit(unit, 'useClassColoredBackdrop')
@@ -484,15 +486,16 @@ generalFrame.GetOptions = function(self, unit)
                 barFillGroup(unit),
                 {
                     type = 'optionGroup',
-                    label = 'Health Absorbs',
+                    label = 'Shields',
                     accent = EXUI.const.colors.accentSecondary,
+                    advanced = true,
                     titleSize = 14,
                     collapsible = true,
                     expanded = false,
                     children = {
         {
             type = 'toggle',
-            label = 'Use Custom Health Absorbs Color',
+            label = 'Use Own Shield Colors',
             name = 'useCustomHealthAbsorbsColor',
             currentValue = function()
                 return core:GetValueForUnit(unit, 'useCustomHealthAbsorbsColor')
@@ -506,7 +509,7 @@ generalFrame.GetOptions = function(self, unit)
         },
         {
             type = 'color-picker',
-            label = 'Damage Absorb Color',
+            label = 'Shield Color',
             name = 'damageAbsorbColor',
             currentValue = function()
                 return core:GetValueForUnit(unit, 'damageAbsorbColor')
@@ -623,7 +626,7 @@ generalFrame.GetOptions = function(self, unit)
         end
         table.insert(overridesGroup.children, {
             type = 'optionGroup',
-            label = 'Execute Highlight',
+            label = 'Low Health Highlight',
             accent = EXUI.const.colors.accentSecondary,
             titleSize = 14,
             collapsible = true,
@@ -644,7 +647,7 @@ generalFrame.GetOptions = function(self, unit)
                 },
                 {
                     type = 'range',
-                    label = 'Threshold %',
+                    label = 'Below Health %',
                     name = 'executeThreshold',
                     min = 5,
                     max = 50,

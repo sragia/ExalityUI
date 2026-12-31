@@ -21,8 +21,8 @@ local TEXT_ELEMENTS = {
     { prefix = 'death', label = 'Death Counter', showKey = 'showDeathCounter' },
     { prefix = 'deathPenalty', label = 'Death Penalty' },
     { prefix = 'milestone', label = 'Milestone Timer' },
-    { prefix = 'forcesPercent', label = 'Forces Percent' },
-    { prefix = 'forcesRaw', label = 'Forces Count' },
+    { prefix = 'forcesPercent', label = 'Enemy Forces Percent' },
+    { prefix = 'forcesRaw', label = 'Enemy Forces Count' },
     {
         prefix = 'boss',
         label = 'Boss Names',
@@ -293,7 +293,7 @@ function styleOptions:GetOptions()
     }
 
     EXUI.utils.append(options, barFields('timerBar', 'timerBarHeight', { label = 'Timer Bar' }))
-    EXUI.utils.append(options, barFields('forcesBar', 'forcesBarHeight', { label = 'Forces Bar' }))
+    EXUI.utils.append(options, barFields('forcesBar', 'forcesBarHeight', { label = 'Enemy Forces Bar' }))
 
     EXUI.utils.append(options, {
         {
@@ -309,8 +309,8 @@ function styleOptions:GetOptions()
             width = 33,
             tooltip = { text = 'Color of the elapsed timer, key level, milestone and forces texts.' },
         }),
-        colorField({ name = 'splitAheadColor', label = 'Split Ahead Color', depends = splitsShown, width = 33 }),
-        colorField({ name = 'splitBehindColor', label = 'Split Behind Color', depends = splitsShown, width = 33 }),
+        colorField({ name = 'splitAheadColor', label = 'Faster Color', depends = splitsShown, width = 33 }),
+        colorField({ name = 'splitBehindColor', label = 'Slower Color', depends = splitsShown, width = 33 }),
     })
 
     for _, element in ipairs(TEXT_ELEMENTS) do

@@ -112,7 +112,7 @@ function styleOptions:GetOptions(windowID)
         },
         {
             type = 'color-picker',
-            label = 'Backdrop Color',
+            label = 'Background Color',
             name = 'backdropColor',
             width = 25,
             depends = enabled,

@@ -130,7 +130,7 @@ local RAID_TOOL_KEYS = { 'brezzEnabled', 'readyCheckEnabled', 'pullTimerEnabled'
 
 local function buildList()
     return {
-        define('unitFrames', L['Unit Frames'], L['Player, target, party, raid and other unit frames.'], 'Combat', {
+        define('unitFrames', L['Player & Group'], L['Player, target, party, raid and other unit frames.'], 'Combat', {
             get = function()
                 for _, entry in ipairs(features:GetUnits()) do
                     if features:IsUnitEnabled(entry.unit) then
@@ -181,7 +181,7 @@ local function buildList()
             dataKeyEntry('minimap', 'enable')),
         define('chat', L['Chat'], L['Replaces the chat window.'], 'Interface', dataKeyEntry('chat', 'enable')),
         define('bags', L['Bags'], L['One combined bag and bank window.'], 'Interface', dataKeyEntry('bags', 'enable')),
-        define('objectiveTracker', L['Objective Tracker'], L['Restyled quest and objective tracker.'], 'Interface',
+        define('objectiveTracker', L['Quest Tracker'], L['Restyled quest and objective tracker.'], 'Interface',
             dataKeyEntry('objective-tracker', 'enable')),
         define('xpBar', L['Experience Bar'], L['Experience and reputation bar.'], 'Interface', dataKeyEntry('xp-bar', 'enable')),
         define('notifications', L['Notifications'], L['Small alerts used by other features, like low durability.'],

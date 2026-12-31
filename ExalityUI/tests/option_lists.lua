@@ -43,6 +43,6 @@ test('unit frame lists keep every element', function()
             assertTrue(seen[element.id])
         end
         assertEquals(tab.menu[1].id, items[1].ID)
-        assertEquals(tab.id == 'general' and '' or 'Bars, Texts, Auras & Icons', Headings(items))
+        assertEquals(tab.id == 'general' and '' or 'Bars, Texts, Buffs & Icons', Headings(items))
     end
 end)

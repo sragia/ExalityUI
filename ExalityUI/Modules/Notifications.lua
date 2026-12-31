@@ -96,10 +96,6 @@ notifications.GetName = function(self)
     return 'Notifications'
 end
 
-notifications.GetCategory = function(self)
-    return 'Quality of Life'
-end
-
 notifications.GetOrder = function(self)
     return 80
 end

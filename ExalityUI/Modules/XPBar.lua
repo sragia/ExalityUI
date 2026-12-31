@@ -134,7 +134,7 @@ xpBar.Init = function(self)
         end
     end)
     styles:RegisterTarget('xp-bar', {
-        label = 'XP Bar',
+        label = 'Experience Bar',
         order = 30,
         get = function() return self.Data:GetValue('style') end,
         set = function(styleID)
@@ -158,10 +158,6 @@ end
 
 xpBar.GetName = function(self)
     return 'XP Bar'
-end
-
-xpBar.GetCategory = function(self)
-    return 'Quality of Life'
 end
 
 xpBar.GetOrder = function(self)

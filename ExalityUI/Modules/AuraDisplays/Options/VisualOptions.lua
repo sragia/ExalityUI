@@ -742,13 +742,13 @@ function visualOptions:GetOptions(displayID, groupID)
     append(fields, {
         {
             type = 'title',
-            label = 'Pandemic',
+            label = 'Refresh Reminder',
             width = 100,
             expanded = auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') and true or false,
         },
         {
             type = 'toggle',
-            label = 'Show Pandemic Glow',
+            label = 'Glow When Worth Refreshing',
             name = 'showPandemicGlow',
             width = 100,
             tooltip = {

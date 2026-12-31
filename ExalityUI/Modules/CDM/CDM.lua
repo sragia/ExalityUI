@@ -103,7 +103,7 @@ function cdm:Init()
                     shared = style
                 end
             end
-            return shared
+            return shared, shared == nil
         end,
         set = function(styleID)
             for _, node in pairs(data:GetNodes()) do

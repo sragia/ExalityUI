@@ -46,6 +46,8 @@ Options/Changelog.lua
 Options/ReloadDialog.lua
 Options/CopyLinkDialog.lua
 Options/Share.lua
+Options/Catalog.lua
+Options/PlainWords.lua
 Options/Controller.lua
 Options/NavIcons.lua
 Options/Editor.lua
@@ -54,6 +56,7 @@ Options/Main.lua
 Options/ModuleSelector.lua
 Options/Frames/ResourceColorCurve.lua
 Options/Frames/StylePreview.lua
+Options/Frames/StyleGallery.lua
 Options/Fields.lua
 Options/Onboarding/Onboarding.xml
 
