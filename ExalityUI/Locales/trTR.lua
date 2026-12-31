@@ -1741,7 +1741,7 @@ EXUI:RegisterLocale('trTR', {
     ['Portrait'] = 'Portre',
     ['Unit Frame Cast Bars'] = 'Birim çerçevesi büyü çubukları',
     ['Unit Frame Buffs & Debuffs'] = 'Birim çerçevesi güçlendirme ve zayıflatmaları',
-    ['Removable Debuffs'] = 'Kaldırılabilir zayıflatmalar',
+    ['Dispel Indicator'] = 'Arındırma göstergesi',
     ['Leader & Assistant'] = 'Lider ve yardımcı',
     ['Health text'] = 'Can metni',
     ['Power bar'] = 'Güç çubuğu',

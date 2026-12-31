@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('zhTW', {
     ['Portrait'] = '頭像',
     ['Unit Frame Cast Bars'] = '單位框架施法條',
     ['Unit Frame Buffs & Debuffs'] = '單位框架增益與減益',
-    ['Removable Debuffs'] = '可驅散減益',
+    ['Dispel Indicator'] = '驅散指示器',
     ['Leader & Assistant'] = '隊長與助理',
     ['Health text'] = '生命值文字',
     ['Power bar'] = '能量條',

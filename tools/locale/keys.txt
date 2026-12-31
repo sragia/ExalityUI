@@ -1245,7 +1245,7 @@ Reload UI
 Reload UI to apply changes.
 Relog (character select) is required for floating damage numbers to use the new font. A /reload is not enough.
 Remaining Time
-Removable Debuffs
+Dispel Indicator
 Remove
 Remove Group
 Remove Text

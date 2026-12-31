@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('frFR', {
     ['Portrait'] = 'Portrait',
     ['Unit Frame Cast Bars'] = 'Barres d\'incantation des cadres d\'unité',
     ['Unit Frame Buffs & Debuffs'] = 'Buffs et debuffs des cadres d\'unité',
-    ['Removable Debuffs'] = 'Debuffs dissipables',
+    ['Dispel Indicator'] = 'Indicateur de dissipation',
     ['Leader & Assistant'] = 'Chef et assistant',
     ['Health text'] = 'Texte de vie',
     ['Power bar'] = 'Barre de puissance',

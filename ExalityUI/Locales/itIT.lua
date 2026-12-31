@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('itIT', {
     ['Portrait'] = 'Ritratto',
     ['Unit Frame Cast Bars'] = 'Barre di lancio dei riquadri unità',
     ['Unit Frame Buffs & Debuffs'] = 'Benefici e penalità dei riquadri unità',
-    ['Removable Debuffs'] = 'Penalità dissipabili',
+    ['Dispel Indicator'] = 'Indicatore di dissoluzione',
     ['Leader & Assistant'] = 'Capo e assistente',
     ['Health text'] = 'Testo salute',
     ['Power bar'] = 'Barra del potere',

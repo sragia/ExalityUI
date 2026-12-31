@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('esES', {
     ['Portrait'] = 'Retrato',
     ['Unit Frame Cast Bars'] = 'Barras de lanzamiento de los marcos de unidad',
     ['Unit Frame Buffs & Debuffs'] = 'Beneficios y perjuicios de los marcos de unidad',
-    ['Removable Debuffs'] = 'Perjuicios disipables',
+    ['Dispel Indicator'] = 'Indicador de disipación',
     ['Leader & Assistant'] = 'Líder y ayudante',
     ['Health text'] = 'Texto de salud',
     ['Power bar'] = 'Barra de poder',

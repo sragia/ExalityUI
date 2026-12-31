@@ -260,7 +260,7 @@ core:AddOption({
             }
         },
         {
-            name = 'Removable Debuffs',
+            name = 'Dispel Indicator',
             id = 'dispeloverlay',
             allowPreview = true,
             options = {
