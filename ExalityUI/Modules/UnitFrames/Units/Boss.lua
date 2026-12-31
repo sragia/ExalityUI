@@ -225,6 +225,7 @@ boss.Update = function(self, frame)
     frame.generalDB = generalDB
     if (not db.enable) then
         frame:Disable()
+        EXUI:GetModule('uf-element-range'):UpdateBoss(self)
         return
     end
     if (not frame.isFake) then

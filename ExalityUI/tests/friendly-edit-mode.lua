@@ -582,9 +582,17 @@ test('Boss and arena frames that are off stay hidden after a preview and at logi
     close()
     for _, unit in ipairs(ns.IsForever() and { 'boss' } or { 'boss', 'arena' }) do
         local frame = ufCore.frames[unit .. '1']
+        ufCore:UpdateValueForUnit(unit, 'fadeOutOfRange', true)
+        ufCore:UpdateFrameForUnit(unit)
+        if unit == 'boss' then
+            assertNotNil(ns:GetModule('uf-unit-boss').container:GetScript('OnUpdate'))
+        end
         ufCore:UpdateValueForUnit(unit, 'enable', false)
         ufCore:UpdateFrameForUnit(unit)
         assertFalse(UnitWatchRegistered(frame), unit)
+        if unit == 'boss' then
+            assertNil(ns:GetModule('uf-unit-boss').container:GetScript('OnUpdate'))
+        end
         ufCore:ForceShow(unit)
         ufCore:Unforce(unit)
         assertFalse(frame:IsShown(), unit)
