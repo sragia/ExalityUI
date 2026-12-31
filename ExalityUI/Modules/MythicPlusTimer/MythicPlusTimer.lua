@@ -72,6 +72,10 @@ mythicPlusTimer.GetTabs = function(self)
     }
 end
 
+mythicPlusTimer.GetModuleToggle = function()
+    return generalOptions:GetModuleToggle()
+end
+
 mythicPlusTimer.GetOptions = function(self, currTabID)
     if currTabID == 'style' then
         return styleOptions:GetOptions()

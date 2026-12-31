@@ -80,16 +80,23 @@ local function HasQuestLog()
     return EXUI.IsRetail() or EXUI.IsForever()
 end
 
+local function IsOff(key)
+    return function()
+        return not customWindows.Data:GetValue(key)
+    end
+end
+
 customWindows.GetSplitViewItems = function(self)
     local items = {
-        { label = 'Character Frame', ID = 'characterFrame' },
-        { label = 'Talents', ID = 'talents' },
-        { label = 'Merchant', ID = 'merchant' },
+        { label = 'Character Frame', ID = 'characterFrame', isOff = IsOff('CharacterFrameEnabled') },
+        { label = 'Talents', ID = 'talents', isOff = IsOff('TalentsEnabled') },
+        { label = 'Merchant', ID = 'merchant', isOff = IsOff('MerchantEnabled') },
     }
     if (HasQuestLog()) then
-        table.insert(items, { label = 'Map & Quest Log', ID = 'questLog' })
+        table.insert(items, { label = 'Map & Quest Log', ID = 'questLog', isOff = IsOff('QuestLogEnabled') })
     end
-    table.insert(items, { label = 'Loot', ID = 'loot' })
+    table.insert(items, { label = 'Loot Rolls', ID = 'lootRolls', isOff = IsOff('LootRollsEnabled') })
+    table.insert(items, { label = 'Loot Window', ID = 'lootWindow', isOff = IsOff('LootWindowEnabled') })
     return items
 end
 
@@ -228,29 +235,28 @@ local function PositionOption(fieldType, label, name, key)
     }
 end
 
-local function GetLootOptions()
+local function GetLootRollsOptions()
     return {
         {
             type = 'disclaimer',
-            label = 'Loot roll frames showing who picked Need, Greed, Transmog or Pass, and a loot window for /loot with roll winners per encounter. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+            label = 'Loot roll frames showing who picked Need, Greed, Transmog or Pass. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
             name = 'disclaimer',
             width = 100,
         },
-        Group('Roll Frames', 'lootRollsGroup', {
-            HalfWidth(EnableToggle('Enable Roll Frames', 'lootRollsEnabled', 'LootRollsEnabled', lootRolls, true)),
-            {
-                label = 'Toggle Preview',
-                depends = IsEnabled('LootRollsEnabled'),
-                name = 'lootRollsPreview',
-                type = 'button',
-                width = 50,
-                onClick = function()
-                    lootRolls:TogglePreview()
-                end,
-            },
+        HalfWidth(EnableToggle('Enable', 'lootRollsEnabled', 'LootRollsEnabled', lootRolls, true)),
+        {
+            label = 'Toggle Preview',
+            depends = IsEnabled('LootRollsEnabled'),
+            name = 'lootRollsPreview',
+            type = 'button',
+            width = 50,
+            onClick = function()
+                lootRolls:TogglePreview()
+            end,
+        },
+        Group('Settings', 'lootRollsSettings', {
             {
                 label = 'Grow Direction',
-                depends = IsEnabled('LootRollsEnabled'),
                 name = 'lootRollsGrowth',
                 type = 'dropdown',
                 width = 50,
@@ -268,10 +274,8 @@ local function GetLootOptions()
                     lootRolls:Layout()
                 end,
             },
-            { type = 'spacer', width = 50, depends = IsEnabled('LootRollsEnabled') },
             {
                 label = 'Keep While Rolling',
-                depends = IsEnabled('LootRollsEnabled'),
                 name = 'lootRollsKeepWhileRolling',
                 type = 'toggle',
                 width = 50,
@@ -290,8 +294,7 @@ local function GetLootOptions()
             {
                 label = 'Hide After Finished (sec)',
                 depends = function()
-                    return customWindows.Data:GetValue('LootRollsEnabled') == true
-                        and customWindows.Data:GetValue('LootRollsKeepWhileRolling') ~= false
+                    return customWindows.Data:GetValue('LootRollsKeepWhileRolling') ~= false
                 end,
                 name = 'lootRollsResultHold',
                 type = 'range',
@@ -307,17 +310,26 @@ local function GetLootOptions()
                     customWindows.Data:SetValue('LootRollsResultHold', value)
                 end,
             },
-        }),
-        Group('Roll Frames Position', 'lootRollsPosition', {
+        }, IsEnabled('LootRollsEnabled')),
+        Group('Position', 'lootRollsPosition', {
             PositionOption('anchor-point', 'Anchor Point', 'lootRollsAnchor', 'LootRollsAnchor'),
             PositionOption('anchor-point', 'Relative Anchor Point', 'lootRollsRelativeAnchor', 'LootRollsRelativeAnchor'),
             { type = 'spacer', width = 50 },
             PositionOption('range', 'X Offset', 'lootRollsXOff', 'LootRollsXOff'),
             PositionOption('range', 'Y Offset', 'lootRollsYOff', 'LootRollsYOff'),
         }, IsEnabled('LootRollsEnabled')),
-        Group('Loot Window', 'lootWindowGroup', {
-            EnableToggle('Enable Loot Window', 'lootWindowEnabled', 'LootWindowEnabled', lootWindow, true),
-        }),
+    }
+end
+
+local function GetLootWindowOptions()
+    return {
+        {
+            type = 'disclaimer',
+            label = 'Loot window for /loot with roll winners per encounter. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+            name = 'disclaimer',
+            width = 100,
+        },
+        EnableToggle('Enable', 'lootWindowEnabled', 'LootWindowEnabled', lootWindow, true),
     }
 end
 
@@ -354,8 +366,10 @@ customWindows.GetOptions = function(self, _, currItemID)
         }
     elseif (currItemID == 'questLog' and HasQuestLog()) then
         return GetQuestLogOptions()
-    elseif (currItemID == 'loot') then
-        return GetLootOptions()
+    elseif (currItemID == 'lootRolls') then
+        return GetLootRollsOptions()
+    elseif (currItemID == 'lootWindow') then
+        return GetLootWindowOptions()
     end
     return {}
 end

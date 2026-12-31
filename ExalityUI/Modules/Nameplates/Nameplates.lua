@@ -82,8 +82,16 @@ nameplates.GetTabs = function(self)
     return npOptions:GetTabs()
 end
 
+nameplates.HasSplitView = function(self, tabId)
+    return npOptions:HasSplitView(tabId)
+end
+
 nameplates.GetSplitViewItems = function(self)
     return npOptions:GetSplitViewItems()
+end
+
+nameplates.GetModuleToggle = function()
+    return EXUI:GetModule('np-options-general'):GetModuleToggle()
 end
 
 nameplates.GetOptions = function(self, tabId, itemId)

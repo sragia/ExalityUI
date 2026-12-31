@@ -151,7 +151,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
         appendFields(fields, {
             {
                 type = 'toggle',
-                label = 'Enabled',
+                label = 'Enable',
                 name = 'enable',
                 width = 100,
                 currentValue = function() return bar.enable end,

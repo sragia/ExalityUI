@@ -172,6 +172,28 @@ xpBar.GetProfileExportSpec = function(self)
     return { id = 'xp-bar', keys = { 'xpBar' } }
 end
 
+xpBar.GetModuleToggle = function(self)
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        onChange = function(value)
+            self.Data:SetValue('enable', value)
+            optionsFields:RefreshOptions()
+            if (value) then
+                self:Enable()
+            else
+                self:Disable()
+            end
+        end,
+        currentValue = function()
+            return self.Data:GetValue('enable')
+        end,
+        width = 100
+    }
+end
+
 xpBar.GetOptions = function(self)
     local function enabled()
         return self.Data:GetValue('enable')
@@ -186,24 +208,7 @@ xpBar.GetOptions = function(self)
         width = 50,
     })
     local fields = {
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'enable',
-            onChange = function(value)
-                self.Data:SetValue('enable', value)
-                optionsFields:RefreshOptions()
-                if (value) then
-                    self:Enable()
-                else
-                    self:Disable()
-                end
-            end,
-            currentValue = function()
-                return self.Data:GetValue('enable')
-            end,
-            width = 100
-        },
+        self:GetModuleToggle(),
         {
             type = 'toggle',
             label = 'Show At Max Level',

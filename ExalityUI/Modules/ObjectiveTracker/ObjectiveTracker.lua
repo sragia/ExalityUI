@@ -72,6 +72,10 @@ objectiveTracker.GetTabs = function(self)
     }
 end
 
+objectiveTracker.GetModuleToggle = function()
+    return generalOptions:GetModuleToggle()
+end
+
 objectiveTracker.GetOptions = function(self, currTabID)
     if currTabID == 'style' then
         return styleOptions:GetOptions()

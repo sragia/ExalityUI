@@ -1,6 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+local L = EXUI.L
+
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
@@ -123,14 +125,17 @@ end
 actionBars.GetSplitViewItems = function(self)
     local items = {
         { ID = 'general', label = 'General' },
+        { type = 'category', label = L['Action Bars'], spacingAbove = 8 },
     }
 
     for _, barId in ipairs(definitions.PLAYER_BAR_IDS) do
         table.insert(items, { ID = barId, label = definitions:Get(barId).label })
     end
+    table.insert(items, { type = 'category', label = L['Special Bars'], spacingAbove = 8 })
     for _, barId in ipairs(definitions.SPECIAL_BAR_IDS) do
         table.insert(items, { ID = barId, label = definitions:Get(barId).label })
     end
+    table.insert(items, { type = 'category', label = L['Menu & Bags'], spacingAbove = 8 })
     table.insert(items, { ID = 'microMenu', label = 'Micro Menu' })
     table.insert(items, { ID = 'bags', label = 'Bag Bar' })
     return items
@@ -152,6 +157,10 @@ actionBars.GetSectionTabs = function(self, itemId)
         return barOptions.GetSectionTabs(itemId)
     end
     return {}
+end
+
+actionBars.GetModuleToggle = function(self)
+    return globalOptions:GetModuleToggle(self)
 end
 
 ---@param currTabID string Section tab (layout, module, etc.)
@@ -223,6 +232,7 @@ actionBars.OnEnableToggle = function(self, value)
     else
         self:Disable()
     end
+    EXUI:GetModule('options-fields'):RefreshOptions()
     optionsReloadDialog:ShowDialog()
 end
 

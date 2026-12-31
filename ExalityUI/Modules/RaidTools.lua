@@ -56,8 +56,7 @@ raidToolsModule.pullTimerFrame = nil
 raidToolsModule.encounterTimerFrame = nil
 raidToolsModule.showStatus = false
 
-raidToolsModule.useTabs = true
-raidToolsModule.useSplitView = false
+raidToolsModule.useSplitView = true
 
 local STRATA_PREFIXES = { 'brezz', 'readyCheck', 'pullTimer', 'encounterTimer' }
 
@@ -187,11 +186,11 @@ raidToolsModule.GetDefaults = function(self)
     }
 end
 
-raidToolsModule.GetTabs = function(self)
-    return {
+raidToolsModule.GetSplitViewItems = function(self)
+    local items = {
         {
             ID = 'brezz',
-            label = 'Battle Ress',
+            label = 'Battle Res',
         },
         {
             ID = 'readyCheck',
@@ -206,11 +205,17 @@ raidToolsModule.GetTabs = function(self)
             label = 'Encounter Timer',
         }
     }
+    for _, item in ipairs(items) do
+        item.isOff = function()
+            return not data:GetDataByKey(item.ID .. 'Enabled')
+        end
+    end
+    return items
 end
 
 
-raidToolsModule.GetTabOptions = function(self, currTabID)
-    if (currTabID == 'brezz') then
+raidToolsModule.GetToolOptions = function(self, toolID)
+    if (toolID == 'brezz') then
         local strataFields = GetStrataFields('brezz', function()
             self:CreateOrRefreshBrezz()
         end)
@@ -366,7 +371,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
             strataFields[2],
         }
     end
-    if (currTabID == 'readyCheck') then
+    if (toolID == 'readyCheck') then
         local strataFields = GetStrataFields('readyCheck', function()
             self:CreateOrRefreshReadyCheck()
         end)
@@ -519,7 +524,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
             strataFields[2],
         }
     end
-    if (currTabID == 'pullTimer') then
+    if (toolID == 'pullTimer') then
         local strataFields = GetStrataFields('pullTimer', function()
             self:CreateOrRefreshPullTimer()
         end)
@@ -688,7 +693,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
         }
     end
 
-    if (currTabID == 'encounterTimer') then
+    if (toolID == 'encounterTimer') then
         local strataFields = GetStrataFields('encounterTimer', function()
             self:CreateOrRefreshEncounterTimer()
         end)
@@ -933,9 +938,9 @@ local ENABLE_KEYS = {
     encounterTimer = 'encounterTimerEnabled',
 }
 
-raidToolsModule.GetOptions = function(self, currTabID)
-    local fields = self:GetTabOptions(currTabID)
-    local enableKey = ENABLE_KEYS[currTabID]
+raidToolsModule.GetOptions = function(self, _, currItemID)
+    local fields = self:GetToolOptions(currItemID)
+    local enableKey = ENABLE_KEYS[currItemID]
     if (not enableKey or not fields[1] or fields[1].name ~= enableKey) then
         return fields
     end

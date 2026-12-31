@@ -16,6 +16,29 @@ local defaults = EXUI:GetModule('objective-tracker-defaults')
 ---@class EXUIObjectiveTrackerData
 local trackerData = EXUI:GetModule('objective-tracker-data')
 
+function generalOptions:GetModuleToggle()
+    local selfModule = objectiveTracker
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        onChange = function(value)
+            selfModule.Data:SetValue('enable', value)
+            optionsFields:RefreshOptions()
+            if value then
+                selfModule:Enable()
+            else
+                selfModule:Disable()
+            end
+        end,
+        currentValue = function()
+            return selfModule.Data:GetValue('enable')
+        end,
+        width = 100,
+    }
+end
+
 function generalOptions:GetOptions()
     local selfModule = objectiveTracker
     local function enabled()
@@ -34,24 +57,7 @@ function generalOptions:GetOptions()
         depends = enabled,
     })
     return {
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'enable',
-            onChange = function(value)
-                selfModule.Data:SetValue('enable', value)
-                optionsFields:RefreshOptions()
-                if value then
-                    selfModule:Enable()
-                else
-                    selfModule:Disable()
-                end
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            width = 100,
-        },
+        self:GetModuleToggle(),
         {
             type = 'description',
             width = 100,

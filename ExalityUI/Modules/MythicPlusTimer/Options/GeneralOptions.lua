@@ -10,27 +10,33 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIMythicPlusTimerGeneralOptions
 local generalOptions = EXUI:GetModule('mythic-plus-timer-general-options')
 
+function generalOptions:GetModuleToggle()
+    local selfModule = mythicPlusTimer
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        onChange = function(value)
+            selfModule.Data:SetValue('enable', value)
+            optionsFields:RefreshOptions()
+            if value then
+                selfModule:Enable()
+            else
+                selfModule:Disable()
+            end
+        end,
+        currentValue = function()
+            return selfModule.Data:GetValue('enable')
+        end,
+        width = 100,
+    }
+end
+
 function generalOptions:GetOptions()
     local selfModule = mythicPlusTimer
     return {
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'enable',
-            onChange = function(value)
-                selfModule.Data:SetValue('enable', value)
-                optionsFields:RefreshOptions()
-                if value then
-                    selfModule:Enable()
-                else
-                    selfModule:Disable()
-                end
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            width = 100,
-        },
+        self:GetModuleToggle(),
         {
             type = 'description',
             width = 100,

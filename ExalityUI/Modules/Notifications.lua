@@ -108,6 +108,35 @@ notifications.GetProfileExportSpec = function(self)
     return { id = 'notifications', keys = { 'notifications' } }
 end
 
+notifications.GetModuleToggle = function(self)
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        onChange = function(value)
+            self.Data:SetValue('enable', value)
+            if (value) then
+                self:Enable()
+                self:Add({
+                    id = 'enabled-notifications',
+                    message = 'Notifications are enabled',
+                    duration = 5,
+                    icon = EXUI.const.textures.logo,
+                })
+            else
+                self:Disable()
+            end
+
+            optionsFields:RefreshOptions()
+        end,
+        currentValue = function()
+            return self.Data:GetValue('enable')
+        end,
+        width = 100,
+    }
+end
+
 notifications.GetOptions = function(self)
     local function enabled()
         return self.Data:GetValue('enable')
@@ -156,31 +185,7 @@ notifications.GetOptions = function(self)
         width = 50,
     })
     local fields = {
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'enable',
-            onChange = function(value)
-                self.Data:SetValue('enable', value)
-                if (value) then
-                    self:Enable()
-                    self:Add({
-                        id = 'enabled-notifications',
-                        message = 'Notifications are enabled',
-                        duration = 5,
-                        icon = EXUI.const.textures.logo,
-                    })
-                else
-                    self:Disable()
-                end
-
-                optionsFields:RefreshOptions()
-            end,
-            currentValue = function()
-                return self.Data:GetValue('enable')
-            end,
-            width = 100,
-        },
+        self:GetModuleToggle(),
         {
             type = 'description',
             width = 100,

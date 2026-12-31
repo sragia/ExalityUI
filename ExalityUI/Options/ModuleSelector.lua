@@ -48,6 +48,9 @@ local CATEGORY_TITLE_BLEND = 0.42
 local LABEL_LEFT = 14
 local menuItemFrame = EXFrames:GetFrame('menu-item')
 local COMPACT_SIZE = menuItemFrame.COMPACT_SIZE or 26
+local OFF_ICON_SIZE = 14
+local OFF_ICON_ALPHA = 1
+local OFF_COMPACT_ALPHA = 0.4
 
 local function CategoryTitleColor()
     local bright = EXFrames.Theme.white
@@ -93,6 +96,17 @@ local function AnchorCompactItem(item, parent, y)
     item:ClearAllPoints()
     item:SetSize(COMPACT_SIZE, COMPACT_SIZE)
     item:SetPoint('CENTER', parent, 'TOP', 0, -(y + COMPACT_SIZE / 2))
+end
+
+local function CreateOffIcon(item)
+    local texture, coords = EXFrames:GetFrame('split-options-frame'):GetAtlasIcon('eyeOff')
+    local icon = item.main:CreateTexture(nil, 'OVERLAY')
+    icon:SetTexture(texture)
+    icon:SetTexCoord(unpack(coords))
+    icon:SetSize(OFF_ICON_SIZE, OFF_ICON_SIZE)
+    icon:SetPoint('RIGHT', -6, 0)
+    icon:SetAlpha(OFF_ICON_ALPHA)
+    return icon
 end
 
 optionsModuleSelector.Init = function(self)
@@ -152,6 +166,7 @@ optionsModuleSelector.UpdateScroll = function(self)
 end
 
 optionsModuleSelector.Relayout = function(self)
+    self:UpdateModuleStates()
     if (self.isCompact) then
         local y = COMPACT_GAP
         for _, entry in ipairs(self.navEntries) do
@@ -189,6 +204,31 @@ optionsModuleSelector.Relayout = function(self)
         prevEntry = entry
     end
     self:UpdateScroll()
+end
+
+---Marks turned off modules: a crossed out eye, or a dimmed icon in the compact sidebar.
+optionsModuleSelector.UpdateModuleStates = function(self)
+    for _, entry in ipairs(self.navEntries) do
+        if entry.kind == 'item' then
+            local item = entry.frame
+            local isOff = optionsController:IsModuleOff(entry.module.data)
+            local showIcon = isOff and not self.isCompact
+            if showIcon and not item.offIcon then
+                item.offIcon = CreateOffIcon(item)
+            end
+            if item.offIcon then
+                item.offIcon:SetShown(showIcon)
+            end
+            if not self.isCompact then
+                if showIcon then
+                    item.main.text:SetPoint('RIGHT', item.offIcon, 'LEFT', -4, 0)
+                else
+                    item.main.text:SetPoint('RIGHT', item.main, 'RIGHT', -8, 0)
+                end
+            end
+            item.main.icon:SetAlpha(isOff and self.isCompact and OFF_COMPACT_ALPHA or 1)
+        end
+    end
 end
 
 optionsModuleSelector.HideFlyout = function(self)
@@ -348,14 +388,6 @@ optionsModuleSelector.BuildNavList = function(self)
     end
 
     return list
-end
-
-optionsModuleSelector.GetNavIndex = function(self, moduleName)
-    for index, entry in ipairs(self.navEntries or {}) do
-        if entry.module and entry.module.name == moduleName then
-            return index
-        end
-    end
 end
 
 optionsModuleSelector.Populate = function(self)

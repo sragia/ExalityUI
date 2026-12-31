@@ -142,7 +142,7 @@ local function createRow(editor, index)
     bg:SetAllPoints()
     row.bg = bg
 
-    row.PercentRange = EXFrames:GetFrame('range-input'):Create()
+    row.PercentRange = EXUI:GetModule('options-fields'):CreateRange()
     row.PercentRange:SetParent(row)
     row.PercentRange:SetPoint('LEFT', row, 'LEFT', 6, 0)
     row.PercentRange:SetPoint('TOP', row, 'TOP', 0, -6)

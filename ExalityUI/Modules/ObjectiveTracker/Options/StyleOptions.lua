@@ -34,13 +34,36 @@ local COLOR_KEYS = {
     { key = 'TimeLeft', label = 'Time Left' },
 }
 
-local function fontFields(prefix, title)
-    title.type = 'title'
-    title.size = 14
-    title.width = 100
-    title.depends = enabled
+local TEXTS = {
+    { prefix = 'container', label = 'Container Title' },
+    { prefix = 'moduleHeader', label = 'Category Header' },
+    { prefix = 'blockHeader', label = 'Block Title' },
+    { prefix = 'line', label = 'Objective Line' },
+}
+
+local function fontSizeField(prefix, label)
+    return {
+        type = 'range',
+        label = label,
+        name = prefix .. 'FontSize',
+        min = 8,
+        max = 24,
+        step = 1,
+        depends = enabled,
+        currentValue = function()
+            return objectiveTracker.Data:GetValue(prefix .. 'FontSize')
+        end,
+        onChange = function(value)
+            objectiveTracker.Data:SetValue(prefix .. 'FontSize', value)
+            objectiveTracker:Configure()
+        end,
+        width = 25,
+    }
+end
+
+local function fontFields(prefix, label)
     local fields = {
-        title,
+        { type = 'title', label = label, size = 14, width = 100, depends = enabled },
         {
             type = 'dropdown',
             label = 'Font',
@@ -64,23 +87,7 @@ local function fontFields(prefix, title)
             end,
             width = 50,
         },
-        {
-            type = 'range',
-            label = 'Font Size',
-            name = prefix .. 'FontSize',
-            min = 8,
-            max = 24,
-            step = 1,
-            depends = enabled,
-            currentValue = function()
-                return objectiveTracker.Data:GetValue(prefix .. 'FontSize')
-            end,
-            onChange = function(value)
-                objectiveTracker.Data:SetValue(prefix .. 'FontSize', value)
-                objectiveTracker:Configure()
-            end,
-            width = 25,
-        },
+        fontSizeField(prefix, 'Font Size'),
         {
             type = 'dropdown',
             label = 'Font Flag',
@@ -153,10 +160,16 @@ function styleOptions:GetOptions()
         },
     }
 
-    EXUI.utils.append(options, fontFields('container', { label = 'Container Title' }))
-    EXUI.utils.append(options, fontFields('moduleHeader', { label = 'Category Header' }))
-    EXUI.utils.append(options, fontFields('blockHeader', { label = 'Block Title' }))
-    EXUI.utils.append(options, fontFields('line', { label = 'Objective Line' }))
+    if optionsFields:IsAdvancedMode() then
+        for _, text in ipairs(TEXTS) do
+            EXUI.utils.append(options, fontFields(text.prefix, text.label))
+        end
+    else
+        table.insert(options, { type = 'title', label = 'Font Size', size = 14, width = 100, depends = enabled })
+        for _, text in ipairs(TEXTS) do
+            table.insert(options, fontSizeField(text.prefix, text.label))
+        end
+    end
 
     table.insert(options, {
         type = 'title',

@@ -10,32 +10,46 @@ local optionsReloadDialog = EXUI:GetModule('options-reload-dialog')
 ---@class EXUINameplatesOptionsGeneral
 local general = EXUI:GetModule('np-options-general')
 
+function general:GetModuleToggle()
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        width = 100,
+        currentValue = function()
+            return helpers.Get('enable')
+        end,
+        onChange = function(value)
+            EXUI:GetModule('np-core'):SetValue('enable', value)
+            EXUI:GetModule('options-fields'):RefreshOptions()
+            optionsReloadDialog:ShowDialog()
+        end,
+        tooltip = {
+            text = 'Requires a UI reload. While disabled, nameplates do nothing at runtime.',
+        },
+    }
+end
+
 function general:GetMenu()
     return {
+        {
+            id = 'general',
+            name = 'General',
+            options = function()
+                return {
+                    self:GetModuleToggle(),
+                    { type = 'title', label = 'Size', width = 100, size = 18 },
+                    helpers.Range('Width', 'sizeWidth', 40, 400, 1, 50),
+                    helpers.Range('Height', 'sizeHeight', 4, 80, 1, 50),
+                }
+            end,
+        },
         {
             id = 'appearance',
             name = 'Appearance',
             options = function()
                 return {
-                    {
-                        type = 'toggle',
-                        label = 'Enable Nameplates',
-                        name = 'enable',
-                        width = 100,
-                        currentValue = function()
-                            return helpers.Get('enable')
-                        end,
-                        onChange = function(value)
-                            EXUI:GetModule('np-core'):SetValue('enable', value)
-                            optionsReloadDialog:ShowDialog()
-                        end,
-                        tooltip = {
-                            text = 'Requires a UI reload. While disabled, nameplates do nothing at runtime.',
-                        },
-                    },
-                    { type = 'title', label = 'Size', width = 100, size = 18 },
-                    helpers.Range('Width', 'sizeWidth', 40, 400, 1, 50),
-                    helpers.Range('Height', 'sizeHeight', 4, 80, 1, 50),
                     { type = 'title', label = 'Style', width = 100, size = 18 },
                     helpers.Dropdown('Frame Style', 'frameStyle', function()
                         return EXUI:GetModule('styles'):GetDropdownOptions()

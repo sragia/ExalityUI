@@ -1,6 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+local L = EXUI.L
+
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
@@ -183,6 +185,7 @@ function meters:GetSplitViewItems()
     local db = self:EnsureDB()
     local items = {
         { ID = self.GENERAL_ITEM_ID, label = 'General' },
+        { type = 'category', label = L['Windows'], spacingAbove = 8 },
     }
 
     for ID, windowDB in EXUI.utils.spairs(db, function(t, a, b)
@@ -255,6 +258,10 @@ function meters:GetSectionTabs(itemId)
         { ID = 'style',   label = 'Style' },
         { ID = 'texts',   label = 'Texts' },
     }
+end
+
+function meters:GetModuleToggle()
+    return generalOptions:GetModuleToggle()
 end
 
 function meters:GetOptions(currTabID, currItemID)

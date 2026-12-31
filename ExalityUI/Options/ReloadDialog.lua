@@ -13,13 +13,8 @@ local optionsReloadDialog = EXUI:GetModule('options-reload-dialog')
 
 optionsReloadDialog.dialog = nil
 
-optionsReloadDialog.defaultText = nil
-
-optionsReloadDialog.Init = function(self)
-    EXUI.utils.addObserver(self)
-    self.defaultText = L['Reload UI to apply changes.']
+optionsReloadDialog.CreateDialog = function(self)
     self.dialog = EXFrames:GetFrame('dialog-frame'):Create()
-    self.dialog:SetText(self.defaultText)
     self.dialog:SetButtons({
         {
             text = L['Reload UI'],
@@ -40,6 +35,9 @@ end
 
 ---@param message string|nil optional dialog body; defaults to reload prompt
 optionsReloadDialog.ShowDialog = function(self, message)
-    self.dialog:SetText(message or self.defaultText)
+    if not self.dialog then
+        self:CreateDialog()
+    end
+    self.dialog:SetText(message or L['Reload UI to apply changes.'])
     self.dialog:ShowDialog()
 end

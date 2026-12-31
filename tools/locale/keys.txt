@@ -1,9 +1,9 @@
 %d bar texture settings, mostly %s
 %d font settings, mostly %s
 %d settings changed. Reload UI to apply changes.
-%s (Linked Aura)
 %s (before setup)
 %s already places this Resource Display, so this spot stays empty.
+%s is turned off.
 %s uses this profile. Click to clear.
 %s: %d settings
 0 keeps the default frame level.
@@ -42,18 +42,21 @@ Add Custom Text
 Add Effect
 Add Group
 Add Linked Aura
+Add Rule
+Add Rules
 Add Tab
 Add Text
 Add to Cooldown Manager Group
 Add to Group
+Added missing spells to Blizzard's Cooldown Manager. Reload UI for them to take effect.
 Additive
 Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
 Addon Compartment
 Adds a dark gradient along the bottom of the screen, behind the interface.
+Adds copies of the chosen item's rules below this item's existing rules.
 Adds new groups next to any you already have.
 Advanced
-Advanced Options: Off
-Advanced Options: On
+Advanced Options
 Adventure
 Align
 Align Bottom
@@ -63,6 +66,7 @@ All Bar Textures
 All Characters
 All Fonts
 All Set
+All Specs
 All Texts
 All margins `0` stretches the whole image. Works for any shape, but distorts with the frame size.
 Allows hovering for aura tooltips and right-click to cancel (when possible).
@@ -75,7 +79,7 @@ Also use previous key level (−1) when this level has no times
 Always
 Always (In Content)
 Always Show Myself
-An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs.
+Ambience
 An outline of the same shape, on the same canvas size, usually `1px` wide.
 Anchor Point
 Anchor to Frame
@@ -100,6 +104,7 @@ Aura Row (collapses)
 Aura Swipe
 Aura Time Text Color
 Aura Unit
+Auras & Icons
 Aurora
 Auto (Client: %s)
 Auto (pixel perfect, %.3f)
@@ -139,7 +144,7 @@ Bar Width
 Bar color at maximum stacks.
 Bar texture: %s
 Bars
-Battle Ress
+Battle Res
 Battle res counter, ready check and pull timer.
 Battleground
 Before Groups
@@ -209,6 +214,7 @@ Change Color
 Change the bar color with how full the resource is, using the color points below.
 Changed your mind?
 Changelog
+Channel
 Channel Tags
 Character Frame
 Character frame with updated visuals without reskinning existing frames. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
@@ -225,7 +231,6 @@ Class Color Name
 Class Colored Names
 Class Colors
 Class Icon
-Class: %s
 Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
 Click to use this profile for %s.
@@ -266,6 +271,7 @@ Coordinates
 Copies text, bar, icon and window styling from the chosen window. Name, view, visibility, size and position stay as they are.
 Copies |cfff96109%s|r to a new profile.
 Copy Chat
+Copy Conditions
 Copy From
 Copy Position
 Copy Style
@@ -316,7 +322,7 @@ Death Counter
 Death Penalty
 Death Recap
 Debuff
-Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active, so it needs to be in its Tracked Buffs or Tracked Bars, with that bar's visibility set to Always in Edit Mode. If you have several self-cast debuffs up, another one can show.
+Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active (Tracked Buffs or Tracked Bars, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload. If you have several self-cast debuffs up, another one can show.
 Decimal (1.5)
 Decimal (2.5)
 Decimals
@@ -342,6 +348,7 @@ Display
 Display Options WIP
 Display Style
 Display Test
+Distance
 Dont Load On Player
 Down
 Draw a soft glow band around a cutout that matches your shape.
@@ -364,8 +371,9 @@ Edit Mode
 Edit Mode closed because you entered combat.
 Edit Tab
 Effect Active
-Effect Active is true while the spell's buff or totem is up. It needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
+Effect Active is true while the spell's buff or totem is up, read from Blizzard's Cooldown Manager (Essential or Utility, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload.
 Effect Not Active
+Effects
 Elapsed Timer
 Ember
 Emote
@@ -379,12 +387,10 @@ Enable Difficulty Text
 Enable Group
 Enable Load Conditions
 Enable Mouse
-Enable Nameplates
 Enable Skins
 Enable State Paging
 Enable Window
 Enable Zone Text
-Enabled
 Enabling or disabling the minimap module requires a UI reload.
 Encounter
 Encounter IDs
@@ -404,6 +410,8 @@ ExalityUI Setup
 ExalityUI can build its Cooldown Manager groups from your current Blizzard Cooldown Manager layout for this spec, with the same spells, sizes and positions.
 Examples and sharing
 Exclude SpellIDs
+Execute Highlight
+Execute Range
 Exit Edit Mode
 Experience
 Experience Bar
@@ -421,8 +429,13 @@ Fade Messages After
 Fade On Show
 Fade Out (sec)
 Fade Out of Range
+Fade When Empty
+Fade When Full
 Fade comes from the group. Turn on Own Fade to set it here.
 Fade in briefly when the display appears.
+Faded Alpha
+Fades or hides this bar when the resource is at 0.
+Fades or hides this bar when the resource is at 100%.
 Fades the boss frame the same way party and raid frames fade when you are too far away.
 Failed
 Features
@@ -485,8 +498,8 @@ Glow Frame Level
 Glow Frequency
 Glow Type
 Glow band around a cutout. The cutout must match the shape and start Glow Band pixels from the edge.
-Glow, border and what happens while it is missing are set under Conditions, in this aura's section.
-Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up.
+Glow, border and what happens while it is missing are set under Conditions.
+Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up. So is Icon Color of an Is Active rule when the aura draws an icon (Aura Icon, Full Color Icon or Take Over).
 Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.
 Gold
 Gradient
@@ -500,7 +513,7 @@ Group Layout
 Group Quests By Quest Log Category
 Group Starts on New Row
 Groups
-Groups under another character or class do not load here. Right-click one and choose Copy to This Character.
+Groups from other characters are under Other Characters in the list. Open one to copy, move, or share it.
 Grow Direction
 Grow Horizontal
 Grow Horizontally
@@ -555,6 +568,7 @@ Hide this display while the unit is in a different instance or zone. Blizzard ig
 High
 Highlight Mouseover
 Highlight Target
+Highlights attackable units when their health drops below the threshold.
 Highlights the aura while refreshing it keeps the remaining duration (pandemic window).
 Holy Power
 Honor
@@ -586,7 +600,7 @@ In Combat Only
 In Drawer
 In Group
 In Range
-In an Aura Row only Aura rules with Glow, Border or Aura Time Text Color apply.
+In an Aura Row only Aura rules with Glow, Border, Icon Color or Aura Time Text Color apply.
 In restricted content spell IDs only match buffs on friendly units and debuffs on enemy units, unless the spell is never secret.
 In the style, type just the file name, e.g. `my-mask.png`.
 Inactive
@@ -601,7 +615,7 @@ Invalid profile data.
 Is
 Is Active
 Is Missing
-Is Missing, Is Active And checks and effects other than Glow and Border know whether the aura is up from Blizzard's Cooldown Manager. The aura has to be under Tracked Buffs there, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
+Is Missing, Is Active And checks and effects the aura does not draw itself read from Blizzard's Cooldown Manager (Tracked Buffs, visibility Always in Edit Mode). Missing auras are added automatically when possible and take effect after a reload.
 Item
 Item Enchants
 Items Per Line
@@ -637,15 +651,16 @@ Line Direction
 Linked Auras
 Load
 Load Profile
+Load only in this specialization. Everything inside follows its top-level group.
 Lock Position
 Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.
 Logic
 Logic Options WIP
-Loot
 Loot Pickup Notifications
 Loot Rolls
 Loot Window
-Loot roll frames showing who picked Need, Greed, Transmog or Pass, and a loot window for /loot with roll winners per encounter. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
+Loot roll frames showing who picked Need, Greed, Transmog or Pass. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
+Loot window for /loot with roll winners per encounter. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Low
 Low Bag Space Notification (<5 Slots)
 Lunar
@@ -654,7 +669,7 @@ M+ Timer
 Macro Text
 Maelstrom
 Main Hand
-Make Visible to All
+Make Shared
 Making your own styles
 Manage Styles
 Map & Quest Log
@@ -665,6 +680,7 @@ Margins: pixels from each side of the image that keep their size, the middle str
 Mask
 Mask File
 Masque Skin
+Master
 Match Frame Width
 Match Unit Frame Width
 Max Alpha
@@ -676,6 +692,7 @@ Max Per Row
 Max Timer
 Maximum size along the primary layout axis before wrapping (row width for Rows, column height for Columns).
 Medium
+Menu & Bags
 Merchant
 Message
 Messages
@@ -700,6 +717,8 @@ More actions
 Mostly %s
 Mouseover
 Mouseover Border Color
+Move Here
+Music
 My Class
 Mythic+
 Mythic+ Only
@@ -737,6 +756,7 @@ None
 Normal
 Normal Text
 Not Usable
+Not loaded in your current specialization.
 Not now
 Nothing is set up for this character yet.
 Nothing to change, your current settings stay as they are.
@@ -749,6 +769,7 @@ Objective Line
 Objective Tracker
 Ocean
 Off Hand
+Off-screen
 Officer
 Offset above the unit frame overlay (border). Default 10 keeps auras above the border.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.
@@ -763,8 +784,10 @@ Only Mine
 Only When Active
 Only auras with a refresh window have one, mostly your own damage and healing over time.
 Only auras you applied.
+Only loaded in %s specialization (inactive right now).
 Only show the countdown once this many seconds or fewer are left. 0 always shows it.
 Opacity of nameplates for units out of line of sight, for example behind a wall.
+Opacity when empty or full. Set to 0 to hide completely.
 Opaque
 Open Aura Editor
 Open Chat Channels
@@ -780,6 +803,7 @@ Options: %s
 Orbit Angle
 Orientation
 Other
+Other Characters
 Out Of Combat Only
 Out of Combat
 Out of Range
@@ -796,7 +820,6 @@ Own Look
 Own Size
 Own Texts
 Owned by %s, not loaded on this character.
-Owner: %s
 POI Scale
 Padding Bottom
 Padding Left
@@ -809,6 +832,7 @@ Panel Border Color
 Panel Border Thickness
 Party
 Pass
+Paste Conditions from %s
 Paste Position
 Paste a profile export string to import.
 Paste an export string.
@@ -830,6 +854,7 @@ Pixel Lines
 Pixel Thickness
 Placed in Cooldown Manager group %s, which is not loaded on this character, so the position here is used.
 Placement
+Play Sound
 Play Sound On Whisper
 Player
 Player, target, party, raid and other unit frames.
@@ -899,6 +924,7 @@ Replaces the need / greed roll frames.
 Replaces the talents and spellbook window.
 Replaces the vendor window.
 Replaces the world map quest log.
+Replaces this item's rules with copies from the chosen item.
 Reputation
 Requires a UI reload. While disabled, nameplates do nothing at runtime.
 Reset to Default
@@ -937,6 +963,7 @@ Say
 Scale
 Scales quest, node, and point-of-interest icons drawn on the minimap. Addon buttons use Button Scale.
 Scenario
+Scope
 Screen Position
 Secondary
 Seconds
@@ -969,6 +996,7 @@ Shadow X
 Shadow Y
 Shape
 Shard Text Format
+Shared
 Shoulder
 Show
 Show / Hide Text
@@ -1029,7 +1057,8 @@ Shows
 Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.
 Shows current / max combo points below the display.
 Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).
-Shows only while the spell's buff or totem is up. Needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
+Shows fine tuning settings like offsets, spacing and strata.
+Shows only while the spell's buff or totem is up, read from Blizzard's Cooldown Manager (Essential or Utility, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload.
 Shows the Blizzard dispel-type icon. Can be combined with Border.
 Side
 Simple
@@ -1066,6 +1095,8 @@ Spark & Empower Stages
 Spark Color
 Spark Width
 Spec
+Special Bars
+Specialization
 Specialization Changed
 Spell
 Spell ID filters always apply to non-secret auras on any unit. For other auras they only apply to HELPFUL on friendly units and HARMFUL on enemy units.
@@ -1081,6 +1112,7 @@ Square minimap with a button drawer, clock and coordinates.
 Stack Text
 Stack Threshold
 Stack Threshold Color
+Stacking
 Stacks
 Stagger
 Stagger at or above this percent of your maximum health uses the Heavy Stagger color.
@@ -1164,9 +1196,7 @@ This export is for a different list.
 This group is empty. Click + to add items.
 This item already tracks an aura. Linked auras are for cooldowns.
 This overrides Custom Color.
-This spell is not in Blizzard's Cooldown Manager Tracked Buffs or Tracked Bars right now, so it won't show.
-This spell is not in Blizzard's Cooldown Manager right now, so Effect Active has no effect.
-This spell is not in Blizzard's Cooldown Manager right now, so Effect Active is never true.
+Threshold %
 Time Format
 Time Left
 Time Left Below
@@ -1258,7 +1288,6 @@ Vertical Padding
 Vertical Spacing
 View
 Visibility
-Visible To
 Visible to %s only, not loaded on this character.
 Visual
 Void
@@ -1269,12 +1298,10 @@ Warband
 Weapons
 Welcome to ExalityUI
 When
-When %s
 Where files go
 Where lines shorter than the longest one sit.
 Where the aura tooltip appears relative to the icon (or follow the cursor).
 Whether an aura is up is hidden from addons in combat. With the buff in Blizzard's Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it.
-Which characters load this. Everything inside follows its top-level group.
 Which way items and new lines are added.
 Which way items run along a line. New lines start beside it.
 While Shown
@@ -1285,6 +1312,7 @@ While you tank in a dungeon, caster and miniboss colors take priority over threa
 Whisper
 Whisper Sound
 White shape on a transparent canvas. Everything inside the shape stays visible.
+Who loads this. Everything inside follows its top-level group.
 Widget
 Width
 Width (0=auto)

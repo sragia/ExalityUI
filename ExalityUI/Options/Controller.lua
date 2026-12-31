@@ -32,6 +32,11 @@ optionsController.RegisterModule = function(self, module, optionHandler)
     }
 end
 
+---Modules with a main on/off switch return its field from GetModuleToggle.
+optionsController.IsModuleOff = function(self, module)
+    return module.GetModuleToggle ~= nil and not module:GetModuleToggle().currentValue()
+end
+
 optionsController.GetAllModules = function(self)
     return self.modules
 end

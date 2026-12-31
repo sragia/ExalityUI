@@ -499,6 +499,28 @@ local function StoreColor(value)
     }
 end
 
+chat.GetModuleToggle = function(self)
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        width = 100,
+        currentValue = function()
+            return self.Data:GetValue('enable')
+        end,
+        onChange = function(value)
+            self.Data:SetValue('enable', value)
+            optionsFields:RefreshOptions()
+            if value then
+                self:Enable()
+            else
+                self:Disable()
+            end
+        end,
+    }
+end
+
 chat.GetOptions = function(self, currTabID)
     local enabled = function()
         return self.Data:GetValue('enable')
@@ -761,24 +783,7 @@ chat.GetOptions = function(self, currTabID)
     end
 
     return {
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'enable',
-            width = 100,
-            currentValue = function()
-                return self.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('enable', value)
-                optionsFields:RefreshOptions()
-                if value then
-                    self:Enable()
-                else
-                    self:Disable()
-                end
-            end,
-        },
+        self:GetModuleToggle(),
         {
             type = 'title',
             label = 'Size',

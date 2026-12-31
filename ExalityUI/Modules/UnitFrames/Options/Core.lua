@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIUnitFramesCore
 local ufCore = EXUI:GetModule('uf-core')
 
@@ -18,6 +20,47 @@ local optionsFields = EXUI:GetModule('options-fields')
 
 ---@class EXUIUnitFramesOptionsClipboard
 local clipboard = EXUI:GetModule('uf-options-clipboard')
+
+-- Headings of the element list. Elements without a group are listed first.
+local ELEMENT_GROUPS = {
+    { label = 'Bars', ids = { 'power', 'castbar', 'absorbs' } },
+    { label = 'Texts', ids = { 'name', 'health', 'healthperc', 'customtexts' } },
+    {
+        label = 'Auras & Icons',
+        ids = {
+            'auras', 'dispeloverlay', 'portrait', 'markericon', 'raidroles', 'grouproleindicator', 'combatindicator',
+            'offline', 'resurrectindicator', 'summonindicator', 'phaseindicator',
+        },
+    },
+}
+
+local function groupElements(entries)
+    local byID = {}
+    for _, entry in ipairs(entries) do
+        byID[entry.ID] = entry
+    end
+    local grouped = {}
+    for _, group in ipairs(ELEMENT_GROUPS) do
+        local hasHeading = false
+        for _, id in ipairs(group.ids) do
+            if byID[id] then
+                if not hasHeading then
+                    hasHeading = true
+                    table.insert(grouped, { type = 'category', label = L[group.label], spacingAbove = 8 })
+                end
+                table.insert(grouped, byID[id])
+                byID[id] = nil
+            end
+        end
+    end
+    local items = {}
+    for _, entry in ipairs(entries) do
+        if byID[entry.ID] then
+            table.insert(items, entry)
+        end
+    end
+    return EXUI.utils.append(items, grouped)
+end
 
 core.tabs = nil
 core.tabOptions = nil
@@ -154,7 +197,7 @@ core.GetSplitViewItems = function(self)
         end
         table.insert(items, entry)
     end
-    return items
+    return groupElements(items)
 end
 
 -- Element pages start with their Enable toggle; the rest of the page only shows while it is on.

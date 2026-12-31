@@ -77,6 +77,10 @@ function options:GetTabs()
     return tabs
 end
 
+function options:HasSplitView(tabId)
+    return #getTabMenu(findTab(tabId) or TABS[1]) > 1
+end
+
 function options:GetSplitViewItems()
     local tabId = EXUI:GetModule('options-fields').currTabID or self.currTabId
     local menu = getTabMenu(findTab(tabId) or TABS[1])

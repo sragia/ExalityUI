@@ -13,6 +13,28 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIDamageMetersGeneralOptions
 local generalOptions = EXUI:GetModule('damage-meters-general-options')
 
+function generalOptions:GetModuleToggle()
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'moduleEnable',
+        width = 100,
+        currentValue = function()
+            return meters:GetModuleValue('enable')
+        end,
+        onChange = function(value)
+            meters:SetModuleValue('enable', value)
+            if value then
+                meters:Enable()
+            else
+                meters:Disable()
+            end
+            optionsFields:RefreshOptions()
+        end,
+    }
+end
+
 function generalOptions:GetModuleOptions()
     return {
         {
@@ -20,24 +42,7 @@ function generalOptions:GetModuleOptions()
             label = 'Damage Meters',
             width = 100,
         },
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'moduleEnable',
-            width = 100,
-            currentValue = function()
-                return meters:GetModuleValue('enable')
-            end,
-            onChange = function(value)
-                meters:SetModuleValue('enable', value)
-                if value then
-                    meters:Enable()
-                else
-                    meters:Disable()
-                end
-                optionsFields:RefreshOptions()
-            end,
-        },
+        self:GetModuleToggle(),
     }
 end
 

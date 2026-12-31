@@ -48,7 +48,7 @@ local ASSETS = {
 
 local LAYOUT = {
     window = { 980, 755 },
-    expanded = { nav = 180 },
+    expanded = { nav = 198 },
     compact = { nav = 36 },
 }
 
@@ -64,6 +64,8 @@ local SIDEBAR_VERTICAL_INSET = 30
 local DISCORD_INVITE_URL = 'https://discord.gg/F8bhZUvQfz'
 
 local HEADER_ICON_SIZE = 18
+local MODE_TOGGLE_LABEL_GAP = 10
+local BACKING_ALPHA = 0.6
 
 local HEADER_BUTTON = {
     close = { 0.34, 0.08, 0.08, 1 },
@@ -100,7 +102,7 @@ optionsMain.ApplyHeaderButtonChrome = function(self, window)
     end)
 end
 
-local function AddHeaderButtonTooltip(button, text)
+local function AddHeaderTooltip(button, text)
     local tooltip = EXFrames:GetFrame('tooltip'):Get({ text = text }, button)
     button:HookScript('OnEnter', function()
         tooltip:ShowTooltip()
@@ -276,17 +278,35 @@ optionsMain.CreateSidebar = function(self, window)
     return sidebar
 end
 
-optionsMain.GetModeLabel = function(self)
-    return data:GetOptionsMode() == 'advanced' and L['Advanced Options: On'] or L['Advanced Options: Off']
+optionsMain.CreateModeToggle = function(self, window)
+    local toggle = EXFrames:GetFrame('toggle'):Create({
+        text = L['Advanced Options'],
+        value = data:GetOptionsMode() == 'advanced',
+    }, window.titleBar)
+    toggle:SetPoint('RIGHT', -12, 0)
+    toggle:SetFrameWidth(toggle.switch:GetWidth() + MODE_TOGGLE_LABEL_GAP + toggle.label:GetUnboundedStringWidth())
+    toggle.onChange = function(value)
+        data:SetOptionsMode(value and 'advanced' or 'simple')
+        optionsFields:Refresh()
+    end
+    AddHeaderTooltip(toggle, L['Shows fine tuning settings like offsets, spacing and strata.'])
+    self.modeToggle = toggle
 end
 
-optionsMain.ToggleOptionsMode = function(self)
-    data:SetOptionsMode(data:GetOptionsMode() == 'advanced' and 'simple' or 'advanced')
-    if self.modeLink then
-        self.modeLink.text:SetText(self:GetModeLabel())
-        self.window:UpdateVersionFooterLayout()
-    end
-    optionsFields:Refresh()
+optionsMain.SyncModeToggle = function(self)
+    self.modeToggle.suppressOnChange = true
+    self.modeToggle:SetValue('value', data:GetOptionsMode() == 'advanced')
+    self.modeToggle.suppressOnChange = nil
+end
+
+---The background art is slightly see-through. A second copy behind it keeps the game world from competing with the text.
+optionsMain.AddBacking = function(self, window)
+    local backing = window:CreateTexture(nil, 'BACKGROUND', nil, -8)
+    backing:SetTexture(ASSETS.mainBg)
+    backing:SetTextureSliceMargins(24, 24, 24, 24)
+    backing:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
+    backing:SetAllPoints()
+    backing:SetAlpha(BACKING_ALPHA)
 end
 
 ---Close an ExalityFrames window with Escape. UISpecialFrames hides frames directly, so a named proxy
@@ -425,7 +445,7 @@ optionsMain.CreateWindow = function(self)
         color = HEADER_BUTTON.profiles.color,
         hoverColor = HEADER_BUTTON.profiles.hover,
     })
-    AddHeaderButtonTooltip(profilesButton, L['Profiles'])
+    AddHeaderTooltip(profilesButton, L['Profiles'])
     local editModeButton = window:AddHeaderButton({
         onClick = function()
             self:ToggleEditMode()
@@ -434,7 +454,7 @@ optionsMain.CreateWindow = function(self)
         color = HEADER_BUTTON.editMode.color,
         hoverColor = HEADER_BUTTON.editMode.hover,
     })
-    AddHeaderButtonTooltip(editModeButton, L['Edit Mode'])
+    AddHeaderTooltip(editModeButton, L['Edit Mode'])
 
     window:AddFooterLink({
         label = L['Setup'],
@@ -448,13 +468,8 @@ optionsMain.CreateWindow = function(self)
             EXUI:GetModule('styles-options'):Open()
         end,
     })
-    window:AddFooterLink({
-        label = self:GetModeLabel(),
-        onClick = function()
-            self:ToggleOptionsMode()
-        end,
-    })
-    self.modeLink = window.versionFooter and window.versionFooter.links[#window.versionFooter.links]
+    self:CreateModeToggle(window)
+    self:AddBacking(window)
 
     self:ApplyHeaderButtonChrome(window)
 
@@ -498,6 +513,7 @@ optionsMain.Show = function(self)
         self.window = self:CreateWindow()
     end
     self:SetPageTitle(optionsController:GetSelectedModuleName())
+    self:SyncModeToggle()
     self.window:ShowWindow()
     optionsFields:RefreshFields()
     C_Timer.After(0, function()

@@ -143,7 +143,7 @@ options.GetGeneralOptions = function(self, itemId)
     return {
         {
             type = 'toggle',
-            label = 'Enabled',
+            label = 'Enable',
             name = 'enabled',
             onChange = function(value)
                 customData.Data:SetValueForId(itemId, 'enabled', value)

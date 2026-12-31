@@ -17,14 +17,6 @@ local tooltip = EXFrames:GetFrame('tooltip')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
----@class EXUIOptionsModuleSelector
-local optionsModuleSelector = EXUI:GetModule('options-module-selector')
-
-local PAGE_SLIDE_OFFSET = 10
-local PAGE_SLIDE_DURATION = 0.22
-local SUB_SLIDE_OFFSET = 10
-local SUB_SLIDE_DURATION = 0.18
-
 optionsFields.baseContainer = nil
 optionsFields.container = nil
 optionsFields.splitView = nil
@@ -37,6 +29,13 @@ optionsFields.fieldCache = {}
 optionsFields.layoutRoot = nil
 optionsFields.widgetLayouts = {}
 optionsFields.optionGroupExpandSession = {}
+
+local SLIDER_FILL_START = CreateColor(0.13, 0.12, 0.12, 1)
+local SLIDER_FILL_END = CreateColor(0.62, 0.2, 0.03, 1)
+local SLIDER_HANDLE_COLOR = { 1, 0.45, 0.1, 1 }
+local SLIDER_HANDLE_PIXELS = 2
+local NESTED_GROUP_COLOR = { 1, 1, 1, 0.12 }
+local NESTED_TITLE_COLOR = { 0.78, 0.76, 0.77, 1 }
 
 local LAYOUT_TYPES = {
     section = true,
@@ -144,73 +143,9 @@ optionsFields.Init = function(self)
     end)
 end
 
-optionsFields.CancelPageTransition = function(self)
-    self._transitionGen = (self._transitionGen or 0) + 1
-    local target = self._transitionTarget
-    self._transitionTarget = nil
-    if target then
-        if target.exfSlideIn then
-            target.exfSlideIn._exfOnFinished = nil
-            target.exfSlideIn:Stop()
-        end
-        target:SetAlpha(1)
-    end
-    local viewport = self._transitionViewport
-    local prevClip = self._transitionViewportPrevClip
-    self._transitionViewport = nil
-    self._transitionViewportPrevClip = nil
-    if viewport then
-        viewport:SetClipsChildren(prevClip and true or false)
-    end
-end
-
-optionsFields.StartPageTransition = function(self, target, viewport, xOff, yOff, duration)
-    if not target then
-        return
-    end
-    self:CancelPageTransition()
-    local gen = self._transitionGen
-    self._transitionTarget = target
-    self._transitionViewport = viewport
-    if viewport then
-        self._transitionViewportPrevClip = viewport.DoesClipChildren and viewport:DoesClipChildren() or false
-    end
-    target:SetAlpha(0)
-    C_Timer.After(0, function()
-        if self._transitionGen ~= gen then
-            return
-        end
-        if not target or not target:IsVisible() then
-            self:CancelPageTransition()
-            return
-        end
-        if viewport then
-            viewport:SetClipsChildren(true)
-        end
-        EXFrames.utils.animation.slideIn(target, xOff, yOff, duration, function()
-            if self._transitionGen == gen then
-                self._transitionTarget = nil
-                self._transitionViewport = nil
-                local restoreClip = self._transitionViewportPrevClip
-                self._transitionViewportPrevClip = nil
-                if viewport then
-                    viewport:SetClipsChildren(restoreClip and true or false)
-                end
-            end
-        end)
-    end)
-end
-
 optionsFields.Create = function(self, container)
-    self.viewport = container
-    local host = CreateFrame('Frame', nil, container)
-    host:SetAllPoints()
-    self.host = host
-    container:HookScript('OnHide', function()
-        self:CancelPageTransition()
-    end)
-
-    local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(host)
+    self.host = container
+    local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(container)
     scroll:SetAllPoints()
     scroll.child.exuiAutoSizeHeight = true
     self.pageScroll = scroll
@@ -264,6 +199,17 @@ optionsFields.AttachSplitView = function(self)
     self.splitView:UpdateScroll()
 end
 
+-- A list without entries worth choosing from can be left out per tab with module:HasSplitView(tabID).
+local function showsSplitView(module, tabID)
+    if not module.useSplitView then
+        return false
+    end
+    if module.HasSplitView then
+        return module:HasSplitView(tabID)
+    end
+    return not module.splitViewTabID or module.splitViewTabID == tabID
+end
+
 -- Modules can pick their own initial list entry with module:GetDefaultItemID(items).
 local function defaultItemID(module, items)
     if module.GetDefaultItemID then
@@ -303,19 +249,6 @@ optionsFields.AddSplitView = function(self, module)
     local items = module:GetSplitViewItems()
     self.splitView:AddItems(items)
     self.splitView:SetOnItemChange(function(id)
-        local prevItemID = self.currItemID
-        local animate = not self._buildingChrome and prevItemID ~= nil and prevItemID ~= id
-        local slideDir
-        if animate and self.splitView then
-            local from = self.splitView:GetItemIndex(prevItemID)
-            local to = self.splitView:GetItemIndex(id)
-            slideDir = (from and to and from ~= to) and (to < from and 1 or -1) or 0
-        end
-
-        if animate then
-            self:CancelPageTransition()
-        end
-
         self.currItemID = id
         -- Inner-tab modules (e.g. Action Bars) reuse currTabID for section tabs; the new item opens on the same
         -- section when it has one. Modules with outer tabs + splitViewTabID (e.g. Minimap Buttons) must keep currTabID.
@@ -334,11 +267,6 @@ optionsFields.AddSplitView = function(self, module)
         end
         self._buildingChrome = wasBuilding
         self:RequestFieldsRefresh()
-
-        if animate and self.splitView then
-            local target = self.innerTabs or self.splitView.scrollFrame
-            self:StartPageTransition(target, self.splitView.rightPanel, 0, slideDir * SUB_SLIDE_OFFSET, SUB_SLIDE_DURATION)
-        end
     end)
     if (#items > 0) then
         local found = false
@@ -421,9 +349,6 @@ optionsFields.AddInnerTabs = function(self, module)
     local tabs = module:GetSectionTabs(self.currItemID)
     self.innerTabs:AddTabs(localizeTabs(tabs))
     self.innerTabs:SetOnTabChange(function(id)
-        if not self._buildingChrome then
-            self:CancelPageTransition()
-        end
         self.currTabID = id
         self:RequestFieldsRefresh()
     end)
@@ -458,8 +383,12 @@ optionsFields.RefreshSplitViewForTab = function(self)
         return
     end
 
-    local splitViewTabID = currentModule.splitViewTabID
-    local shouldShow = not splitViewTabID or splitViewTabID == self.currTabID
+    local shouldShow = showsSplitView(currentModule, self.currTabID)
+
+    if (shouldShow and self.splitView and currentModule.HasSplitView) then
+        self.splitView:Destroy()
+        self.splitView = nil
+    end
 
     if (shouldShow and not self.splitView) then
         self:AddSplitView(currentModule)
@@ -482,7 +411,7 @@ optionsFields.RefreshSplitViewForTab = function(self)
 end
 
 optionsFields.AddTabs = function(self, module)
-    local scrollable = not module.useSplitView or module.splitViewTabID
+    local scrollable = not module.useSplitView or module.splitViewTabID or module.HasSplitView
     self.tabs = EXFrames:GetFrame('tabs-frame'):Create(scrollable and { scrollable = true } or nil)
     self:HidePageScroll()
     self.tabs:SetParent(self.host or self.baseContainer)
@@ -494,16 +423,12 @@ optionsFields.AddTabs = function(self, module)
 
 
     self.tabs:SetOnTabChange(function(id)
-        if not self._buildingChrome then
-            self:CancelPageTransition()
-        end
-
         self.currTabID = id
         local selected = optionsController:GetSelectedModule()
         local currentModule = selected and selected.module
         local wasBuilding = self._buildingChrome
         self._buildingChrome = true
-        if currentModule and currentModule.splitViewTabID then
+        if currentModule and (currentModule.splitViewTabID or currentModule.HasSplitView) then
             self:RefreshSplitViewForTab()
         elseif currentModule and currentModule.useSplitView then
             self:ClearInnerTabs()
@@ -695,20 +620,12 @@ optionsFields.Refresh = function(self)
     end
     local currentModule = module.module
     local moduleKey = currentModule and currentModule.GetName and currentModule:GetName()
-    local slideDirection
     if self._moduleKey ~= moduleKey then
-        if self._moduleKey and moduleKey then
-            local from = optionsModuleSelector:GetNavIndex(self._moduleKey)
-            local to = optionsModuleSelector:GetNavIndex(moduleKey)
-            slideDirection = (from and to) and (to < from and 1 or -1) or 0
-        end
         self.currTabID = nil
         self.currItemID = nil
         self.lastInnerTabID = nil
         self._moduleKey = moduleKey
     end
-
-    self:CancelPageTransition()
 
     self:InvalidateFieldCache()
     for _, registered in pairs(optionsController:GetAllModules()) do
@@ -741,8 +658,7 @@ optionsFields.Refresh = function(self)
         end
 
         if (currentModule.useSplitView) then
-            local splitViewTabID = currentModule.splitViewTabID
-            if ((not splitViewTabID or splitViewTabID == self.currTabID) and not self.splitView) then
+            if (showsSplitView(currentModule, self.currTabID) and not self.splitView) then
                 self:AddSplitView(currentModule)
             end
             if (currentModule.useInnerTabs and self.splitView) then
@@ -761,9 +677,6 @@ optionsFields.Refresh = function(self)
     end
     self._buildingChrome = false
     self:RefreshFields()
-    if slideDirection and self.host then
-        self:StartPageTransition(self.host, self.viewport, 0, slideDirection * PAGE_SLIDE_OFFSET, PAGE_SLIDE_DURATION)
-    end
 end
 
 optionsFields.RefreshOptions = function(self)
@@ -1369,9 +1282,16 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
                             end
                         end
                         if innerLayout and innerLayout ~= parentLayout and not wouldReparentCycle(group, parentLayout) then
+                            for _, child in ipairs(node.children or {}) do
+                                if child.type == 'optionGroup' or child.type == 'section' then
+                                    child.nested = true
+                                    child.accent = child.accent or NESTED_GROUP_COLOR
+                                end
+                            end
                             self:MountTree(innerLayout, node.children or {}, builtFields, cachedFields, pathKey, onLayoutRequest)
                             group.expandSessionKey = self:GetOptionGroupExpandSessionKey(pathKey, node.label)
                             group:SetOptionData(self:LocalizeOption(node))
+                            group.title:SetTextColor(unpack(node.nested and NESTED_TITLE_COLOR or EXFrames.Theme.white))
                             table.insert(builtFields, group)
                             parentLayout:Add(group, self:LayoutMountSpec(node))
                             group:Layout()
@@ -1610,6 +1530,41 @@ optionsFields.RefreshFields = function(self)
     end
 end
 
+--- Options of the open page. A turned off module only shows its main toggle, or a notice on pages without it.
+optionsFields.GetPageOptions = function(self, module)
+    local options = module:GetOptions(self.currTabID, self.currItemID) or {}
+    if not optionsController:IsModuleOff(module) then
+        return options
+    end
+
+    local page
+    for _, option in ipairs(options) do
+        if type(option) == 'table' then
+            if option.isModuleToggle then
+                page = { option }
+            elseif page and option.type == 'description' then
+                table.insert(page, option)
+            end
+        end
+    end
+    return page or {
+        {
+            type = 'description',
+            label = L['%s is turned off.']:format(L[module:GetName()]),
+            width = 100,
+        },
+        {
+            type = 'button',
+            label = 'Enable',
+            name = 'enableModule',
+            width = 25,
+            onClick = function()
+                module:GetModuleToggle().onChange(true)
+            end,
+        },
+    }
+end
+
 optionsFields._RefreshFields = function(self)
     local module = optionsController:GetSelectedModule()
     if (not module) then
@@ -1626,6 +1581,8 @@ optionsFields._RefreshFields = function(self)
     end
 
     self:ResolveOptionIDs(currentModule)
+    EXUI:GetModule('options-module-selector'):UpdateModuleStates()
+    self:UpdateItemStates()
 
     local oldFields = self.fields or {}
     local newFields = {}
@@ -1651,7 +1608,7 @@ optionsFields._RefreshFields = function(self)
         end
     end
 
-    local rawFields = currentModule:GetOptions(self.currTabID, self.currItemID) or {}
+    local rawFields = self:GetPageOptions(currentModule)
     local tree = self:NormalizeOptions(rawFields)
     local width = self:GetContentWidth()
     if self.container and self.container.SetWidth then
@@ -1703,6 +1660,22 @@ optionsFields.RefreshItemList = function(self)
     self.splitView:AddItems(items)
 end
 
+---Marks list entries whose isOff() returns true with a crossed out eye.
+optionsFields.UpdateItemStates = function(self)
+    if (not self.splitView or not self.splitView.itemData) then return end
+    for _, item in ipairs(self.splitView.itemData) do
+        if item.isOff then
+            item.statusIcon = item.isOff() and 'eyeOff' or nil
+        end
+    end
+    for _, button in ipairs(self.splitView.items) do
+        local item = button.reorderItem
+        if button:IsShown() and item and item.isOff then
+            button:SetStatusIcon(item.statusIcon)
+        end
+    end
+end
+
 optionsFields.SetItemID = function(self, itemID)
     if (self.splitView) then
         self.splitView:onItemClick(itemID)
@@ -1714,6 +1687,35 @@ optionsFields.SelectNewItem = function(self, itemID)
     self.lastInnerTabID = nil
     self.currTabID = nil
     self:SetItemID(itemID)
+end
+
+-- The fill and handle are drawn above the bar's border, so they are inset to keep the border visible.
+local function styleSliderLayout(range, handleX)
+    local pixel = EXFrames:ScalePixels(1, range.bar)
+    local x = EXFrames:ScalePixel(handleX, range.bar)
+    range.exuiFill:SetPoint('TOPLEFT', pixel, -pixel)
+    range.exuiFill:SetPoint('BOTTOMRIGHT', 0, pixel)
+    range.sparkTex:SetPoint('TOPLEFT', range.bar, 'TOPLEFT', x, -pixel)
+    range.sparkTex:SetPoint('BOTTOMLEFT', range.bar, 'BOTTOMLEFT', x, pixel)
+    range.sparkTex:SetWidth(EXFrames:ScalePixels(SLIDER_HANDLE_PIXELS, range.bar))
+end
+
+optionsFields.CreateRange = function()
+    local f = EXFrames:GetFrame('range-input'):Create()
+    if not f.exuiFill then
+        local fill = f.fillFrame:GetRegions()
+        f.exuiFill = fill
+        fill:ClearAllPoints()
+        fill:SetSnapToPixelGrid(true)
+        fill:SetTexelSnappingBias(0)
+        EXUI:EnableNativeRounding(fill)
+        fill:SetVertexColor(1, 1, 1, 1)
+        fill:SetGradient('HORIZONTAL', SLIDER_FILL_START, SLIDER_FILL_END)
+        f.sparkTex:SetVertexColor(unpack(SLIDER_HANDLE_COLOR))
+        hooksecurefunc(f, 'ApplySparkLayout', styleSliderLayout)
+        f:ApplySparkLayout(f.trackInset)
+    end
+    return f
 end
 
 optionsFields.GetField = function(self, field)
@@ -1728,7 +1730,7 @@ optionsFields.GetField = function(self, field)
             return f
         end,
         ['range'] = function()
-            local f = EXFrames:GetFrame('range-input'):Create()
+            local f = self:CreateRange()
             f:SetOnChange(field.onChange)
             return f
         end,

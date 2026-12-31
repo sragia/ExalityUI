@@ -17,9 +17,9 @@ local textOptions = EXUI:GetModule('damage-meters-text-options')
 
 local TEXT_SECTIONS = {
     { key = 'name', label = 'Name' },
-    { key = 'value', label = 'Value' },
-    { key = 'secondary', label = 'Secondary' },
-    { key = 'percent', label = 'Percent' },
+    { key = 'value', label = 'Value', collapsed = true },
+    { key = 'secondary', label = 'Secondary', collapsed = true },
+    { key = 'percent', label = 'Percent', collapsed = true },
 }
 
 local function windowEnabled(windowID)
@@ -37,11 +37,26 @@ local function getFontOptions()
     return options
 end
 
+local function getPositionOptions()
+    return {
+        TOPLEFT = { label = 'Top Left', order = 1 },
+        TOP = { label = 'Top', order = 2 },
+        TOPRIGHT = { label = 'Top Right', order = 3 },
+        LEFT = { label = 'Left', order = 4 },
+        CENTER = { label = 'Center', order = 5 },
+        RIGHT = { label = 'Right', order = 6 },
+        BOTTOMLEFT = { label = 'Bottom Left', order = 7 },
+        BOTTOM = { label = 'Bottom', order = 8 },
+        BOTTOMRIGHT = { label = 'Bottom Right', order = 9 },
+    }
+end
+
 local function usesCustomFont(windowID, textKey)
     return meters:GetTextValue(windowID, textKey, 'useDefaultFont') == false
 end
 
-function textOptions:GetTextSection(windowID, textKey, label, enabled)
+function textOptions:GetTextSection(windowID, section, enabled)
+    local textKey = section.key
     local shown = function()
         return enabled() and meters:GetTextValue(windowID, textKey, 'show') ~= false
     end
@@ -62,8 +77,9 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
     local fields = {
         {
             type = 'title',
-            label = label,
+            label = section.label,
             width = 100,
+            expanded = not section.collapsed,
         },
         {
             type = 'toggle',
@@ -188,7 +204,8 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
     ))
     EXUI.utils.append(fields, {
         {
-            type = 'anchor-point',
+            type = 'dropdown',
+            getOptions = getPositionOptions,
             label = 'Anchor Point',
             name = textKey .. 'AnchorPoint',
             width = 25,
@@ -201,7 +218,8 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
             end,
         },
         {
-            type = 'anchor-point',
+            type = 'dropdown',
+            getOptions = getPositionOptions,
             label = 'Relative Anchor Point',
             name = textKey .. 'RelativePoint',
             width = 25,
@@ -213,7 +231,6 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
                 updateText('relativePoint', value)
             end,
         },
-        { type = 'spacer', width = 50, depends = shown },
         {
             type = 'range',
             label = 'X Offset',
@@ -296,7 +313,7 @@ function textOptions:GetOptions(windowID)
             min = 0,
             max = 2,
             step = 1,
-            width = 50,
+            width = 25,
             depends = enabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'valueDecimals')
@@ -398,7 +415,6 @@ function textOptions:GetOptions(windowID)
                 optionsFields:RefreshOptions()
             end,
         },
-        { type = 'spacer', width = 50, depends = iconShown },
         {
             type = 'range',
             label = 'Width',
@@ -468,7 +484,8 @@ function textOptions:GetOptions(windowID)
             end,
         },
         {
-            type = 'anchor-point',
+            type = 'dropdown',
+            getOptions = getPositionOptions,
             label = 'Anchor Point',
             name = 'iconAnchorPoint',
             width = 25,
@@ -482,7 +499,8 @@ function textOptions:GetOptions(windowID)
             end,
         },
         {
-            type = 'anchor-point',
+            type = 'dropdown',
+            getOptions = getPositionOptions,
             label = 'Relative Anchor Point',
             name = 'iconRelativePoint',
             width = 25,
@@ -495,7 +513,6 @@ function textOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
-        { type = 'spacer', width = 50, depends = iconShown },
         {
             type = 'range',
             label = 'X Offset',
@@ -533,7 +550,7 @@ function textOptions:GetOptions(windowID)
     })
 
     for _, section in ipairs(TEXT_SECTIONS) do
-        local sectionOptions = self:GetTextSection(windowID, section.key, section.label, enabled)
+        local sectionOptions = self:GetTextSection(windowID, section, enabled)
         for _, option in ipairs(sectionOptions) do
             table.insert(options, option)
         end

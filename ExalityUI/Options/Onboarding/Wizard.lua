@@ -328,7 +328,7 @@ PAGES.scale = {
         presetDropdown:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
         frame.presetDropdown = presetDropdown
 
-        local range = EXFrames:GetFrame('range-input'):Create()
+        local range = EXUI:GetModule('options-fields'):CreateRange()
         range:SetParent(frame)
         range:SetOptionData({ label = L['Custom Scale'], min = 0.2, max = 1, step = 0.001 })
         range:SetOnChange(function(value)

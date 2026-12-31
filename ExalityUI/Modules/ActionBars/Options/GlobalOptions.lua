@@ -272,23 +272,28 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey)
     }
 end
 
+globalOptions.GetModuleToggle = function(self, mod)
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        width = 100,
+        currentValue = function() return mod.Data:GetValue('enable') end,
+        onChange = function(v)
+            mod.Data:SetValue('enable', v)
+            mod:OnEnableToggle(v)
+        end,
+    }
+end
+
 globalOptions.GetOptions = function(self, mod, section)
     local db = mod.Data:GetDB()
     section = section or 'module'
 
     if section == 'module' then
         return {
-            {
-                type = 'toggle',
-                label = 'Enabled',
-                name = 'enable',
-                width = 100,
-                currentValue = function() return mod.Data:GetValue('enable') end,
-                onChange = function(v)
-                    mod.Data:SetValue('enable', v)
-                    mod:OnEnableToggle(v)
-                end,
-            },
+            self:GetModuleToggle(mod),
             {
                 type = 'button',
                 label = 'Keybind Mode',

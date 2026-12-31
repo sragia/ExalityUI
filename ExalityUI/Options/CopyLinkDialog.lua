@@ -14,7 +14,7 @@ local copyLinkDialog = EXUI:GetModule('copy-link-dialog')
 copyLinkDialog.window = nil
 copyLinkDialog.editBox = nil
 
-copyLinkDialog.Init = function(self)
+copyLinkDialog.CreateWindow = function(self)
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = { 440, 130 },
         title = L['Copy link'],
@@ -52,7 +52,7 @@ end
 ---@param title string|nil
 copyLinkDialog.Show = function(self, url, title)
     if not self.window then
-        return
+        self:CreateWindow()
     end
     self.window:SetTitle(title or L['Copy link'])
     self.editBox:SetText(url or '')

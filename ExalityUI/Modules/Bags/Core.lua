@@ -150,6 +150,28 @@ bags.GetLayoutSettings = function(self, which)
     }
 end
 
+bags.GetModuleToggle = function(self)
+    return {
+        isModuleToggle = true,
+        type = 'toggle',
+        label = 'Enable',
+        name = 'enable',
+        width = 100,
+        currentValue = function()
+            return self.Data:GetValue('enable')
+        end,
+        onChange = function(value)
+            self.Data:SetValue('enable', value)
+            optionsFields:RefreshOptions()
+            if value then
+                self:Enable()
+            else
+                self:Disable()
+            end
+        end,
+    }
+end
+
 bags.GetOptions = function(self)
     local enabled = function()
         return self.Data:GetValue('enable')
@@ -173,24 +195,7 @@ bags.GetOptions = function(self)
         depends = enabled,
     })
     return {
-        {
-            type = 'toggle',
-            label = 'Enable',
-            name = 'enable',
-            width = 100,
-            currentValue = function()
-                return self.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('enable', value)
-                optionsFields:RefreshOptions()
-                if value then
-                    self:Enable()
-                else
-                    self:Disable()
-                end
-            end,
-        },
+        self:GetModuleToggle(),
         {
             type = 'title',
             label = 'Bags',

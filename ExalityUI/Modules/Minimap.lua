@@ -1076,8 +1076,9 @@ minimap.HandleToggleChange = function(self, key, value)
     self:RefreshOptionsView()
 end
 
-minimap.GetReloadEnableField = function(self)
+minimap.GetModuleToggle = function(self)
     return {
+        isModuleToggle = true,
         type = 'toggle',
         label = 'Enable',
         name = 'enable',
@@ -1300,7 +1301,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
 
     if (currTabID == 'general') then
         return {
-            self:GetReloadEnableField(),
+            self:GetModuleToggle(),
             {
                 type = 'description',
                 width = 100,
