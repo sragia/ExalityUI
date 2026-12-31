@@ -121,7 +121,7 @@ local function addResourceDisplayEntries(entries, groupID)
         return entries
     end
     entries[#entries + 1] = { isDivider = true }
-    entries[#entries + 1] = { text = 'Resource Display', isHeader = true }
+    entries[#entries + 1] = { text = 'Resource Bar', isHeader = true }
     for _, entry in ipairs(displays) do
         entries[#entries + 1] = {
             text = entry.display.name or entry.id,

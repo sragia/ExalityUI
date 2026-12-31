@@ -106,6 +106,10 @@ function auraDisplays:Init()
     EXUI:GetModule('aura-displays-spell-index'):Init()
     preview:Init()
     optionsController:RegisterModule(self)
+    EXUI:GetModule('aura-displays-button-style'):RegisterStyleTarget('aura-displays', self, {
+        label = 'Buffs & Debuffs',
+        order = 26,
+    })
     self:RefreshAll()
 end
 
@@ -771,12 +775,12 @@ function auraDisplays:GetOptions(currTabID, currItemID)
         return {
             {
                 type = 'description',
-                label = 'No aura displays yet.',
+                label = 'Nothing set up yet.',
                 width = 100,
             },
             {
                 type = 'button',
-                label = 'Create Aura Display',
+                label = 'Create Buff & Debuff Display',
                 name = 'emptyCreate',
                 width = 50,
                 onClick = createAndSelectDisplay,

@@ -98,7 +98,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Redesigned color picker: rounded hue and alpha bars, larger current and previous colors with copy / paste on hover, recent colors next to them, and Cancel / Accept buttons' },
                         { 'New',      'The sidebar is grouped by what the pages are for and uses plain names: Unit Frames is Player & Group, Resource Displays is Class Resources, Aura Displays is Buffs & Debuffs, Data Brokers is Info Texts. Hover a page to see what it does and its former name' },
                         { 'Improved', 'Settings are named in plain words, like Shields for Absorbs or Same as All Bars for Use Global Settings, and words that need it are explained on hover' },
-                        { 'New',      'With Advanced Options off, Styles is a gallery of shapes: click one and use it everywhere or only in some places' },
+                        { 'New',      'With Advanced Options off, Styles is a gallery of shapes: click one and use it everywhere or only in some places, the icons of buffs and debuffs included' },
                         { 'Improved', 'With Advanced Options off, rarely used colors, scales, buff filters and similar settings are hidden. Everything is still there with Advanced Options on' },
                         { 'New',      'Advanced Options toggle in the header of the options window. When off, fine tuning settings like offsets, spacing and strata are hidden. New installs start with it off' },
                         { 'New',      'Frame Strata and Frame Level options for unit frames, action bars, XP bar, notifications, data brokers, objective tracker, damage meters, raid tools, flight timer, bags and aura displays' },

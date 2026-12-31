@@ -140,13 +140,13 @@ function meters:RegisterStyleTarget()
                     local iconStyle = type(entry.icon) == 'table' and entry.icon.style or styles.NONE
                     for _, style in ipairs({ entry.windowStyle or styles.NONE, entry.barStyle or styles.NONE, iconStyle }) do
                         if shared and shared ~= style then
-                            return nil
+                            return styles.MIXED
                         end
                         shared = style
                     end
                 end
             end
-            return shared, shared == nil
+            return shared
         end,
         set = function(styleID)
             local db = self:GetBaseDB()

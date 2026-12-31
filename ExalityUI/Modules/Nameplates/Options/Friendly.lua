@@ -66,6 +66,11 @@ function friendly:GetMenu()
             name = 'Clickable Area',
             options = function()
                 return {
+                    {
+                        type = 'description',
+                        label = 'How large the area around the name is that reacts to your mouse.',
+                        width = 100,
+                    },
                     helpers.Range('Width', 'friendlyHitWidth', 1, 400, 1, 50),
                     helpers.Range('Height', 'friendlyHitHeight', 1, 80, 1, 50),
                 }

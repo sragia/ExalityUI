@@ -106,7 +106,7 @@ function conditionsOptions:GetFilterFields(displayID, groupID)
         return {
             type = 'tri-state-checkbox',
             label = plain and not optionsFields:IsAdvancedMode() and plain.label or token,
-            advanced = plain == nil,
+            advanced = plain == nil and self:GetFilterTokenState(displayID, groupID, token) == 0,
             name = 'filter_' .. token,
             width = colWidth,
             tooltip = {
@@ -211,6 +211,7 @@ function conditionsOptions:GetOptions(displayID, groupID)
         table.insert(auraFlagChildren, {
             type = 'tri-state-checkbox',
             label = defaults.BOOL_CONDITION_LABELS[entry] or entry,
+            advanced = getCondition(entry) == nil,
             name = entry,
             width = 33,
             tooltip = {
@@ -309,7 +310,7 @@ function conditionsOptions:GetOptions(displayID, groupID)
         {
             type = 'title',
             label = 'Aura Flags',
-            advanced = true,
+            advanced = not defaults:ShouldExpandAuraFlagsSection(getCondition),
             width = 100,
             expanded = defaults:ShouldExpandAuraFlagsSection(getCondition),
         },

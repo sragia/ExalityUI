@@ -284,7 +284,7 @@ function health:GetMenu()
                     helpers.Toggle('Enable', 'healAbsorbEnable', 50),
                     when('healAbsorbEnable', helpers.Color('Color', 'healAbsorbColor', 25)),
                     when('healAbsorbEnable', helpers.TextureDropdown('Texture', 'healAbsorbTexture', 25)),
-                    when('healAbsorbEnable', helpers.Toggle('Mark Larger Shields', 'healAbsorbShowOverIndicator', 50)),
+                    when('healAbsorbEnable', helpers.Toggle('Mark Larger Heal Absorbs', 'healAbsorbShowOverIndicator', 50)),
                 }
             end,
         },

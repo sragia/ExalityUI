@@ -167,8 +167,7 @@ end
 local function galleryPlaces()
     local places = {}
     for _, target in ipairs(styles:GetTargets()) do
-        local _, isEmpty = target.get()
-        if not isEmpty then
+        if target.get() then
             table.insert(places, target)
         end
     end
@@ -216,6 +215,12 @@ local function gallerySelection()
     return styles:GetShared() or styles:GetDefaultForNew() or styles.NONE
 end
 
+-- The row shows the shape everything uses.
+local function refreshGallery()
+    optionsFields:RefreshItemList()
+    optionsFields:RefreshOptions()
+end
+
 local function galleryFields()
     local selected = gallerySelection()
     local fields = {
@@ -247,9 +252,10 @@ local function galleryFields()
                     target.set(selected)
                 end
                 styles:SetDefaultForNew(selected ~= styles.NONE and selected or nil)
-                optionsFields:RefreshOptions()
+                refreshGallery()
             end,
         },
+        { type = 'description', label = 'Frames that have their own Frame Style keep it.', width = 100 },
     }
     -- Square is what a place falls back to, so there is nothing to turn off.
     if selected == styles.NONE then
@@ -272,7 +278,7 @@ local function galleryFields()
             end,
             onChange = function(value)
                 target.set(value and selected or styles.NONE)
-                optionsFields:RefreshOptions()
+                refreshGallery()
             end,
         })
     end
@@ -492,7 +498,7 @@ local function targetFields(id)
         {
             type = 'disclaimer',
             width = 100,
-            label = L['Sets the default style. Units and aura groups with their own style keep it.'],
+            label = L['Frames that have their own Frame Style keep it.'],
         },
     }
     for _, target in ipairs(styles:GetTargets()) do

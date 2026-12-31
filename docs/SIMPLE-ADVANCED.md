@@ -54,7 +54,7 @@ Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow
 | Module | Hidden by heuristic | Hidden by explicit `advanced = true` |
 | --- | --- | --- |
 | Action Bars | X/Y offsets (bar position and hotkey/count/macro/cooldown text offsets); Frame Strata; Frame Level, Glow Frame Level; Horizontal/Vertical Padding; Icon Zoom; Glow Frequency | Hide Cooldown Charge; Pixel Lines/Length/Border; Autocast Particles/Scale; Proc Duration, Proc Start Animation; Paging |
-| Aura Displays | Screen Position and text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap (`barIconGap`); Padding Left/Right/Top/Bottom; Item Enchant spacing/gap; Icon Zoom | Aura Flags; filters without an entry in `FILTER_TOKEN_LABELS` (same in both aura editors) |
+| Aura Displays | Screen Position and text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap (`barIconGap`); Padding Left/Right/Top/Bottom; Item Enchant spacing/gap; Icon Zoom | Aura Flags and filters without an entry in `FILTER_TOKEN_LABELS`, each only while it is not set (same in both aura editors) |
 | Bags | Frame Strata (bags and bank) | Spacing, Bank Spacing |
 | Cooldown Manager | group and free item X/Y Offset; Frame Strata; Frame Level; group Horizontal/Vertical Spacing (`layout.spacingX/Y`); icon Zoom; bar icon Gap and Zoom; text X/Y Offset | text Update Every (sec), Icon Alpha When Missing (`advanced = false`: Text Position rule X/Y Offset) |
 | Chat | X/Y Offset | - |
@@ -62,10 +62,10 @@ Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow
 | Damage Meters | window, icon and text X/Y offsets; text Shadow X/Y; Frame Strata; Frame Level; icon Zoom | Update Interval |
 | Data Brokers | X/Y Offset, text X/Y offsets | - |
 | General | nothing | - |
-| Styles | nothing (Fonts > To uses `advanced = false`) | the pages of single styles: Simple mode shows one gallery page (`galleryFields` in `Styles/Options.lua`) instead of mask files, margins, glow and usage. Fonts and Bar Textures hide From and Current Usage |
+| Styles | nothing (Fonts > To uses `advanced = false`) | the pages of single styles: Simple mode shows one gallery page (`galleryFields` in `Styles/Options.lua`) instead of mask files, margins, glow and usage. Places come from `styles:RegisterTarget`; one with nothing set up yet returns nil and is left out. Fonts and Bar Textures hide From and Current Usage |
 | M+ Timer | X/Y Offset; Frame Strata; Frame Level | Also use previous key level (-1) |
 | Minimap | X/Y offsets (minimap, clock, coordinates, difficulty, zone, drawer, addon menu button); text Shadow X/Y | - |
-| Nameplates | text and cast bar text X/Y offsets, cast bar Y Offset, raid target X/Y; raid target Frame Strata / Frame Level; Name Max Width %; absorb textures; Overlap H/V, Opacity Behind Walls; Interrupted Hold Duration; Lighten Amount; Faded Opacity | Cast Bar Spark Width, Target Behind Distance |
+| Nameplates | text and cast bar text X/Y offsets, cast bar Y Offset, raid target X/Y; raid target Frame Strata / Frame Level; Name Max Width %; absorb textures; Overlap H/V, Opacity Behind Walls; Interrupted Hold Duration; Lighten Amount; Faded Opacity | Cast Bar Spark Width, Target Behind Distance, Target Radial |
 | Nameplates aura editor | text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap; Padding; Icon Zoom | - (`advanced = false`: position on nameplate X/Y) |
 | Nameplates custom texts | X/Y Offset | - |
 | Notifications | X/Y Offset; Frame Strata; Frame Level; Icon Zoom; icon shadow | Spacing |

@@ -3,7 +3,7 @@
 %d settings changed. Reload UI to apply changes.
 %s (before setup)
 %s (setup)
-%s already places this Resource Display, so this spot stays empty.
+%s already places this resource bar, so this spot stays empty.
 %s also has contents for your other classes or specializations. Delete it for all of them?
 %s is turned off.
 %s uses this profile. Click to clear.
@@ -26,6 +26,8 @@ A bright line along the edge of the cooldown swipe.
 A check here does not apply to this source, so the rule is skipped.
 A check shows only these, a cross leaves them out.
 A copy of your current profile is saved as "%s".
+A dark shade that moves over the icon and shows how much time is left on the buff or debuff.
+A dark shade that moves over the icon and shows how much time is left.
 A flight timer, and reminders for full bags, repairs and loot.
 A full path like `Interface\\AddOns\\MyMedia\\mask.tga` works too.
 A new profile
@@ -184,8 +186,9 @@ Bling When Ready
 Blizzard Bar Paging
 Blizzard Buttons
 Blizzard Minimap Buttons
-Blizzard's Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.
+Blizzard's Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Blizzard's Cooldown Manager.
 Blizzard's button that lists your addons.
+Blizzard's setting nameplateTargetRadialPosition.
 Blizzard's small buttons for the character, talents, map and game menu.
 Blocks
 Bonus
@@ -363,11 +366,11 @@ Countdown Format
 Countdown Text
 Countdown Threshold
 Create
-Create Aura Display
+Create Buff & Debuff Display
 Create Cooldown
 Create Group
 Create New Profile
-Create Resource Display
+Create Resource Bar
 Currencies
 Current
 Current (Percent)
@@ -419,6 +422,7 @@ Default Visibility
 Default for New Items
 Defaults for All Bars
 Defensives
+Defensives from Allies
 Defensives on you
 Delete
 Delete Group
@@ -452,7 +456,6 @@ Duplicate a built-in style to start from working values.
 Duplicate from current profile
 Duration
 Each margin is how many pixels from that side belong to a corner, so every corner can differ.
-Each of these is an Aura Display
 Each specialization gets the spells of this Cooldown Manager list the first time it uses the group. After that the items are yours to change. While you level, newly learned spells are added.
 Each window has its own switch in the options, so you can go back to the original for just that one.
 Eclipse Colors
@@ -565,6 +568,7 @@ Font Size
 Font Style
 Fonts
 Fonts & Bar Textures
+For Raid Frames
 For creatures, by how friendly they are to you.
 For many of these, Notifications need to be enabled to show anything.
 Format
@@ -575,6 +579,7 @@ Frame Strata
 Frame Style
 Frames hold more than health
 Frames in the corner, bars at the bottom
+Frames that have their own Frame Style keep it.
 Frames to replace
 Free (own positions)
 Friend or Enemy
@@ -736,6 +741,7 @@ Images are cut into 9 parts: corners keep their size, the middle stretches.
 Import
 Import Profile
 Import into current profile (%s)
+Important
 Important Only
 Important buffs on target
 In Combat
@@ -776,11 +782,9 @@ Keep Blizzard's
 Keep Icon
 Keep Showing
 Keep While Rolling
-Keep at Screen Edge
 Keep current (%.3f)
 Keep the defaults and close. Run /exui setup any time.
 Keep the roll frame shown after you pick until everyone has rolled. When off it hides as soon as you pick
-Keeps nameplates at the edge of the screen while the enemy is out of view.
 Key Binding Text
 Key Level
 Key timer with forces and death counts.
@@ -849,6 +853,7 @@ Map Icon Size
 Marching Ants
 Margins
 Margins: pixels from each side of the image that keep their size, the middle stretches. Use the corner size + 1. Set top and bottom to 0 for slanted sides, all 0 to stretch the whole image.
+Mark Larger Heal Absorbs
 Mark Larger Shields
 Marks the frame while it has a debuff that can be removed.
 Mask
@@ -913,6 +918,7 @@ Name Font
 Name Max Width %
 Name Only
 Nameplate
+Nameplate Buffs & Debuffs
 Nameplate Cast Bars
 Nameplates
 Names
@@ -920,7 +926,7 @@ Neck
 Need
 Neutral
 Never These Spells
-New Data Broker
+New Info Text
 New Profile
 New files need a full game restart. Changes to existing files only need a `/reload`.
 New items
@@ -933,14 +939,13 @@ No Cooldown Manager groups on this character
 No Icon
 No Proc
 No Specialization
-No aura displays yet.
 No cooldowns found on your action bars yet. Add them later on the Cooldown Manager page.
 No custom texts added yet.
 No data
-No data brokers yet.
 No deaths
+No info texts yet.
 No other profiles yet.
-No resource displays yet.
+No resource bars yet.
 No settings found.
 None
 Normal
@@ -952,6 +957,7 @@ Not loaded in your current specialization.
 Not now
 Nothing has changed yet
 Nothing is set up for this character yet.
+Nothing set up yet.
 Nothing to change, your current settings stay as they are.
 Nothing to change.
 Nothing to export.
@@ -997,7 +1003,7 @@ Opacity when empty or full. Set to 0 to hide completely.
 Opaque
 Open Chat Channels
 Open Edit Mode
-Open Resource Display
+Open Resource Bar
 Open Settings
 Open World
 Open in Cooldown Manager
@@ -1050,9 +1056,9 @@ Pick a font or texture first.
 Pick another shape above to choose where it is used.
 Pick from Cooldown Manager
 Pick how you want to start. Everything can be changed later from /exui, and this setup can be opened again with /exui setup.
-Pick the Resource Display to place here.
 Pick the corners you like, then use them everywhere or only in some places.
 Pick the one closest to how you play. It is the starting point for the next steps.
+Pick the resource bar to place here.
 Picks the size at which thin lines look sharp on your screen.
 Pixel Border
 Pixel Length
@@ -1065,6 +1071,7 @@ Play Sound
 Play Sound On Whisper
 Player
 Player & Group
+Player & Group Buffs & Debuffs
 Player & Group Cast Bars
 Player Distance
 Player, target, party, raid and other unit frames.
@@ -1155,7 +1162,6 @@ Requires a UI reload. While disabled, nameplates do nothing at runtime.
 Reset
 Reset to Default
 Resource Bar
-Resource Display
 Resource Displays
 Resource Type
 Resources
@@ -1216,7 +1222,6 @@ Set Alpha
 Set Alpha only fades the item; it keeps its spot in groups. It is not applied while the item is previewed.
 Set Up Buffs & Debuffs
 Sets
-Sets the default style. Units and aura groups with their own style keep it.
 Sets the fill texture of every bar in the selected modules. Shared Media textures from other addons show up here too. Needs a reload.
 Sets the font of every text setting in the selected modules. Shared Media fonts from other addons show up here too. Needs a reload.
 Setup
@@ -1263,8 +1268,6 @@ Show Icon Shadow
 Show Item Counts In Tooltip
 Show Max Timer
 Show Off-screen
-Show Over Damage Absorb Indicator
-Show Over Heal Absorb Indicator
 Show Preview
 Show Quest Level
 Show Rank
@@ -1290,11 +1293,12 @@ Show this list
 Show this window's name in the header instead of the view category.
 Show vehicle, possess, override and skyriding abilities on this bar while they are active.
 Shown
-Shown and hidden by the Resource Display's own Visibility and Load settings, and with its group. In groups with Close Gaps its spot closes while it is hidden.
+Shown and hidden by the resource bar's own Visibility and Who & Where settings, and with its group. In groups with Close Gaps its spot closes while it is hidden.
 Shown while you can exit a vehicle or request taxi landing.
 Shows
 Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.
 Shows a line at the end of the bar when a shield is larger than what still fits.
+Shows a line at the start of the bar when debuffs soak up more healing than the bar can show.
 Shows current / max combo points below the display.
 Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).
 Shows fine tuning settings like offsets, spacing and strata.
@@ -1414,6 +1418,7 @@ Target Behind Distance
 Target Border Color
 Target Glow (optional)
 Target Icons
+Target Radial
 Target Scale
 Target Target
 Target of Target
@@ -1433,8 +1438,6 @@ Texts come from the group. Turn on Own Texts to set them here.
 Texture
 Textures
 The Preview button on the Party and Raid pages shows sample players, so you can set them up alone.
-The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger displays with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the display goes back to its own position.
-The Resource Display this item placed was deleted. Pick another one.
 The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it.
 The bright line at the moving end of a bar.
 The buttons for your spells and items.
@@ -1450,12 +1453,13 @@ The new profile is loaded right away. This reloads the UI.
 The pattern on the empty part of a bar.
 The pattern on the filled part of a bar.
 The preset could not be read.
+The resource bar is moved into this spot and keeps its own look, Who & Where and visibility settings. Its size comes from the bar. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger bars with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the bar goes back to its own position.
+The resource bar this item placed was deleted. Pick another one.
 The setup Exality plays with, added as a new profile.
 The shape itself: white where things stay visible, transparent where they get cut away.
 The shape of corners, the fonts and the bar patterns for everything at once.
 The shape of the corners. The Styles page has them all.
 The side on which the next ones are added.
-The star, skull and other symbols that groups put on targets.
 There are no resource bars yet. Create one under Class Resources first.
 There is nothing to add for this specialization.
 These changes are saved when you press Finish, then the UI reloads.
@@ -1648,6 +1652,7 @@ You cannot finish the setup during combat.
 You cannot open options during combat.
 You cannot open the setup during combat.
 You cannot revert during combat.
+You find these under Buffs & Debuffs
 Your Buffs
 Your Debuffs on Target
 Your bars in the middle, always in view

@@ -388,7 +388,9 @@ onboarding.ApplyPending = function(self, pending, context)
     if pending.style then
         local styles = EXUI:GetModule('styles')
         for _, target in ipairs(styles:GetTargets()) do
-            target.set(pending.style)
+            if not target.skipInSetup then
+                target.set(pending.style)
+            end
         end
         styles:SetDefaultForNew(styles:IsStyle(pending.style) and pending.style or nil)
     end

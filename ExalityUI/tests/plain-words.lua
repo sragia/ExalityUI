@@ -75,7 +75,7 @@ test('fine tuning by name is hidden in Simple mode only', function()
     for _, name in ipairs({ 'castbarSparkColor', 'tappedColor', 'tappedColorGradient', 'showEnemyTotems', 'minScale' }) do
         assertTrue(plainWords:IsAdvancedName(name), name)
     end
-    for _, name in ipairs({ 'showEnemies', 'questColor', 'questColorGradient', 'selectedScale' }) do
+    for _, name in ipairs({ 'showEnemies', 'questColor', 'questColorGradient', 'selectedScale', 'reactionGradientEnd' }) do
         assertFalse(plainWords:IsAdvancedName(name), name)
     end
     assertFalse(fields:IsAdvancedField({ type = 'toggle', name = 'minScale', advanced = false }))
@@ -113,10 +113,16 @@ test('Styles is one gallery in Simple mode', function()
     Find(PageOptions(), 'style-gallery').onChange('cut-6')
     Find(PageOptions(), 'style-everywhere').onClick()
     for _, target in ipairs(styles:GetTargets()) do
-        local style, isEmpty = target.get()
-        assertTrue(isEmpty or style == 'cut-6', target.id)
+        local style = target.get()
+        assertTrue(style == nil or style == 'cut-6', target.id)
     end
     assertEquals('cut-6', styles:GetDefaultForNew())
+    assertEquals('cut-6', styles:GetShared())
+    for _, item in ipairs(options:GetSplitViewItems()) do
+        if item.ID == 'shapes' then
+            assertNotNil(item.iconDecorator)
+        end
+    end
 
     local target = styles:GetTargets()[1]
     local switch = Find(PageOptions(), 'target-' .. target.id)
@@ -131,4 +137,111 @@ test('Styles is one gallery in Simple mode', function()
 
     Open('Styles', 'advanced')
     assertTrue(#options:GetSplitViewItems() > 3)
+end)
+
+local AURA_MODULES = { 'aura-displays', 'uf-auras', 'np-auras' }
+
+local function StyleTarget(id)
+    for _, target in ipairs(styles:GetTargets()) do
+        if target.id == id then
+            return target
+        end
+    end
+end
+
+test('a shape can be used for the icons of every aura group', function()
+    EXUI:GetModule('aura-displays'):CreateNewDisplay()
+    for _, id in ipairs(AURA_MODULES) do
+        local module, target = EXUI:GetModule(id), StyleTarget(id)
+        local refreshed = 0
+        local refreshAll = module.RefreshAll
+        module.RefreshAll = function(...)
+            refreshed = refreshed + 1
+            return refreshAll(...)
+        end
+        target.set('round-6')
+        module.RefreshAll = refreshAll
+        assertEquals(1, refreshed, id)
+        assertEquals('round-6', target.get(), id)
+
+        local db = module:GetDB()
+        local _, display = next(db.displays)
+        local _, group = next(display.groups)
+        group.visual.iconStyle = 'cut-4'
+        local displays = db.displays
+        db.displays = { one = display, two = { groups = { other = { visual = {} } } } }
+        assertEquals(styles.MIXED, target.get(), id)
+        assertNil(styles:GetShared())
+        db.displays = { bars = { groups = { one = { visual = { displayStyle = 'bar', iconStyle = 'cut-4' } } } } }
+        assertNil(target.get(), id)
+        db.displays = displays
+        target.set(styles.NONE)
+    end
+end)
+
+test('places with nothing to style do not count for the shared shape', function()
+    local target = StyleTarget('aura-displays')
+    local db = EXUI:GetModule('aura-displays'):GetDB()
+    local displays = db.displays
+    for _, other in ipairs(styles:GetTargets()) do
+        other.set('round-6')
+    end
+    db.displays = {}
+    assertNil(target.get())
+    assertEquals('round-6', styles:GetShared())
+    db.displays = displays
+    for _, other in ipairs(styles:GetTargets()) do
+        other.set(styles.NONE)
+    end
+end)
+
+test('the guided setup keeps the icons of the starter auras', function()
+    local wizard = EXUI:GetModule('onboarding-wizard')
+    data.data.onboardingDone = false
+    EXUI:GetModule('onboarding').Reload = function() end
+    wizard:Show()
+    wizard:StartMode('guided')
+    Mecha.AdvanceTime(0.5)
+    wizard:Change(function(pending) pending.style = 'round-6' end)
+    wizard:Finish()
+    assertEquals('round-6', StyleTarget('uf-frames').get())
+    assertEquals(styles.NONE, StyleTarget('uf-auras').get())
+    assertEquals(styles.NONE, StyleTarget('np-auras').get())
+end)
+
+test('Simple mode shows every buff filter and flag that is set', function()
+    data:SetOptionsMode('simple')
+    for id, conditionsID in pairs({
+        ['uf-auras'] = 'uf-aura-editor-conditions-options',
+        ['np-auras'] = 'np-aura-editor-conditions-options',
+    }) do
+        local module = EXUI:GetModule(id)
+        local conditions = EXUI:GetModule(conditionsID)
+        local defaults = EXUI:GetModule('aura-displays-defaults')
+        local flagged = next(module:GetDB().displays)
+        for displayID, display in pairs(module:GetDB().displays) do
+            for groupID, group in pairs(display.groups) do
+                group.conditions.isBossAura = displayID == flagged or nil
+                local options = conditions:GetOptions(displayID, groupID)
+                for _, filter in ipairs(group.conditions.filterTokens) do
+                    assertFalse(fields:IsAdvancedField(Find(options, 'filter_' .. filter.token)), filter.token)
+                end
+                for _, flag in ipairs(defaults.BOOL_CONDITION_FIELDS) do
+                    local isSet = group.conditions[flag] ~= nil
+                    assertEquals(not isSet, fields:IsAdvancedField(Find(options, flag)), flag)
+                end
+                for _, option in ipairs(options) do
+                    if option.label == 'Aura Flags' then
+                        assertEquals(displayID ~= flagged, fields:IsAdvancedField(option))
+                    end
+                end
+            end
+        end
+    end
+end)
+
+test('heal absorbs and off-screen nameplates are described correctly', function()
+    assertNil(plainWords:GetTooltip('Show Off-screen'))
+    assert(plainWords:GetTooltip('Show Cooldown Sweep').text:find('buff or debuff'))
+    assert(plainWords:GetTooltip('Mark Larger Heal Absorbs').text:find('start of the bar'))
 end)

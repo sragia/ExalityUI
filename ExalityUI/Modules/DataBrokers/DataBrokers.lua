@@ -83,12 +83,12 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         return {
             {
                 type = 'description',
-                label = 'No data brokers yet.',
+                label = 'No info texts yet.',
                 width = 100,
             },
             {
                 type = 'button',
-                label = 'New Data Broker',
+                label = 'New Info Text',
                 name = 'emptyCreate',
                 width = 50,
                 onClick = createAndSelectBroker,

@@ -43,9 +43,10 @@ local function CreateTile(gallery)
     tile.icon = stylePreview:CreateIconSample(tile, ICON_SIZE)
     tile.icon:SetPoint('TOPLEFT', PADDING, -PADDING)
     tile.bar = stylePreview:CreateBarSample(tile, 1, BAR_HEIGHT, 0.7)
-    tile.bar:SetPoint('LEFT', tile.icon, 'RIGHT', 10, 0)
-    tile.bar:SetPoint('RIGHT', tile, 'RIGHT', -PADDING, 0)
-    tile.bar:SetPoint('TOP', tile.icon, 'TOP', 0, -(ICON_SIZE - BAR_HEIGHT) / 2)
+    local barTop = -PADDING - (ICON_SIZE - BAR_HEIGHT) / 2
+    tile.bar:SetHeight(BAR_HEIGHT)
+    tile.bar:SetPoint('TOPLEFT', PADDING + ICON_SIZE + 10, barTop)
+    tile.bar:SetPoint('TOPRIGHT', -PADDING, barTop)
 
     local label = tile:CreateFontString(nil, 'OVERLAY')
     label:SetFont(EXFrames.assets.font.default(), 12, 'OUTLINE')

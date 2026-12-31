@@ -17,6 +17,17 @@ function behavior:GetMenu()
                 behindDistance.advanced = true
                 local occludedAlpha = helpers.CVarRange('Opacity Behind Walls', 'occludedAlphaMult', 0, 1, 0.05, 25)
                 occludedAlpha.tooltip = { text = 'Opacity of nameplates for units out of line of sight, for example behind a wall.' }
+                local offscreen = helpers.CVarToggle('Show Off-screen', 'showOffscreen')
+                offscreen.tooltip = UNIT_NAMEPLATES_SHOW_OFFSCREEN_TOOLTIP and { text = UNIT_NAMEPLATES_SHOW_OFFSCREEN_TOOLTIP }
+                local targetRadial = helpers.CVarDropdown('Target Radial', 'targetRadialPosition', function()
+                    return {
+                        [0] = 'Off',
+                        [1] = 'Target only',
+                        [2] = 'All in combat',
+                    }
+                end, 50)
+                targetRadial.advanced = true
+                targetRadial.tooltip = { text = 'Blizzard\'s setting nameplateTargetRadialPosition.' }
                 return {
                     { type = 'title', label = 'Visibility', width = 100 },
                     helpers.CVarToggle('Always Show Nameplates', 'showAll'),
@@ -37,14 +48,8 @@ function behavior:GetMenu()
                     helpers.CVarRange('Overlap Horizontal', 'overlapH', 0.1, 3, 0.05, 50),
                     helpers.CVarRange('Overlap Vertical', 'overlapV', 0.1, 3, 0.05, 50),
                     { type = 'title', label = 'Off-screen', width = 100 },
-                    helpers.CVarToggle('Show Off-screen', 'showOffscreen'),
-                    helpers.CVarDropdown('Keep at Screen Edge', 'targetRadialPosition', function()
-                        return {
-                            [0] = 'Off',
-                            [1] = 'Target only',
-                            [2] = 'All in combat',
-                        }
-                    end, 50),
+                    offscreen,
+                    targetRadial,
                     behindDistance,
                     { type = 'title', label = 'Distance', width = 100 },
                     helpers.CVarRange('NPC Distance', 'maxDistance', 1, 100, 1, 50),

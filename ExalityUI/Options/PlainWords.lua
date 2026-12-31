@@ -12,7 +12,7 @@ local ADVANCED_NAMES = {
     '.*[sS]parkColor', 'castbarEmpoweredStageColor', '.*ShowOverIndicator', 'healAbsorb.*', '.*Decimals',
     'smoothFill', '.*showEdge', '.*showBling', '.*reverseSwipe',
     -- Unit frame and nameplate colors
-    'tappedColor', 'colorTapped', 'disconnectedColor', 'reactionColor%d', 'reactionGradientEnd',
+    'tappedColor', 'colorTapped', 'disconnectedColor', 'reactionColor%d',
     'colorCoTank', 'threatCoTank', 'threatPullingTank', 'rankOverThreatInDungeon', 'colorPet', 'petColor',
     'colorNeutral', 'neutralColor', 'unfriendlyColor', 'colorLevelDiff', 'levelDiffColor%d',
     'colorClassification', 'classification%u.*',
@@ -36,7 +36,6 @@ local SPARK = { tooltip = { text = 'The bright line at the moving end of a bar.'
 local SWIPE = { tooltip = { text = 'The dark clock hand that moves over an icon until the spell is ready again.' } }
 local TAPPED = { tooltip = { text = 'Enemies that somebody else attacked first. They give you nothing.' } }
 local LAYER = { tooltip = { text = 'Decides what is drawn in front when frames overlap. Higher is in front.' } }
-local RAID_MARKER = { tooltip = { text = 'The star, skull and other symbols that groups put on targets.' } }
 
 -- By label. A field with its own tooltip keeps that; on a group it is the text of the info icon.
 local EXPLAINED = {
@@ -47,6 +46,9 @@ local EXPLAINED = {
     ['Heal Absorb'] = { tooltip = { text = 'Debuffs that soak up healing before health goes up.' } },
     ['Mark Larger Shields'] = {
         tooltip = { text = 'Shows a line at the end of the bar when a shield is larger than what still fits.' },
+    },
+    ['Mark Larger Heal Absorbs'] = {
+        tooltip = { text = 'Shows a line at the start of the bar when debuffs soak up more healing than the bar can show.' },
     },
     ['Frame Strata'] = LAYER,
     ['Frame Level'] = LAYER,
@@ -77,14 +79,9 @@ local EXPLAINED = {
     ['Color Tapped'] = TAPPED,
     ['Color Threat'] = { tooltip = { text = 'Threat decides who an enemy attacks. Aggro means that it attacks you.' } },
     ['Stacking'] = { tooltip = { text = 'Moves overlapping nameplates apart so that each one can be read.' } },
-    ['Show Off-screen'] = {
-        tooltip = { text = 'Keeps nameplates at the edge of the screen while the enemy is out of view.' },
-    },
     ['Minions'] = { tooltip = { text = 'Everything players summon: pets, guardians and totems.' } },
     ['Weak Enemies'] = { tooltip = { text = 'Small creatures with little health that often come in swarms.' } },
     ['Name Only'] = { tooltip = { text = 'Shows just the name, without a health bar.' } },
-    ['Clickable Area'] = { tooltip = { text = 'How large the area around the name is that reacts to your mouse.' } },
-    ['Raid Marker'] = RAID_MARKER,
     ['Defaults for All Bars'] = {
         tooltip = { text = 'Every bar uses these until you give it its own on its page.' },
     },
@@ -92,8 +89,10 @@ local EXPLAINED = {
         tooltip = { text = 'Uses the setting under General. Turn it off to give this bar its own.' },
     },
     ['Cooldown Swipe'] = SWIPE,
-    ['Show Cooldown Sweep'] = SWIPE,
-    ['Swipe'] = SWIPE,
+    ['Show Cooldown Sweep'] = {
+        tooltip = { text = 'A dark shade that moves over the icon and shows how much time is left on the buff or debuff.' },
+    },
+    ['Swipe'] = { tooltip = { text = 'A dark shade that moves over the icon and shows how much time is left.' } },
     ['Paging'] = {
         tooltip = { text = 'Lets a bar switch to other buttons, for example in a form, in stealth or in a vehicle.' },
     },

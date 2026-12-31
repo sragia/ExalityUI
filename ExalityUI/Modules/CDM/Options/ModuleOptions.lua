@@ -62,7 +62,7 @@ local function sourceLabel(source)
     elseif source.type == 'aura' then
         return source.filter == 'HARMFUL' and 'Debuff' or 'Buff'
     elseif source.type == resourceDisplay.SOURCE then
-        return 'Resource Display'
+        return 'Resource Bar'
     end
     return SOURCE_LABELS[source.type]
 end
@@ -194,7 +194,7 @@ function cdm:OfferHideBlizzard()
             },
         })
         dialog:SetTitle(L['Hide Blizzard\'s Cooldown Manager'])
-        dialog:SetText(L['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'])
+        dialog:SetText(L['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Blizzard\'s Cooldown Manager.'])
         self.hideBlizzardDialog = dialog
     end
     self.hideBlizzardDialog:ShowDialog()

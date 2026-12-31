@@ -201,19 +201,19 @@ core.Init = function(self)
 
 end
 
--- The style every display uses, or nil when they differ
+-- The style every display uses, styles.MIXED when they differ, nil without displays
 core.GetSharedStyle = function(self)
     local shared
     for displayID, display in pairs(self:GetDB()) do
         if self:IsDisplayEntry(displayID, display) then
             local style = display.style or styles.NONE
             if shared and shared ~= style then
-                return nil
+                return styles.MIXED
             end
             shared = style
         end
     end
-    return shared, shared == nil
+    return shared
 end
 
 
