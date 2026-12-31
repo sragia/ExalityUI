@@ -712,6 +712,7 @@ end
 editor.DeactivateEntry = function(self, entry, stillOpen)
     local frame = entry.frame
     entry.editorActive = nil
+    self.cachedHits = nil
     frame.editor:HideArrows()
     frame.editor:Hide()
     if entry.onHide then

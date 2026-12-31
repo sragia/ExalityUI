@@ -224,6 +224,13 @@ arena.Update = function(self, frame)
 
     frame.db = db
     frame.generalDB = generalDB
+    if (not db.enable) then
+        frame:Disable()
+        return
+    end
+    if (not frame.isFake) then
+        frame:Enable()
+    end
     EXUI:SetSize(frame, db.sizeWidth, db.sizeHeight)
     core:ApplyFrameStrata(self.container, db)
     frame:SetFrameLevel(self.container:GetFrameLevel() + 1)

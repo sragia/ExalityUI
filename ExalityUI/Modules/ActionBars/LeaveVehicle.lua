@@ -367,9 +367,6 @@ leaveVehicle.Apply = function(self, db)
     applyFramePosition(frame, config)
     self:ApplyStyle(config)
     self:RegisterEditor()
-    if frame.editor then
-        editor:UpdateFrameLabel(frame, config.name or 'Leave Vehicle')
-    end
     self:UpdateShownState()
 end
 

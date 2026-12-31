@@ -55,8 +55,8 @@ local TABS = {
 }
 
 local PREVIEW_ITEMS = {
-    { itemID = 10399, quality = Enum.ItemQuality.Uncommon }, -- Blackened Defias Armor
-    { itemID = 16707, quality = Enum.ItemQuality.Rare },     -- Shadowcraft Cap
+    { itemID = 3836,  quality = Enum.ItemQuality.Uncommon }, -- Green Iron Helm
+    { itemID = 12632, quality = Enum.ItemQuality.Rare },     -- Storm Gauntlets
     { itemID = 12640, quality = Enum.ItemQuality.Epic },     -- Lionheart Helm
 }
 
@@ -271,7 +271,9 @@ lootRolls.LoadPreviewItem = function(self, roll)
     if (not name) then
         if (not roll.loading) then
             roll.loading = true
-            Item:CreateFromItemID(roll.itemID):ContinueOnItemLoad(function()
+            Item:CreateFromItemID(roll.itemID):ContinueOnItemLoad(function(_, success)
+                -- Forever also calls back for items that failed to load, Retail passes nothing
+                if (success == false) then return end
                 roll.loading = nil
                 self:LoadPreviewItem(roll)
                 self:RefreshPreview()

@@ -1315,7 +1315,7 @@ core.RefreshDisplayByID = function(self, displayID)
 
     local host = self:ApplyHostParent(frame)
 
-    local inEditor = not preview:HasActivePreviews() and (editor.activeFrame == frame or (frame.editor and frame.editor:IsShown()))
+    local inEditor = displayDB.enable and not preview:HasActivePreviews() and (editor.activeFrame == frame or (frame.editor and frame.editor:IsShown()))
 
 
 

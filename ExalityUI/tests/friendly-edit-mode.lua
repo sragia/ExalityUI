@@ -577,3 +577,76 @@ test('Extra Abilities keeps its translated name', function()
     assertEquals('Zusatz', frame.editor.labelText:GetText())
     editor:UpdateFrameLabel(frame, ns:GetModule('action-bars'):GetBarLabel('extra'))
 end)
+
+test('Boss and arena frames that are off stay hidden after a preview and at login', function()
+    close()
+    for _, unit in ipairs(ns.IsForever() and { 'boss' } or { 'boss', 'arena' }) do
+        local frame = ufCore.frames[unit .. '1']
+        ufCore:UpdateValueForUnit(unit, 'enable', false)
+        ufCore:UpdateFrameForUnit(unit)
+        assertFalse(UnitWatchRegistered(frame), unit)
+        ufCore:ForceShow(unit)
+        ufCore:Unforce(unit)
+        assertFalse(frame:IsShown(), unit)
+        assertFalse(UnitWatchRegistered(frame), unit)
+        ufCore:UpdateValueForUnit(unit, 'enable', true)
+        ufCore:UpdateFrameForUnit(unit)
+        assertTrue(UnitWatchRegistered(frame), unit)
+    end
+end)
+
+test('A resource display turned off in Edit Mode stops working', function()
+    open()
+    local displays = ns:GetModule('resource-displays-core')
+    local entry
+    for _, candidate in ipairs(editor.frames) do
+        local page = editor:GetPage(candidate)
+        if page and page.module == 'Resource Displays' then
+            entry = candidate
+        end
+    end
+    local id, frame = editor:GetPage(entry).item, entry.frame
+    local disabled = 0
+    local disable = frame.Disable
+    frame.Disable = function(...)
+        disabled = disabled + 1
+        return disable(...)
+    end
+    displays:GetDBByDisplayID(id).enable = false
+    displays:RefreshDisplayByID(id)
+    frame.Disable = disable
+    assertEquals(1, disabled)
+    displays:GetDBByDisplayID(id).enable = true
+    displays:RefreshDisplayByID(id)
+    close()
+end)
+
+test('A frame that is gone is no longer among the overlapping ones', function()
+    open()
+    local first, second = find(PLAYER), find(TARGET)
+    editor.cachedHits = { first, second }
+    editor:SetActiveFrame(second.frame)
+    editor:DeactivateEntry(first, true)
+    editor:CycleOverlap(1)
+    assertEquals(second.frame, editor:GetActiveFrame())
+    close()
+end)
+
+test('An item that does not load is asked for once by the loot roll preview', function()
+    local rolls = ns:GetModule('loot-rolls')
+    local create, asked = Item.CreateFromItemID, 0
+    Item.CreateFromItemID = function()
+        return {
+            ContinueOnItemLoad = function(_, callback)
+                asked = asked + 1
+                assert(asked < 5)
+                callback(1, false)
+            end,
+        }
+    end
+    local roll = { itemID = 999999999 }
+    rolls:LoadPreviewItem(roll)
+    rolls:LoadPreviewItem(roll)
+    Item.CreateFromItemID = create
+    assertEquals(1, asked)
+end)

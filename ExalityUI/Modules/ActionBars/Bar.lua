@@ -257,9 +257,6 @@ barMod.Configure = function(self, frame, db)
         end
     end
 
-    if frame.editorRegistered then
-        editor:UpdateFrameLabel(frame, config.name or barId)
-    end
 
     if barId == 'bar1' and config.states then
         stateDriver:ApplyToFrame(frame, config.states)
