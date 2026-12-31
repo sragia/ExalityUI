@@ -464,9 +464,13 @@ function window:RegisterEditor()
         return
     end
     if not editor:IsFrameRegistered(self.frame) then
-        editor:RegisterFrameForEditor(self.frame, 'Chat', function(frame)
+        editor:RegisterFrameForEditor(self.frame, EXUI.L['Chat'], function(frame)
             window:SavePointFromFrame(frame)
-        end)
+        end, nil, nil, {
+            page = { module = 'Chat', tab = 'layout' },
+            toggle = 'enable',
+            size = { 'width', 'height' },
+        })
     end
     self:HookEditorOverlay()
 end

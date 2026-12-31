@@ -90,7 +90,7 @@ objectiveTracker.RegisterEditor = function(self)
         return
     end
 
-    editor:RegisterFrameForEditor(frame, 'Objective Tracker', function()
+    editor:RegisterFrameForEditor(frame, EXUI.L['Objective Tracker'], function()
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         self.Data:SetValue('anchorPoint', point)
         self.Data:SetValue('relativeAnchor', relativePoint)
@@ -105,7 +105,11 @@ objectiveTracker.RegisterEditor = function(self)
     end, function()
         self.editorShowing = false
         self:Update()
-    end)
+    end, {
+        page = { module = 'Objective Tracker', tab = 'general' },
+        toggle = 'enable',
+        size = { 'width', 'maxHeight' },
+    })
 end
 
 objectiveTracker.UnregisterEditor = function(self)

@@ -157,7 +157,7 @@ end
 
 display.RegisterEditor = function(self)
     if (editor:IsFrameRegistered(self.frame)) then return end
-    editor:RegisterFrameForEditor(self.frame, 'Flight Timer', function(f)
+    editor:RegisterFrameForEditor(self.frame, EXUI.L['Flight Timer'], function(f)
         editor:PersistAnchoredPosition(f, function(point, relativePoint, xOff, yOff)
             tweaksAndBugfixes.Data:SetValue('flightTimerAnchor', point)
             tweaksAndBugfixes.Data:SetValue('flightTimerRelativeAnchor', relativePoint)
@@ -174,7 +174,11 @@ display.RegisterEditor = function(self)
         if (flightTimer.session and flightTimer.session.isPreview) then
             flightTimer:StopSession()
         end
-    end)
+    end, {
+        page = { module = 'Tweaks/Bugfixes' },
+        keySuffix = 'flight-timer',
+        toggle = 'flight-timer',
+    })
 end
 
 display.UnregisterEditor = function(self)

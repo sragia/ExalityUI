@@ -284,7 +284,7 @@ leaveVehicle.RegisterEditor = function(self)
     end
 
     local actionBars = EXUI:GetModule('action-bars')
-    editor:RegisterFrameForEditor(frame, (self.cachedConfig and self.cachedConfig.name) or 'Leave Vehicle', function(movedFrame)
+    editor:RegisterFrameForEditor(frame, actionBars:GetBarLabel('vehicleLeave'), function(movedFrame)
         if movedFrame:GetNumPoints() == 0 then
             return
         end
@@ -316,7 +316,7 @@ leaveVehicle.RegisterEditor = function(self)
             frame._exuiSavedAlpha = nil
         end
         self:UpdateShownState()
-    end, actionBars:GetEditorMeta(function(currentDb) return configResolver:GetBarConfig(currentDb, 'vehicleLeave') end))
+    end, actionBars:GetBarEditorMeta('vehicleLeave'))
     self.editorRegistered = true
 end
 

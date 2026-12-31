@@ -191,7 +191,7 @@ player.Create = function(self, frame)
     frame.DispelOverlay = EXUI:GetModule('uf-element-dispel-overlay'):Create(frame)
     frame.ResurrectIndicator = EXUI:GetModule('uf-element-ressurect-indicator'):Create(frame)
 
-    editor:RegisterFrameForEditor(frame, 'Player', function(frame)
+    editor:RegisterFrameForEditor(frame, core:GetUnitLabel(self.unit), function(frame)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()

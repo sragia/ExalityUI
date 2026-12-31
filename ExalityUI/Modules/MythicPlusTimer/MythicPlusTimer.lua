@@ -98,7 +98,7 @@ mythicPlusTimer.RegisterEditor = function(self)
         return
     end
 
-    editor:RegisterFrameForEditor(frame, 'M+ Timer', function()
+    editor:RegisterFrameForEditor(frame, EXUI.L['M+ Timer'], function()
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         self.Data:SetValue('anchorPoint', point)
         self.Data:SetValue('relativeAnchor', relativePoint)
@@ -113,7 +113,11 @@ mythicPlusTimer.RegisterEditor = function(self)
     end, function()
         self.editorShowing = false
         self:Update()
-    end)
+    end, {
+        page = { module = 'M+ Timer', tab = 'general' },
+        toggle = 'enable',
+        size = { 'barWidth', tab = 'style' },
+    })
 end
 
 mythicPlusTimer.UnregisterEditor = function(self)

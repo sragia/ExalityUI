@@ -338,16 +338,27 @@ castBar.UpdateMover = function(self, baseFrame)
     end
 
     if (not editor:IsFrameRegistered(container) and not baseFrame.db.castbarAnchorToFrame) then
-        local label = EXUI.utils.capitalize(baseFrame.__unit)
+        -- Previews show the player in every frame, so __unit is not always the frame's own unit.
+        local unit = baseFrame.isFake and baseFrame.originalUnit or baseFrame.__unit
+        local settingsUnit = core.groupUnitMap[unit] or unit
 
-        editor:RegisterFrameForEditor(container, label .. ' Cast Bar', function(frame)
+        editor:RegisterFrameForEditor(container, core:GetUnitLabel(settingsUnit) .. ': ' .. EXUI.L['Cast Bar'], function(frame)
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarAnchorPointUIParent', point)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarRelativeAnchorPointUIParent', relativePoint)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarXOffUIParent', xOfs)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarYOffUIParent', yOfs)
-            core:UpdateFrameForUnit(baseFrame.__unit)
-        end)
+            core:UpdateValueForUnit(settingsUnit, 'castbarAnchorPointUIParent', point)
+            core:UpdateValueForUnit(settingsUnit, 'castbarRelativeAnchorPointUIParent', relativePoint)
+            core:UpdateValueForUnit(settingsUnit, 'castbarXOffUIParent', xOfs)
+            core:UpdateValueForUnit(settingsUnit, 'castbarYOffUIParent', yOfs)
+            core:UpdateFrameForUnit(settingsUnit)
+        end, nil, nil, {
+            page = { module = 'Unit Frames', tab = settingsUnit, item = 'castbar' },
+            keySuffix = unit,
+            toggle = 'castbarEnable',
+            size = { 'castbarWidth', 'castbarHeight' },
+            isEnabled = function()
+                local db = core:GetDBForUnit(settingsUnit)
+                return db.enable ~= false and db.castbarEnable and true or false
+            end,
+        })
     elseif (editor:IsFrameRegistered(container) and baseFrame.db.castbarAnchorToFrame) then
         editor:UnregisterFrameForEditor(container)
     end

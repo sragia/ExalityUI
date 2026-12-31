@@ -1,11 +1,13 @@
 %d displays
 %d of %d
+%d of %d in this spot
 %d settings changed. Reload UI to apply changes.
 %s (before setup)
 %s (setup)
 %s already places this Resource Display, so this spot stays empty.
 %s also has contents for your other classes or specializations. Delete it for all of them?
 %s is turned off.
+%s is turned off. Undo brings it back.
 %s uses this profile. Click to clear.
 %s: %d settings
 %s: size in %%
@@ -103,7 +105,6 @@ Apply
 Apply Preset
 Arena
 Arrangement
-Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.
 As Extension of Health
 At the End of the Health Bar
 At the Start of the Health Bar
@@ -129,6 +130,7 @@ Autocast Particles
 Autocast Scale
 Available tags
 Back
+Back to Edit Mode
 Backdrop Color
 Background
 Background Color
@@ -208,10 +210,12 @@ Built-in style. Duplicate it to make your own version.
 Built-in styles: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\UnitFrames\\Masks\\`.
 Button Background
 Button Drawer
+Button Height
 Button Order
 Button Scale
 Button Shape
 Button Style
+Button Width
 Buttons
 Buttons Per Row
 Buttons Shown
@@ -231,7 +235,9 @@ Category Header
 Category Spacing
 Category Title
 Center
+Center left-right
 Center on Screen
+Center up-down
 Change
 Change Color
 Change the bar color with how full the resource is, using the color points below.
@@ -259,6 +265,7 @@ Class Resource
 Classic
 Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
+Click anything on your screen to change it, or drag it to move it. Escape closes Edit Mode.
 Click the title of a meter to switch between damage, healing, interrupts and others, or add more windows on the Damage Meters page.
 Click to use this profile for %s.
 Clock
@@ -380,6 +387,7 @@ Dialog
 Difficulty
 Dim end of the border pulse.
 Direction
+Discard Changes
 Discord
 Dispel
 Dispel Type Color
@@ -388,9 +396,11 @@ Display Options WIP
 Display Style
 Display Test
 Distance
+Done
 Dont Load On Player
 Down
 Drag anything to move it, click it to resize.
+Drag it or use the arrow keys (Shift: bigger steps). Click the same spot again to reach what is behind it.
 Drag things on this small screen, or later on the real one: type /exui and press Edit Mode.
 Draw a soft glow band around a cutout that matches your shape.
 Draw in white. Colors come from the border color settings.
@@ -459,7 +469,6 @@ Examples and sharing
 Exclude SpellIDs
 Execute Highlight
 Execute Range
-Exit Edit Mode
 Experience
 Experience Bar
 Experience and reputation bar.
@@ -560,6 +569,7 @@ Gradient
 Gradient Colors
 Greed
 Green to red as the enemy loses health.
+Grid
 Grid (wrap)
 Group
 Group Direction
@@ -655,10 +665,12 @@ Icon Alpha When Missing
 Icon Anchor
 Icon Border Color
 Icon Color
+Icon Height
 Icon Shadow Color
 Icon Shadow Size
 Icon Size
 Icon Style
+Icon Width
 Icon Zoom
 Icons
 Ignore Global Cooldown
@@ -956,6 +968,7 @@ Pixel Border
 Pixel Length
 Pixel Lines
 Pixel Thickness
+Place on screen
 Placed in Cooldown Manager group %s, which is not loaded on this character, so the position here is used.
 Placement
 Play Sound
@@ -988,6 +1001,7 @@ Progress Bar
 Pull Timer
 Pulse
 Pulse Interval
+Put back where it was
 Put your images in `World of Warcraft\\_retail_\\Interface\\Styles\\`.
 Quality of Life
 Quest
@@ -1009,6 +1023,7 @@ Ready Glow
 Reagents
 Recharging a Charge
 Recipes
+Redo
 Refill
 Relative Anchor Point
 Reload UI
@@ -1097,7 +1112,6 @@ Select all
 Select at least one module to export.
 Select at least one module to import.
 Select the link below and press Ctrl+C to copy.
-Selected Frame
 Session only. Stays enabled until you exit the game.
 Set Alpha
 Set Alpha only fades the item; it keeps its spot in groups. It is not applied while the item is previewed.
@@ -1105,6 +1119,7 @@ Sets
 Sets the default style. Units and aura groups with their own style keep it.
 Sets the fill texture of every bar in the selected modules. Shared Media textures from other addons show up here too. Needs a reload.
 Sets the font of every text setting in the selected modules. Shared Media fonts from other addons show up here too. Needs a reload.
+Settings
 Setup
 Setup closed. Type /exui setup to run it any time.
 Setup skipped. Type /exui setup to run it any time.
@@ -1275,6 +1290,7 @@ Switch to the |cfff96109%s|r profile? This reloads the UI.
 System
 Tab Side
 Tab name
+Tab selects the next frame, right-click opens a menu with more.
 Tabs
 Tag
 Take Over While Active
@@ -1363,6 +1379,8 @@ Transmog
 Transparent inside. Make it from the mask so the two line up.
 Trinket
 Try it without a group
+Turn Off
+Turn On
 Turn every module off and restore the game settings from before ExalityUI. Also available in General options.
 Turn off: %s
 Turn on: %s

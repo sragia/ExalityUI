@@ -892,7 +892,7 @@ notifications.Enable = function(self)
     self:ApplyFrameStrata()
 
     if (not editor:IsFrameRegistered(self.anchor)) then
-        editor:RegisterFrameForEditor(self.anchor, 'Notifications', function(f)
+        editor:RegisterFrameForEditor(self.anchor, EXUI.L['Notifications'], function(f)
             editor:PersistAnchoredPosition(f, function(point, relativePoint, xOff, yOff)
                 self.Data:SetValue('anchor', point)
                 self.Data:SetValue('relativeAnchor', relativePoint)
@@ -901,7 +901,10 @@ notifications.Enable = function(self)
             end, function()
                 self:UpdatePosition()
             end)
-        end)
+        end, nil, nil, {
+            page = { module = 'Notifications' },
+            toggle = 'enable',
+        })
     end
 
     self:Refresh()

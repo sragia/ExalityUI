@@ -83,8 +83,15 @@ local function GetStrataFields(prefix, refresh)
     })
 end
 
-local function EditorMeta(enableKey)
+---@param size table|nil names of the size options
+---@param refresh function|nil shows the frame again, its options hide it outside of a group
+local function EditorMeta(tool, size, refresh)
+    local enableKey = tool .. 'Enabled'
     return {
+        page = { module = 'Raid Tools', item = tool },
+        toggle = enableKey,
+        size = size,
+        refresh = refresh,
         isEnabled = function()
             return data:GetDataByKey(enableKey) and true or false
         end,
@@ -1163,7 +1170,7 @@ raidToolsModule.CreateBrezz = function(self)
 
     ApplyBrezzTimerPosition(self.brezzFrame)
 
-    editor:RegisterFrameForEditor(self.brezzFrame, 'Brezz', function(frame)
+    editor:RegisterFrameForEditor(self.brezzFrame, EXUI.L['Battle Res'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         data:SetDataByKey('brezzAnchor', point)
         data:SetDataByKey('brezzRelativePoint', relativePoint)
@@ -1176,7 +1183,7 @@ raidToolsModule.CreateBrezz = function(self)
     end, function()
         raidToolsModule.brezzEditorShowing = false
         raidToolsModule:UpdateBrezzVisibility()
-    end, EditorMeta('brezzEnabled'))
+    end, EditorMeta('brezz', { 'brezzSize' }))
 end
 
 raidToolsModule.CreateOrRefreshBrezz = function(self)
@@ -1244,13 +1251,13 @@ raidToolsModule.CreateReadyCheck = function(self)
         raidToolsModule:CreateOrRefreshReadyCheck()
     end
 
-    editor:RegisterFrameForEditor(self.readyCheckFrame, 'Ready Check', function(frame)
+    editor:RegisterFrameForEditor(self.readyCheckFrame, EXUI.L['Ready Check'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         data:SetDataByKey('readyCheckAnchor', point)
         data:SetDataByKey('readyCheckRelativePoint', relativePoint)
         data:SetDataByKey('readyCheckXOff', xOfs)
         data:SetDataByKey('readyCheckYOff', yOfs)
-    end, editorOnShow, editorOnHide, EditorMeta('readyCheckEnabled'))
+    end, editorOnShow, editorOnHide, EditorMeta('readyCheck', { 'readyCheckWidth', 'readyCheckHeight' }, editorOnShow))
 end
 
 raidToolsModule.CreateOrRefreshReadyCheck = function(self)
@@ -1347,13 +1354,13 @@ raidToolsModule.CreatePullTimer = function(self)
         raidToolsModule:CreateOrRefreshPullTimer()
     end
 
-    editor:RegisterFrameForEditor(self.pullTimerFrame, 'Pull Timer', function(frame)
+    editor:RegisterFrameForEditor(self.pullTimerFrame, EXUI.L['Pull Timer'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         data:SetDataByKey('pullTimerAnchor', point)
         data:SetDataByKey('pullTimerRelativePoint', relativePoint)
         data:SetDataByKey('pullTimerXOff', xOfs)
         data:SetDataByKey('pullTimerYOff', yOfs)
-    end, editorOnShow, editorOnHide, EditorMeta('pullTimerEnabled'))
+    end, editorOnShow, editorOnHide, EditorMeta('pullTimer', { 'pullTimerWidth', 'pullTimerHeight' }, editorOnShow))
 end
 
 raidToolsModule.CreateOrRefreshPullTimer = function(self)
@@ -1475,13 +1482,13 @@ raidToolsModule.CreateEncounterTimer = function(self)
     end
     frame:SetScript('OnEvent', frame.OnEvent)
 
-    editor:RegisterFrameForEditor(frame, 'Encounter Timer', function(frame)
+    editor:RegisterFrameForEditor(frame, EXUI.L['Encounter Timer'], function(frame)
         local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
         data:SetDataByKey('encounterTimerAnchor', point)
         data:SetDataByKey('encounterTimerRelativePoint', relativePoint)
         data:SetDataByKey('encounterTimerXOff', xOfs)
         data:SetDataByKey('encounterTimerYOff', yOfs)
-    end, function() frame:DisplayTest() end, function() frame:DisplayTest() end, EditorMeta('encounterTimerEnabled'))
+    end, function() frame:DisplayTest() end, function() frame:DisplayTest() end, EditorMeta('encounterTimer'))
 
     self.encounterTimerFrame = frame
     frame:Hide()

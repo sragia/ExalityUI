@@ -186,12 +186,39 @@ actionBars.GetOptions = function(self, currTabID, currItemID)
 end
 
 ---@param getConfig fun(db: table): table returns the config holding `enable` for the frame
-actionBars.GetEditorMeta = function(self, getConfig)
+---@param itemID string item in the options list
+---@param toggle string name of the option that turns it on and off
+---@param size table names of the size options, see EditorSettings.lua
+actionBars.GetEditorMeta = function(self, getConfig, itemID, toggle, size)
     return {
+        page = { module = 'Action Bars', tab = definitions:Get(itemID) and 'layout', item = itemID },
+        toggle = toggle,
+        size = size,
         isEnabled = function()
             return self.enabled and getConfig(self:GetDB()).enable ~= false
         end,
     }
+end
+
+actionBars.GetBarEditorMeta = function(self, barId)
+    local function getConfig(db)
+        return configResolver:GetBarConfig(db, barId)
+    end
+    return self:GetEditorMeta(getConfig, barId, 'enable', {
+        'width',
+        'height',
+        'zoom',
+        tab = 'appearance',
+        labels = { L['Button Width'], L['Button Height'] },
+        shared = 'useGlobalSize',
+        sharedValue = function(name)
+            return getConfig(self:GetDB())[name]
+        end,
+    })
+end
+
+actionBars.GetBarLabel = function(self, barId)
+    return L[definitions:Get(barId).label]
 end
 
 actionBars.Enable = function(self)

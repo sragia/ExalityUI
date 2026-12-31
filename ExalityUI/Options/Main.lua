@@ -299,6 +299,25 @@ optionsMain.SyncModeToggle = function(self)
     self.modeToggle.suppressOnChange = nil
 end
 
+optionsMain.CreateBackButton = function(self, window)
+    local theme = EXUI.const.theme
+    local button = EXFrames:GetFrame('simple-button'):Create(window.titleBar)
+    button:SetOptionData({
+        label = L['Back to Edit Mode'],
+        icon = { texture = EXUI.const.textures.frame.icons.chevronLeft, width = 10, height = 10 },
+        color = theme.accentDark,
+        hoverColor = theme.accent,
+        hoverBorderColor = theme.accentLight,
+        onClick = function()
+            self:BackToEditMode()
+        end,
+    })
+    button:SetSize(button.text:GetUnboundedStringWidth() + 36, 24)
+    button:SetPoint('RIGHT', self.modeToggle, 'LEFT', -16, 0)
+    button:Hide()
+    self.backButton = button
+end
+
 ---The background art is slightly see-through. A second copy behind it keeps the game world from competing with the text.
 optionsMain.AddBacking = function(self, window)
     local backing = window:CreateTexture(nil, 'BACKGROUND', nil, -8)
@@ -380,9 +399,28 @@ optionsMain.RegisterCombatClose = function(self, window)
     end
 end
 
+---Opens the page of a frame picked in Edit Mode, with a button that leads back.
+optionsMain.OpenPageFromEditMode = function(self, moduleName, tabID, itemID)
+    self:Show()
+    if not self.window or not self.window:IsShown() then
+        return
+    end
+    optionsFields:OpenPage(moduleName, tabID, itemID)
+end
+
+optionsMain.BackToEditMode = function(self)
+    if editor:EnableEditor() then
+        self.window:HideWindow()
+    end
+end
+
 optionsMain.ToggleEditMode = function(self)
     if editor:IsEditorEnabled() then
         editor:DisableEditor()
+        return
+    end
+    if editor.resumeKey then
+        self:BackToEditMode()
         return
     end
     local wasShown = self.window and self.window:IsShown() or false
@@ -415,6 +453,8 @@ optionsMain.CreateWindow = function(self)
         },
         onClose = function()
             if not editor:IsEditorEnabled() then
+                editor.resumeKey = nil
+                self.reopenAfterEditMode = false
                 if InCombatLockdown() then
                     EXUI:RegisterEventHandler('PLAYER_REGEN_ENABLED', 'options-unforce', function()
                         EXUI:UnregisterEventHandler('PLAYER_REGEN_ENABLED', 'options-unforce')
@@ -469,6 +509,7 @@ optionsMain.CreateWindow = function(self)
         end,
     })
     self:CreateModeToggle(window)
+    self:CreateBackButton(window)
     self:AddBacking(window)
 
     self:ApplyHeaderButtonChrome(window)
@@ -514,6 +555,7 @@ optionsMain.Show = function(self)
     end
     self:SetPageTitle(optionsController:GetSelectedModuleName())
     self:SyncModeToggle()
+    self.backButton:SetShown(editor.resumeKey ~= nil)
     self.window:ShowWindow()
     optionsFields:RefreshFields()
     C_Timer.After(0, function()

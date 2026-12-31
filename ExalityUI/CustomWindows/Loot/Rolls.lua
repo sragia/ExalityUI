@@ -437,7 +437,7 @@ end
 
 lootRolls.RegisterEditor = function(self)
     if (editor:IsFrameRegistered(self.anchor)) then return end
-    editor:RegisterFrameForEditor(self.anchor, 'Loot Rolls', function(frame)
+    editor:RegisterFrameForEditor(self.anchor, EXUI.L['Loot Rolls'], function(frame)
         editor:PersistAnchoredPosition(frame, function(point, relativePoint, xOff, yOff)
             customWindows.Data:SetValue('LootRollsAnchor', point)
             customWindows.Data:SetValue('LootRollsRelativeAnchor', relativePoint)
@@ -450,7 +450,10 @@ lootRolls.RegisterEditor = function(self)
         self:StartPreview()
     end, function()
         self:StopPreview()
-    end)
+    end, {
+        page = { module = 'Custom Windows', item = 'lootRolls' },
+        toggle = 'lootRollsEnabled',
+    })
 end
 
 ------------------------------------------------------------------

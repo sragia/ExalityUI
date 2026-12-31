@@ -558,7 +558,7 @@ end
 
 function cdm:SetEditable(frame, node, editable)
     local registered = editor:IsFrameRegistered(frame)
-    local label = 'CDM: ' .. (node.name or '')
+    local label = node.name and node.name ~= '' and node.name or EXUI.L['Cooldown Manager']
     if not editable then
         if registered then
             editor:UnregisterFrameForEditor(frame)
@@ -580,7 +580,18 @@ function cdm:SetEditable(frame, node, editable)
         cdm:SetPreviewAll(true)
     end, function()
         cdm:SetPreviewAll(false)
-    end)
+    end, {
+        page = function()
+            return { module = 'Cooldown Manager', tab = 'general', item = frame.nodeID }
+        end,
+        toggle = 'enable',
+        size = {
+            'iconwidth', 'iconheight', 'barwidth', 'barheight',
+            tab = 'appearance',
+            labels = { EXUI.L['Icon Width'], EXUI.L['Icon Height'], EXUI.L['Bar Width'], EXUI.L['Bar Height'] },
+        },
+        sharedPreview = true,
+    })
 end
 
 function cdm:SetPreviewAll(enabled)

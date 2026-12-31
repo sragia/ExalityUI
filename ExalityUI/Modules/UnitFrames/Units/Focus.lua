@@ -186,7 +186,7 @@ focus.Create = function(self, frame)
     frame.CustomTexts = EXUI:GetModule('uf-element-custom-texts'):Create(frame)
     frame.DispelOverlay = EXUI:GetModule('uf-element-dispel-overlay'):Create(frame)
 
-    editor:RegisterFrameForEditor(frame, 'Focus', function(frame)
+    editor:RegisterFrameForEditor(frame, core:GetUnitLabel(self.unit), function(frame)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()
