@@ -135,6 +135,7 @@ EXUI.GetChangelog = function()
                         { 'New',   'Orientation (Horizontal / Vertical) and Reverse Fill for health and power bars. Absorbs follow the health bar direction' },
                         { 'New',   'Aura glows can use Marching Ants and Pandemic. Pandemic Glow has a Style option, also in Aura Displays' },
                         { 'New',   'Execute Highlight (border or glow below a health % threshold) on Target, Focus, Boss, Arena and Target of Target frames' },
+                        { 'Fixed', 'Cast bars that are not anchored to their frame overwriting the position of the Player cast bar when Edit Mode closed, and Boss and Arena ones not keeping theirs' },
                         { 'Fixed', 'Lua error for disconnected units when using custom health color' },
                         { 'Fixed', 'Lua error from the [perhp:decimal] tag in combat in instances' },
                         { 'Fixed', 'Lua errors when entering battlegrounds with the dispel icon shown, which also kept the rest of the unit frames from updating' },

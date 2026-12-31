@@ -338,15 +338,15 @@ castBar.UpdateMover = function(self, baseFrame)
     end
 
     if (not editor:IsFrameRegistered(container) and not baseFrame.db.castbarAnchorToFrame) then
-        local label = EXUI.utils.capitalize(baseFrame.__unit)
+        local unit = core:GetSettingsUnit(baseFrame)
 
-        editor:RegisterFrameForEditor(container, label .. ' Cast Bar', function(frame)
+        editor:RegisterFrameForEditor(container, EXUI.utils.capitalize(unit) .. ' Cast Bar', function(frame)
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarAnchorPointUIParent', point)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarRelativeAnchorPointUIParent', relativePoint)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarXOffUIParent', xOfs)
-            core:UpdateValueForUnit(baseFrame.__unit, 'castbarYOffUIParent', yOfs)
-            core:UpdateFrameForUnit(baseFrame.__unit)
+            core:UpdateValueForUnit(unit, 'castbarAnchorPointUIParent', point)
+            core:UpdateValueForUnit(unit, 'castbarRelativeAnchorPointUIParent', relativePoint)
+            core:UpdateValueForUnit(unit, 'castbarXOffUIParent', xOfs)
+            core:UpdateValueForUnit(unit, 'castbarYOffUIParent', yOfs)
+            core:UpdateFrameForUnit(unit)
         end)
     elseif (editor:IsFrameRegistered(container) and baseFrame.db.castbarAnchorToFrame) then
         editor:UnregisterFrameForEditor(container)
