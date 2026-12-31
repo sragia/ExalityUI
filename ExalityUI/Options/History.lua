@@ -143,6 +143,11 @@ local function read(node)
     return copy(value)
 end
 
+-- `node.undo = { read = function() end, write = function(value) end }` is for fields that show less than they change.
+local function readExact(node)
+    return node.undo and copy(node.undo.read()) or nil
+end
+
 local function valueText(node, value)
     if isSwitch(node) then
         return value and L['On'] or L['Off']
@@ -405,33 +410,41 @@ local function canMerge(step, page, entry, token)
     return GetTime() - step.time < MERGE_SECONDS
 end
 
-history.Record = function(self, page, entry, old, new, token)
+history.Record = function(self, page, entry, old, new, token, exact)
     local last = self.position == #self.steps and self.steps[self.position]
     if canMerge(last, page, entry, token) then
-        last.changes[1].new = new
+        local change = last.changes[1]
+        change.new = new
+        if exact then
+            change.exact.new = exact.new
+        end
         last.time = GetTime()
-        if equal(last.changes[1].old, new) then
+        if equal(exact and change.exact.old or change.old, exact and exact.new or new) then
             table.remove(self.steps)
             self.position = #self.steps
         end
         return
     end
-    local step = newStep(page, { { key = entry.key, node = entry.node, label = entry.label, old = old, new = new } })
+    local step = newStep(page, {
+        { key = entry.key, node = entry.node, label = entry.label, old = old, new = new, exact = exact },
+    })
     step.token = token
     self:AddStep(step)
 end
 
 local function runChange(self, page, entry, frame, onChange, ...)
-    local old = read(entry.node)
+    local old, exactOld = read(entry.node), readExact(entry.node)
     onChange(...)
     if self.profile ~= data:GetData() then
         self:Clear()
         return
     end
     local new = read(entry.node)
+    local exact = exactOld ~= nil and { old = exactOld, new = readExact(entry.node) } or nil
+    local isSame = equal(exact and exact.old or old, exact and exact.new or new)
     -- A setting that was never filled in has no value to go back to
-    if entry.undoable and old ~= nil and new ~= nil and not equal(old, new) then
-        self:Record(page, entry, old, new, mergeToken(entry, frame))
+    if entry.undoable and old ~= nil and new ~= nil and not isSame then
+        self:Record(page, entry, old, new, mergeToken(entry, frame), exact)
     end
     self:UpdateMark(entry.node)
     self:Notify()
@@ -479,7 +492,10 @@ local function apply(changes, fromKey, toKey, first, last, direction)
         for i = first, last, direction do
             local change = changes[i]
             local entry = findEntry(page, change)
-            if entry and equal(read(entry.node), change[fromKey]) then
+            local exact = entry and entry.node.undo and change.exact
+            if exact and equal(readExact(entry.node), exact[fromKey]) then
+                entry.node.undo.write(copy(exact[toKey]))
+            elseif entry and not exact and equal(read(entry.node), change[fromKey]) then
                 entry.node.onChange(copy(change[toKey]))
             elseif not skipped then
                 skipped, isMissing = change, not entry
@@ -493,19 +509,27 @@ end
 
 -- Simple and Advanced mode show some settings with different fields
 local function openStep(step)
-    if openPage(step) then
-        local isComplete = true
-        for _, change in ipairs(step.changes) do
-            isComplete = isComplete and findEntry(history.page, change) ~= nil
+    local function countFound()
+        local count = 0
+        if openPage(step) then
+            for _, change in ipairs(step.changes) do
+                count = count + (findEntry(history.page, change) and 1 or 0)
+            end
         end
-        if isComplete then
-            return true
-        end
+        return count
     end
-    if step.isAdvanced ~= optionsFields:IsAdvancedMode() then
+    local function setAdvanced(isAdvanced)
         local optionsMain = EXUI:GetModule('options-main')
-        optionsMain:SetAdvancedMode(step.isAdvanced)
+        optionsMain:SetAdvancedMode(isAdvanced)
         optionsMain:SyncModeToggle()
+    end
+    local found = countFound()
+    local isAdvanced = optionsFields:IsAdvancedMode()
+    if found < #step.changes and step.isAdvanced ~= isAdvanced then
+        setAdvanced(step.isAdvanced)
+        if countFound() <= found then
+            setAdvanced(isAdvanced)
+        end
     end
     return openPage(step)
 end

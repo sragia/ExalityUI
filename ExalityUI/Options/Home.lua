@@ -171,6 +171,12 @@ local function healthColorFields()
     local function mode()
         return get('useSmoothHealthColor') and 'health' or get('useCustomHealthColor') and 'custom' or 'class'
     end
+    local function setMode(smooth, custom)
+        ufCore:UpdateValueForUnit('general', 'useSmoothHealthColor', smooth)
+        ufCore:UpdateValueForUnit('general', 'useCustomHealthColor', custom)
+        update()
+        optionsFields:RefreshOptions()
+    end
     return {
         type = 'dropdown',
         name = 'healthColor',
@@ -186,11 +192,17 @@ local function healthColorFields()
         end,
         currentValue = mode,
         onChange = function(value)
-            ufCore:UpdateValueForUnit('general', 'useSmoothHealthColor', value == 'health')
-            ufCore:UpdateValueForUnit('general', 'useCustomHealthColor', value == 'custom')
-            update()
-            optionsFields:RefreshOptions()
+            setMode(value == 'health', value == 'custom')
         end,
+        undo = {
+            -- Both can be on in the advanced options
+            read = function()
+                return { smooth = get('useSmoothHealthColor') or false, custom = get('useCustomHealthColor') or false }
+            end,
+            write = function(value)
+                setMode(value.smooth, value.custom)
+            end,
+        },
     }, {
         type = 'color-picker',
         name = 'customHealthColor',
@@ -294,6 +306,12 @@ local function sizeCard()
                 onChange = function(value)
                     home:SetUIScale(value / 100)
                 end,
+                undo = {
+                    read = uiScale,
+                    write = function(value)
+                        home:SetUIScale(value)
+                    end,
+                },
             },
             {
                 type = 'button',

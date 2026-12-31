@@ -518,3 +518,87 @@ test('undo closes the search results first', function()
     assertTrue(main.window.container:IsShown())
     main.window:HideWindow()
 end)
+
+test('reset, undo and redo of the loot roll position keep the grow direction apart', function()
+    Open('Custom Windows', nil, 'lootRolls')
+    local windows = EXUI:GetModule('custom-windows')
+    local function State()
+        return table.concat({ windows.Data:GetValue('LootRollsAnchor'), windows.Data:GetValue('LootRollsYOff'),
+            windows.Data:GetValue('LootRollsGrowth') }, ' ')
+    end
+    windows.Data:SetValue('LootRollsEnabled', true)
+    data:SetOptionsMode('simple')
+    fields:Refresh()
+    Mecha.AdvanceTime(1)
+    history:Reset(history:GetChangedEntries())
+    history:Clear()
+    local before = State()
+
+    windows.Data:SetValue('LootRollsGrowth', 'down')
+    fields:RefreshOptions()
+    Mecha.AdvanceTime(1)
+    assertEquals(1, #history:GetChangedEntries())
+    windows.Data:SetValue('LootRollsGrowth', 'up')
+
+    PositionPicker():PickSpot('TOP', 'TOP')
+    Mecha.AdvanceTime(1)
+    local picked = State()
+    assert(picked ~= before)
+    history:Reset(history:GetChangedEntries())
+    assertEquals(before, State())
+    history:Undo()
+    assertEquals(picked, State())
+    history:Redo()
+    assertEquals(before, State())
+    history:Undo()
+    history:Undo()
+    assertEquals(before, State())
+    history:Redo()
+    assertEquals(picked, State())
+end)
+
+test('undo of a setting that is gone keeps the mode', function()
+    OpenPlayer()
+    local before = PlayerWidth()
+    Field('sizeWidth'):SetValue('value', before + 5)
+    local step = history.steps[1]
+    step.changes[1].key, step.changes[1].node = 'gone', { type = 'range', name = 'gone' }
+    main:SetAdvancedMode(false)
+    Mecha.AdvanceTime(1)
+    history:Undo()
+    assertEquals('simple', data:GetOptionsMode())
+    assertFalse(main.modeToggle.value)
+    ufCore:UpdateValueForUnit('player', 'sizeWidth', before)
+end)
+
+test('undo on the home page brings back the exact size and both health color switches', function()
+    main:Show()
+    controller:SetSelectedModule('Home')
+    data:SetDataByKey('uiScale', 768 / 1080)
+    ufCore:UpdateValueForUnit('general', 'useSmoothHealthColor', true)
+    ufCore:UpdateValueForUnit('general', 'useCustomHealthColor', true)
+    fields:RefreshOptions()
+    Mecha.AdvanceTime(1)
+    history:Clear()
+    local function Change(name, value)
+        for _, frame in ipairs(fields.fields) do
+            for _, field in ipairs(frame.fields or {}) do
+                if field.optionData.name == name then
+                    field.optionData.onChange(value)
+                    return
+                end
+            end
+        end
+    end
+    Change('uiScalePercent', 80)
+    Change('healthColor', 'class')
+    assertEquals(2, #history.steps)
+    history:Undo()
+    assertTrue(ufCore:GetValueForUnit('general', 'useSmoothHealthColor'))
+    assertTrue(ufCore:GetValueForUnit('general', 'useCustomHealthColor'))
+    history:Undo()
+    assertEquals(768 / 1080, data:GetData().uiScale)
+    ufCore:UpdateValueForUnit('general', 'useSmoothHealthColor', false)
+    ufCore:UpdateValueForUnit('general', 'useCustomHealthColor', false)
+    main.window:HideWindow()
+end)

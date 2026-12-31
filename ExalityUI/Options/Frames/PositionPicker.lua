@@ -205,6 +205,20 @@ positionPicker.Apply = function(self, nodes, isAdvanced)
                     replacements[spacer] = false
                 end
                 local row = findRow(nodes, point)
+                local linked = point.screen and point.screen.linked
+                local function getValue()
+                    local anchor, relativePoint, x, y = readPosition(group)
+                    return { point = anchor, relativePoint = relativePoint, x = x, y = y }
+                end
+                local function setValue(value)
+                    write(group.point, value.point)
+                    write(group.relativePoint, value.relativePoint)
+                    write(group.x, value.x)
+                    write(group.y, value.y)
+                    if value.linked ~= nil then
+                        linked.onChange(value.linked)
+                    end
+                end
                 replacements[point] = {
                     type = 'position-picker',
                     label = point.screen and L['Place on Screen'] or L['Where It Sits'],
@@ -216,26 +230,16 @@ positionPicker.Apply = function(self, nodes, isAdvanced)
                     screen = point.screen,
                     parts = group,
                     -- The whole position is one value, so that it is one step to undo.
-                    currentValue = function()
-                        local anchor, relativePoint, x, y = readPosition(group)
-                        local linked = point.screen and point.screen.linked
-                        return {
-                            point = anchor,
-                            relativePoint = relativePoint,
-                            x = x,
-                            y = y,
-                            linked = linked and linked.currentValue(),
-                        }
-                    end,
-                    onChange = function(value)
-                        write(group.point, value.point)
-                        write(group.relativePoint, value.relativePoint)
-                        write(group.x, value.x)
-                        write(group.y, value.y)
-                        if value.linked ~= nil then
-                            point.screen.linked.onChange(value.linked)
-                        end
-                    end,
+                    currentValue = getValue,
+                    onChange = setValue,
+                    undo = linked and {
+                        read = function()
+                            local value = getValue()
+                            value.linked = linked.currentValue()
+                            return value
+                        end,
+                        write = setValue,
+                    },
                 }
             end
         end
