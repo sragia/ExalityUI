@@ -668,7 +668,7 @@ end
 -- Mark next to the label of a changed setting. Clicking it puts the setting back.
 
 local MARK_SIZE = 11
-local MARK_GAP = 5
+local MARK_GAP = 9
 local MARK_ICON = [[Interface/Addons/ExalityUI/Options/Assets/icon-reset.png]]
 
 local function placeMark(field)

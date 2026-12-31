@@ -20,7 +20,6 @@ local GROUPS = {
         modules = {
             {
                 name = 'Unit Frames',
-                label = 'Player & Group',
                 tooltip = { text = 'Health and mana of you, your target, your group and bosses.' },
             },
             { name = 'Nameplates', tooltip = { text = 'The health bars above enemies and friends in the world.' } },

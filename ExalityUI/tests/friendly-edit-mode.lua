@@ -700,3 +700,16 @@ test('A new info text does not show the text of a deleted one', function()
     assertNotEquals('OLD', text:GetText())
     displays:DeleteById(new)
 end)
+
+test('The grid marks the middle of the screen over the frames', function()
+    local editor = ns:GetModule('editor')
+    editor.gridShown = true
+    editor:RefreshGrid()
+    local center = editor.grid.center
+    assertTrue(center.vertical:IsVisible() and center.horizontal:IsVisible())
+    local line = editor.grid.lines[1]
+    assertTrue(center.vertical:GetWidth() > math.min(line:GetWidth(), line:GetHeight()))
+    editor.gridShown = false
+    editor:RefreshGrid()
+    assertFalse(center.vertical:IsVisible())
+end)

@@ -130,7 +130,7 @@ local RAID_TOOL_KEYS = { 'brezzEnabled', 'readyCheckEnabled', 'pullTimerEnabled'
 
 local function buildList()
     return {
-        define('unitFrames', L['Player & Group'], L['Player, target, party, raid and other unit frames.'], 'Combat', {
+        define('unitFrames', L['Unit Frames'], L['Player, target, party, raid and other unit frames.'], 'Combat', {
             get = function()
                 for _, entry in ipairs(features:GetUnits()) do
                     if features:IsUnitEnabled(entry.unit) then

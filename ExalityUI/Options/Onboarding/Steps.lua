@@ -685,10 +685,10 @@ steps.LIST = {
     },
     {
         id = 'frames',
-        label = function() return L['Player & Group'] end,
+        label = function() return L['Unit Frames'] end,
         title = function() return L['Where do your unit frames go?'] end,
         tip = function() return L['Frames hold more than health'] end,
-        tipText = function() return L['Portraits, custom texts, buffs and cast bars are set for each frame on the Player & Group page.'] end,
+        tipText = function() return L['Portraits, custom texts, buffs and cast bars are set for each frame on the Unit Frames page.'] end,
         summary = function()
             return wizard.pending.features.unitFrames and picked(FRAMES) or L['Keep Blizzard\'s']
         end,
@@ -855,8 +855,8 @@ steps.LIST = {
         id = 'auras',
         label = function() return L['Auras'] end,
         title = function() return L['Which auras matter to you?'] end,
-        tip = function() return L['You find these under Buffs & Debuffs'] end,
-        tipText = function() return L['Make your own for any unit, with filters by type, spell or who cast it.'] end,
+        tip = function() return L['You can make your own'] end,
+        tipText = function() return L['Your own buffs, debuffs and defensives are on the Buffs & Debuffs page, those of your target on the Unit Frames page. Add more there, with filters by type, spell or who cast it.'] end,
         summary = function()
             local count = 0
             for _, key in ipairs({ 'playerAuras', 'defensives', 'targetDebuffs', 'targetBuffs' }) do
@@ -1097,11 +1097,6 @@ steps.LIST = {
         tip = function() return L['Nothing has changed yet'] end,
         tipText = function() return L['Your choices are saved when you press Finish, then the UI reloads. Open this setup again any time with /exui setup.'] end,
         build = function(B)
-            for index, step in ipairs(steps.LIST) do
-                if step.summary then
-                    B:Add(steps:CreateSummaryRow(B.page, step, index))
-                end
-            end
             B:Heading(L['Save to'])
             local current = data:GetCurrentProfile()
             local options = {}
@@ -1143,6 +1138,12 @@ steps.LIST = {
                     function(pending, value) pending.optionsMode = value and 'advanced' or 'simple' end,
                 },
             })
+            B:Heading(L['Your choices'])
+            for index, step in ipairs(steps.LIST) do
+                if step.summary then
+                    B:Add(steps:CreateSummaryRow(B.page, step, index))
+                end
+            end
         end,
     },
 }

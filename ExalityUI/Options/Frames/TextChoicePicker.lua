@@ -29,6 +29,9 @@ local TITLE_HEIGHT = 24
 local MIN_COLUMN_WIDTH = 210
 local ANCHOR_GAP = 4
 local EXAMPLE_ALPHA = 0.6
+local FIELD_CHROME = 48 -- insets, chevron and the gaps next to the example
+local TEXT_SLACK = 4 -- texts that are exactly as wide as their frame can end in dots
+local MIN_EXAMPLE_WIDTH = 40
 local INVALID_COLOR = { 1, 0.35, 0.3, 1 }
 
 local function createText(parent, size, align)
@@ -268,9 +271,13 @@ local function configureField(f)
     f.Refresh = function(self)
         local tag = self.optionData.currentValue()
         self.value:SetText(textChoices:GetLabel(tag))
-        self.example:SetWidth(0)
         self.example:SetText(textChoices:GetExample(tag))
-        self.example:SetWidth(math.min(self.example:GetStringWidth() + 1, math.max(1, self:GetWidth() * 0.5)))
+        -- The example only takes what the name of the text leaves.
+        local room = self:GetWidth() - FIELD_CHROME - math.ceil(self.value:GetUnboundedStringWidth()) - TEXT_SLACK
+        local width = math.ceil(self.example:GetUnboundedStringWidth()) + TEXT_SLACK
+        local fits = room >= math.min(width, MIN_EXAMPLE_WIDTH)
+        self.example:SetShown(fits)
+        self.example:SetWidth(fits and math.min(width, room) or 1)
     end
 
     f.SetOptionData = function(self, option)

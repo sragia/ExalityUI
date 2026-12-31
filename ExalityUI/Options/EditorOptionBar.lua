@@ -18,6 +18,8 @@ local GAP = 8
 local GROUP_GAP = 18
 local BUTTON_HEIGHT = 26
 local BUTTON_PADDING = 26
+local CENTER_LINE_PIXELS = 3
+local CENTER_LINE_LEVEL = 4000
 
 local function createToggle(bar, label, value, onChange)
     local toggle = EXFrames:GetFrame('checkbox'):Create()
@@ -157,7 +159,6 @@ editor.EnsureOptionBar = function(self)
 end
 
 local function addLine(grid, isVertical, offset, thickness)
-    local theme = EXUI.const.theme
     grid.used = grid.used + 1
     local line = grid.lines[grid.used] or grid:CreateTexture(nil, 'BACKGROUND')
     grid.lines[grid.used] = line
@@ -171,19 +172,33 @@ local function addLine(grid, isVertical, offset, thickness)
         line:SetPoint('RIGHT', 0, offset)
         line:SetHeight(thickness)
     end
-    if offset == 0 then
-        line:SetColorTexture(theme.accent[1], theme.accent[2], theme.accent[3], 0.7)
-    else
-        line:SetColorTexture(1, 1, 1, 0.13)
-    end
+    line:SetColorTexture(1, 1, 1, 0.13)
     line:Show()
+end
+
+-- The middle of the screen, drawn over the frames so it can be seen through all of them
+local function createCenterLines(grid)
+    local center = CreateFrame('Frame', nil, grid)
+    center:SetAllPoints()
+    center:SetFrameLevel(CENTER_LINE_LEVEL)
+    center.vertical = center:CreateTexture(nil, 'ARTWORK')
+    center.vertical:SetPoint('TOP')
+    center.vertical:SetPoint('BOTTOM')
+    center.horizontal = center:CreateTexture(nil, 'ARTWORK')
+    center.horizontal:SetPoint('LEFT')
+    center.horizontal:SetPoint('RIGHT')
+    for _, line in ipairs({ center.vertical, center.horizontal }) do
+        line:SetColorTexture(unpack(EXUI.const.theme.accent))
+    end
+    grid.center = center
 end
 
 local function drawGrid(grid)
     local thickness = EXUI:ScalePixels(1, grid)
     grid.used = 0
+    grid.center.vertical:SetWidth(thickness * CENTER_LINE_PIXELS)
+    grid.center.horizontal:SetHeight(thickness * CENTER_LINE_PIXELS)
     for isVertical, length in pairs({ [true] = UIParent:GetWidth(), [false] = UIParent:GetHeight() }) do
-        addLine(grid, isVertical, 0, thickness)
         for i = 1, math.floor(length / 2 / editor.GRID_SIZE) do
             addLine(grid, isVertical, i * editor.GRID_SIZE, thickness)
             addLine(grid, isVertical, -i * editor.GRID_SIZE, thickness)
@@ -208,6 +223,7 @@ editor.RefreshGrid = function(self, isClosing)
         self.grid:SetFrameLevel(1)
         self.grid:SetAllPoints()
         self.grid.lines = {}
+        createCenterLines(self.grid)
     end
     drawGrid(self.grid)
     self.grid:Show()

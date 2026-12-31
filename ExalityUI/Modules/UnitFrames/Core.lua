@@ -52,8 +52,8 @@ core.Init = function(self)
         self:UpdateFrameForUnit('arena')
     end)
     for order, target in ipairs({
-        { id = 'uf-frames', label = 'Player & Group', key = 'frameStyle' },
-        { id = 'uf-castbars', label = 'Player & Group Cast Bars', key = 'castbarStyle' },
+        { id = 'uf-frames', label = 'Unit Frames', key = 'frameStyle' },
+        { id = 'uf-castbars', label = 'Unit Frame Cast Bars', key = 'castbarStyle' },
     }) do
         styles:RegisterTarget(target.id, {
             label = target.label,

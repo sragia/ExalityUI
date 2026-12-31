@@ -373,3 +373,21 @@ test('position: move on screen comes back also after a visit from edit mode', fu
     Mecha.AdvanceTime(0.5)
     assertTrue(main.window:IsShown())
 end)
+
+test('position: sliders move further than the arrows and follow them', function()
+    local store = { point = 'LEFT', relative = 'LEFT', x = 5, y = 0 }
+    local widget = Widget(store)
+    local x, y = widget.sliders.x, widget.sliders.y
+    assertEquals(5, x.value)
+    x:SetValue('value', 42)
+    y:SetValue('value', -30)
+    assertEquals(42, store.x)
+    assertEquals(-30, store.y)
+    assertEquals('LEFT', store.point)
+    Click(widget.nudges[4])
+    assertEquals(43, x.value)
+    Click(widget.resetButton)
+    assertEquals(0, x.value)
+    assertEquals(0, y.value)
+    widget:Destroy()
+end)

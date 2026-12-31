@@ -34,7 +34,7 @@ function ufAuras:Init()
     EXUI:GetModule('uf-auras-apply'):Init()
     EXUI:GetModule('uf-auras-preview'):Init()
     EXUI:GetModule('aura-displays-button-style'):RegisterStyleTarget('uf-auras', self, {
-        label = 'Player & Group Buffs & Debuffs',
+        label = 'Unit Frame Buffs & Debuffs',
         order = 3,
     })
 end

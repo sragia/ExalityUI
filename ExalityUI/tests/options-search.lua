@@ -179,7 +179,7 @@ end)
 
 test('words can match the setting and its path', function()
     Open('General')
-    assertNotNil(FindResult(Search('cast bar color'), 'Bar Color | Player & Group > General > Colors > Cast Bar'))
+    assertNotNil(FindResult(Search('cast bar color'), 'Bar Color | Unit Frames > General > Colors > Cast Bar'))
     local found = Search('font size party')
     assertEquals('Font Size', found[1].entry.label)
     for _, result in ipairs(found) do
@@ -192,7 +192,7 @@ end)
 
 test('the same setting of several units is one result', function()
     Open('General')
-    local _, result = FindResult(Search('health text'), 'Health Text | Player & Group > Party')
+    local _, result = FindResult(Search('health text'), 'Health Text | Unit Frames > Party')
     assertEquals(8, #result.others)
     local rows = panel.rowCount
     panel.rows[1].more:Click()
@@ -208,7 +208,7 @@ test('other words for the same thing are understood', function()
         ['name plates'] = 'Nameplates',
         ['bigger bags'] = 'Slot Size',
         hotkey = 'Key Binding Text',
-        ['unit frames'] = 'Player & Group',
+        ['unit frames'] = 'Unit Frames',
         ['rounded corners'] = 'Shape',
         backpack = 'Bags',
         dps = 'Damage Meters',
@@ -257,7 +257,7 @@ end)
 test('a result opens its page, item and setting', function()
     Open('General')
     data:SetOptionsMode('simple')
-    local entry = FindResult(Search('bar color'), 'Bar Color | Player & Group > General > Colors > Cast Bar')
+    local entry = FindResult(Search('bar color'), 'Bar Color | Unit Frames > General > Colors > Cast Bar')
     panel:Open(entry)
     Mecha.AdvanceTime(0.3)
     assertEquals('Unit Frames', controller:GetSelectedModuleName())
@@ -272,7 +272,7 @@ end)
 
 test('a collapsed group opens for its setting', function()
     Open('Unit Frames')
-    local entry = FindResult(Search('bar color'), 'Bar Color | Player & Group > General > Colors > Cast Bar')
+    local entry = FindResult(Search('bar color'), 'Bar Color | Unit Frames > General > Colors > Cast Bar')
     panel:Open(entry)
     Mecha.AdvanceTime(0.3)
     local group = panel.highlight:GetParent()
@@ -292,7 +292,7 @@ end)
 test('advanced settings are found in simple mode and turn advanced options on', function()
     Open('General')
     data:SetOptionsMode('simple')
-    local entry = FindResult(Search('frame strata player'), 'Frame Strata | Player & Group > Player > Size & Position > Position')
+    local entry = FindResult(Search('frame strata player'), 'Frame Strata | Unit Frames > Player > Size & Position > Position')
     assertTrue(search:NeedsAdvanced(entry))
     assertEquals('Advanced', panel.rows[1].note:GetText())
     panel:Open(entry)

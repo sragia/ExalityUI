@@ -19,7 +19,7 @@ becomes, so the whole group hides). CDM builder specs take it as `spec(..., { ad
   font faces are fine tuning. Font size and colour stay in Simple.
   Titles and fields without a `name` are never caught by the heuristic. Anchor points are never hidden.
 - An anchor point pair followed by its X/Y Offset (by label, see `Options/Frames/PositionPicker.lua`) becomes one
-  `position-picker` in Simple: a small picture with spots and arrows. Advanced keeps the four fields and explains the
+  `position-picker` in Simple: a small picture with spots, arrows and sliders. Advanced keeps the four fields and explains the
   two points. Anything counts as part of another frame unless the first anchor point has
   `screen = { frame = function() return frame end }`: that is for frames that stand freely on the screen and are
   registered with the editor. It adds the Move on Screen button. `margin` keeps a distance from the screen edges
@@ -88,7 +88,7 @@ Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow
 Every top-level frame whose position offsets are hidden (bars, unit frames, cast bars, chat, minimap, tracker,
 meters, timers, notifications, brokers, aura displays, roll frames) is registered with `editor:RegisterFrameForEditor`,
 so in Simple mode it can still be placed by dragging it in the editor. Offsets of texts and icons inside a frame
-(unit frame texts, minimap clock, nameplate texts and so on) are changed with the arrows of the position picker.
+(unit frame texts, minimap clock, nameplate texts and so on) are changed with the arrows and sliders of the position picker.
 
 ## Changed in this pass
 

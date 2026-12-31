@@ -59,11 +59,14 @@ local function EachLayout(wide, callback)
     end
 end
 
-local function CheckOverlaps(size, extra)
+local function CheckOverlaps(size, extra, character)
     local problems, checked = {}, 0
     for _, screen in ipairs(SCREENS) do
         local context = Context(screen[1], screen[2])
         context.size = math.min(size, layout:GetMaxSize(screen[1], screen[2]))
+        for key, value in pairs(character or {}) do
+            context[key] = value
+        end
         EachLayout(screen[1] / screen[2] > 1.5, function(choices, name)
             for key, value in pairs(extra) do
                 choices[key] = value
@@ -100,6 +103,10 @@ end)
 
 test('setup layouts with everything on do not overlap', function()
     CheckOverlaps(1, { portrait = true, infoPlace = 'top', meters = 'two' })
+end)
+
+test('setup layouts do not overlap for a class with stances and a pet', function()
+    CheckOverlaps(1, { meters = 'two' }, { petBar = true })
 end)
 
 test('setup layouts at another size do not overlap', function()
@@ -492,4 +499,178 @@ test('the Mythic+ timer goes beside the side bars', function()
     local timer = EXUI:GetModule('mythic-plus-timer').Data
     assert(timer:GetValue('anchorPoint') == 'TOPRIGHT')
     assert(-timer:GetValue('xOffset') >= wizard.context.width / 2 - side.x + side.width * side.scale / 2 - 1)
+end)
+
+local function Pieces(choices, context, group)
+    local pieces = {}
+    for _, piece in ipairs(layout:Build(choices, context, group or 'solo')) do
+        pieces[piece.id] = piece
+    end
+    return pieces
+end
+
+test('side bars only push the quest tracker inwards', function()
+    local context = Context(1920, 1080)
+    for _, preset in ipairs({ 'cooldowns', 'classic' }) do
+        local choices = layout:NewChoices()
+        choices.layout, choices.barCount = layout.PRESETS[preset].layout, 5
+        local before = Pieces(choices, context)
+        choices.bars = 'sides'
+        local after = Pieces(choices, context)
+        for _, id in ipairs({ 'minimap', 'buffs', 'debuffs' }) do
+            assertEquals(before[id].x, after[id].x, id)
+            assertEquals(before[id].y, after[id].y, id)
+        end
+        assertTrue(after.tracker.x < before.tracker.x)
+        assertTrue(after.tracker.x + after.tracker.width / 2 < after.bar5.x - after.bar5.width / 2)
+    end
+end)
+
+test('the quest tracker ends above what is below it', function()
+    for _, screen in ipairs(SCREENS) do
+        local context = Context(screen[1], screen[2])
+        EachLayout(screen[1] / screen[2] > 1.5, function(choices, name)
+            for _, moved in ipairs({ {}, { menu = { 0, 120 } }, { meter = { 0, 60 } } }) do
+                choices.moved = moved
+                local pieces = layout:Build(choices, context, 'raid')
+                local tracker
+                for _, piece in ipairs(pieces) do
+                    tracker = piece.id == 'tracker' and piece or tracker
+                end
+                local left, right, _, top = layout:GetEdges(tracker)
+                local bottom = top - tracker.maxHeight * tracker.scale
+                assertTrue(bottom >= -screen[2] / 2, name)
+                for _, piece in ipairs(pieces) do
+                    local otherLeft, otherRight, _, otherTop = layout:GetEdges(piece)
+                    if tracker.maxHeight > 100 and piece ~= tracker and otherTop < top and otherLeft < right and otherRight > left then
+                        assertTrue(otherTop < bottom, name .. ' ' .. piece.id)
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+test('bars that the preview does not show get a free place', function()
+    local HIDDEN = { 'stance', 'petBar', 'vehicleBar', 'leaveVehicle', 'extraAbilities' }
+    for _, screen in ipairs(SCREENS) do
+        for _, bars in ipairs({ 'stack', 'blocks', 'sides' }) do
+            for _, preset in pairs(layout.PRESETS) do
+                local context = Context(screen[1], screen[2])
+                context.keepAbsent = true
+                context.maxLevel = true
+                local choices = layout:NewChoices()
+                for key, value in pairs(preset) do
+                    choices[key] = value
+                end
+                choices.bars, choices.barCount, choices.xpBar = bars, 5, 'bottom'
+                local shown, pieces = {}, {}
+                for _, group in ipairs({ 'raid40', 'solo', 'party', 'raid' }) do
+                    for _, piece in ipairs(layout:Build(choices, context, group)) do
+                        shown[#shown + 1] = piece
+                        pieces[piece.id] = piece
+                    end
+                end
+                layout:PlaceHiddenBars(pieces, shown, context)
+                for index, id in ipairs(HIDDEN) do
+                    for _, other in ipairs(shown) do
+                        if other.id ~= id and other.id ~= 'petBar' then
+                            assertTrue(Overlap(pieces[id], other) <= 0, preset.layout .. ' ' .. bars .. ' ' .. id .. ' / ' .. other.id)
+                        end
+                    end
+                    for second = index + 1, #HIDDEN do
+                        assertTrue(Overlap(pieces[id], pieces[HIDDEN[second]]) <= 0, id .. ' / ' .. HIDDEN[second])
+                    end
+                end
+            end
+        end
+    end
+end)
+
+test('player and target frames match, target debuffs and the clock are not doubled', function()
+    local uf = EXUI:GetModule('uf-core')
+    local ufAuras = EXUI:GetModule('uf-auras')
+    local displays = EXUI:GetModule('resource-displays-core')
+    for _, powerBar in ipairs({ true, false }) do
+        data.data.onboardingDone = false
+        StartGuided()
+        wizard:Change(function(pending)
+            pending.choices.powerBar = powerBar
+            pending.choices.targetDebuffs = 'bars'
+            pending.choices.infoPlace = powerBar and 'top' or false
+        end)
+        local target = Pieces(wizard.pending.choices, wizard.context).target
+        wizard:Finish()
+        for _, key in ipairs({ 'nameYOffset', 'healthYOffset', 'healthpercYOffset' }) do
+            assertEquals(uf:GetValueForUnit('player', key), uf:GetValueForUnit('target', key), key)
+        end
+        assertEquals(not powerBar, EXUI:GetModule('minimap').Data:GetValue('clockEnable'))
+        for _, display in pairs(EXUI:GetModule('aura-displays'):GetDB().displays) do
+            assertTrue(display.container.unit ~= 'target', display.name)
+        end
+        local debuffs = ufAuras:GetDisplay('Nc98r9ZJFlfk')
+        local visual = debuffs.groups[debuffs.groupOrder[1]].visual
+        assertTrue(debuffs.enable)
+        assertEquals('bar', visual.displayStyle)
+        assertTrue(math.abs(visual.barWidth + visual.barHeight - target.width * target.scale) <= 1)
+        for id, display in pairs(displays:GetDB()) do
+            if displays:IsDisplayEntry(id, display) then
+                assertNil(display.listGroupID)
+            end
+        end
+    end
+end)
+
+test('pieces dragged in the preview line up with the others', function()
+    if EXUI.IsForever() then
+        return
+    end
+    data.data.onboardingDone = false
+    StartGuided()
+    local canvas = wizard.canvas
+    local piece, other = canvas.pieces.chat, canvas.pieces.player
+    local function Drag(dx, dy)
+        local x, y = 500, 500
+        local scale = canvas.content:GetEffectiveScale()
+        local cursor = GetCursorPosition
+        local held, shift = IsMouseButtonDown, IsShiftKeyDown
+        GetCursorPosition = function() return x, y end
+        IsMouseButtonDown = function() return true end
+        piece:StartDrag()
+        x, y = x + dx * scale, y + dy * scale
+        piece.frame:GetScript('OnUpdate')(piece.frame, 0.01)
+        GetCursorPosition, IsMouseButtonDown, IsShiftKeyDown = cursor, held, shift
+    end
+    local left = other.x - other.data.width * other.data.scale / 2
+    local own = piece.data.width * piece.data.scale / 2
+    Drag(left + own - piece.x + 3, 200)
+    assertTrue(math.abs(piece.x - own - left) < 0.01, 'left edges are apart')
+    assertTrue(canvas.GuideX:IsShown())
+    piece:StopDrag()
+    assertFalse(canvas.GuideX:IsShown())
+    wizard.window:HideWindow()
+end)
+
+test('the last setup step starts with the profile and the reload options', function()
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:GoToStep(#steps.LIST, 1)
+    Mecha.AdvanceTime(0.5)
+    local page = steps:CreatePage(UIParent, #steps.LIST)
+    page:Refresh()
+    local texts = {}
+    local function Collect(frame)
+        for _, region in ipairs({ frame:GetRegions() }) do
+            if region:IsObjectType('FontString') and region:GetText() then
+                texts[region:GetText()] = region:GetTop()
+            end
+        end
+        for _, child in ipairs({ frame:GetChildren() }) do
+            Collect(child)
+        end
+    end
+    Collect(page)
+    assertTrue(texts['Save to'] > texts['After the reload'] and texts['After the reload'] > texts['Your choices'])
+    page:Hide()
+    wizard.window:HideWindow()
 end)

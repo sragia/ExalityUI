@@ -18,6 +18,7 @@ local QUESTION_MARK_ICON = 134400
 local PET_CLASSES = { HUNTER = true, WARLOCK = true, DEATHKNIGHT = true, MAGE = true }
 local TARGET_DEBUFFS_ID = 'Nc98r9ZJFlfk'
 local TARGET_BUFFS_ID = 'W3v7eSDr6T6s'
+local MAX_TARGET_BARS = 6
 local DARK_HEALTH = { r = 0.125, g = 0.125, b = 0.125, a = 1 }
 
 -- resource: Resource Display type, count: segments, keys: prefix of its size settings, nil for a plain bar, classes: names
@@ -231,7 +232,8 @@ local function saveUnitFrames(choices, context, pieces)
             set(unit, 'healthpercEnable', choices.healthText == 'percent' or choices.healthText == 'both')
             set(unit, 'powerEnable', choices.powerBar)
             set(unit, 'powerHeight', round(6 * piece.scale))
-            -- Both texts sit above the power bar.
+            -- The texts sit above the power bar.
+            set(unit, 'nameYOffset', round((choices.powerBar and 5 or 0) * piece.scale))
             set(unit, 'healthYOffset', round((choices.powerBar and 7 or 0) * piece.scale))
             set(unit, 'healthpercYOffset', round((choices.powerBar and 12 or 6) * piece.scale))
         end
@@ -326,6 +328,16 @@ local function saveActionBars(choices, context, pieces)
             bar.xOffset, bar.yOffset = layout:GetOffsets(piece, context, 'BOTTOM')
         end
     end
+    for barId, pieceId in pairs({ override = 'vehicleBar', vehicleLeave = 'leaveVehicle', extra = 'extraAbilities' }) do
+        local bar, piece = db.bars[barId], pieces[pieceId]
+        bar.useGlobalSize = true
+        bar.buttonsPerRow = bar.numButtons
+        bar.paddingX, bar.paddingY = gap, gap
+        -- The frame of the extra abilities is larger than its buttons, which are in its middle.
+        local point = barId == 'extra' and 'CENTER' or 'BOTTOM'
+        bar.anchorPoint, bar.relativeAnchor = point, point
+        bar.xOffset, bar.yOffset = layout:GetOffsets(piece, context, point)
+    end
     local menu = pieces.menu
     if menu then
         local x, y = layout:GetOffsets(menu, context, 'BOTTOMRIGHT')
@@ -417,17 +429,11 @@ local function saveResources(choices, context, pieces)
             core:DeleteDisplay(displayID)
         end
     end
-    local function createGroup(name)
-        local groupID = core:CreateListGroup()
-        core:UpdateListGroupValue(groupID, 'name', name)
-        return groupID
-    end
-    local function create(resourceType, piece, groupID)
+    local function create(resourceType, piece)
         local id = core:CreateNewDisplay(resourceType)
         local display = core:GetDBByDisplayID(id)
         core:FillNewDefaults(id, display.resourceType)
         display.name = core:GetPowerTypeLabel(resourceType)
-        display.listGroupID = groupID
         display.width = round(piece.width * piece.scale)
         display.height = round(piece.height * piece.scale)
         display.anchorPoint, display.relativeAnchorPoint = 'CENTER', 'CENTER'
@@ -435,17 +441,15 @@ local function saveResources(choices, context, pieces)
         return display
     end
     if pieces.resource then
-        local groupID = createGroup(L['Resource Bar'])
         local types = EXUI:GetModule('resource-displays-generic-power').Types
         for _, resourceType in ipairs(apply:GetPrimaryResources()) do
-            create(resourceType, pieces.resource, groupID).barColor = apply:GetPowerColor(types[resourceType])
+            create(resourceType, pieces.resource).barColor = apply:GetPowerColor(types[resourceType])
         end
     end
     if choices.resource == 'points' then
-        local groupID = createGroup(L['Class Resource'])
         local spacing = round(3 * pieces.points.scale)
         for _, entry in ipairs(apply:GetClassResources()) do
-            local display = create(entry.resource, pieces.points, groupID)
+            local display = create(entry.resource, pieces.points)
             if entry.keys then
                 display[entry.keys .. 'Spacing'] = spacing
                 display[entry.keys .. 'Width'] = math.floor((display.width - (entry.count - 1) * spacing) / entry.count)
@@ -487,6 +491,44 @@ local function setAuraGroup(group, tokens, size, count)
     group.conditions.maxFrameCount = count
     group.visual.iconWidth, group.visual.iconHeight = size, size
     group.visual.elementSpacingX, group.visual.elementSpacingY = 4, 4
+end
+
+-- The target frame's own debuffs as bars above it, over the buffs.
+local function saveTargetBars(ufAuras, choices, target)
+    local above = choices.targetBuffs and layout.TARGET_AURA + layout.TARGET_BAR_GAP or 0
+    for key, value in pairs({
+        name = L['Your Debuffs on Target'],
+        anchorPoint = 'BOTTOMLEFT',
+        containerAnchorPoint = 'BOTTOMLEFT',
+        relativePoint = 'TOPLEFT',
+        verticalGrowth = 'UP',
+        XOff = 0,
+        YOff = round((above + layout.TARGET_BAR_GAP) * target.scale),
+    }) do
+        ufAuras:UpdateDisplayValue(TARGET_DEBUFFS_ID, key, value)
+    end
+    local height = round(layout.TARGET_BAR * target.scale)
+    local visual = {
+        displayStyle = 'bar',
+        barHeight = height,
+        -- The icon comes on top of the bar's width.
+        barWidth = round(target.width * target.scale) - height,
+        elementSpacingY = round(layout.TARGET_BAR_GAP * target.scale),
+        showSpellName = true,
+        spellNameAnchorPoint = 'LEFT',
+        spellNameRelativePoint = 'LEFT',
+        spellNameXOff = height + 4,
+        spellNameYOff = 0,
+        durationAnchorPoint = 'RIGHT',
+        durationRelativePoint = 'RIGHT',
+        durationXOff = -4,
+    }
+    for groupID in pairs(ufAuras:GetDisplay(TARGET_DEBUFFS_ID).groups) do
+        ufAuras:UpdateGroupConditions(TARGET_DEBUFFS_ID, groupID, 'maxFrameCount', MAX_TARGET_BARS)
+        for key, value in pairs(visual) do
+            ufAuras:UpdateGroupVisual(TARGET_DEBUFFS_ID, groupID, key, value)
+        end
+    end
 end
 
 local function saveAuras(choices, context, pieces)
@@ -534,28 +576,13 @@ local function saveAuras(choices, context, pieces)
     end
     if context.features.unitFrames and context.units.target then
         setFrameAura(TARGET_BUFFS_ID, choices.targetBuffs)
-        setFrameAura(TARGET_DEBUFFS_ID, choices.targetDebuffs == 'icons')
-        if choices.portrait then
+        setFrameAura(TARGET_DEBUFFS_ID, choices.targetDebuffs ~= false)
+        if choices.targetDebuffs == 'bars' then
+            saveTargetBars(ufAuras, choices, pieces.target)
+        elseif choices.portrait then
             local room = round((pieces.target.height + layout.PORTRAIT_GAP) * pieces.target.scale)
             ufAuras:UpdateDisplayValue(TARGET_DEBUFFS_ID, 'XOff', ufAuras:GetDisplayValue(TARGET_DEBUFFS_ID, 'XOff') + room)
         end
-    end
-    if pieces.targetDebuffs then
-        local piece = pieces.targetDebuffs
-        local display, group = newAuraDisplay(L['Your Debuffs on Target'], piece, context, 'BOTTOMLEFT', 'CENTER')
-        display.container.unit = 'target'
-        display.verticalGrowth = 'UP'
-        setAuraGroup(group, { 'HARMFUL', 'PLAYER' }, layout.TARGET_BAR, 6)
-        local visual = group.visual
-        visual.displayStyle = 'bar'
-        visual.barHeight = round(layout.TARGET_BAR * piece.scale)
-        visual.barWidth = round(piece.width * piece.scale)
-        visual.elementSpacingY = 2
-        visual.showSpellName = true
-        visual.spellNameAnchorPoint, visual.spellNameRelativePoint = 'LEFT', 'LEFT'
-        visual.spellNameXOff, visual.spellNameYOff = visual.barHeight + 4, 0
-        visual.durationAnchorPoint, visual.durationRelativePoint = 'RIGHT', 'RIGHT'
-        visual.durationXOff = -4
     end
 end
 
@@ -581,6 +608,7 @@ local function saveInterface(choices, context, pieces)
         place('minimap', map, map.anchor, {
             size = scaled(map, 'width'),
             shape = MINIMAP_SHAPES[map.shape],
+            clockEnable = not (pieces.info and choices.infoTexts.Clock),
         })
     end
     if pieces.chat then
@@ -730,11 +758,12 @@ end
 
 apply.Save = function(self, pending, context)
     local choices = pending.choices
-    local pieces = {}
+    local pieces, shown = {}, {}
     context.keepAbsent = true
-    for _, group in ipairs({ 'solo', 'party', 'raid' }) do
+    for _, group in ipairs({ 'raid40', 'solo', 'party', 'raid' }) do
         for _, piece in ipairs(layout:Build(choices, context, group)) do
             pieces[piece.id] = piece
+            table.insert(shown, piece)
         end
     end
     context.keepAbsent = nil
@@ -742,6 +771,7 @@ apply.Save = function(self, pending, context)
         saveUnitFrames(choices, context, pieces)
     end
     if context.features.actionBars then
+        layout:PlaceHiddenBars(pieces, shown, context)
         saveActionBars(choices, context, pieces)
     end
     saveCooldowns(pending, context, pieces)

@@ -24,8 +24,9 @@ local CIRCLE_MASK = [[Interface\CharacterFrame\TempPortraitAlphaMask]]
 local ARROW = [[Interface\Minimap\MinimapArrow]]
 local MIN_TEXT_PIXELS = 5
 local WANTED_TEXT_PIXELS = 8
-local SNAP = 14
+local SNAP_PIXELS = 6
 local DRAG_START = 4
+local GUIDE_LEVEL = 100
 local BLACK = { 0, 0, 0, 1 }
 local CLASS_ICON = [[Interface\Icons\ClassIcon_%s]]
 local ENEMY_ICON = [[Interface\Icons\Achievement_Character_Orc_Male]]
@@ -273,6 +274,14 @@ DRAW.unit = function(piece, look, data)
         drawIcons(piece, look, DEBUFF_ICONS, 4, aura, 1, 8,
             width + 2 + (look.portrait and height + layout.PORTRAIT_GAP or 0), (height - aura) / 2)
     end
+    if data.debuffBars then
+        local bar = layout.TARGET_BAR
+        for index = 0, 2 do
+            local y = -data.cover.top + index * (bar + layout.TARGET_BAR_GAP)
+            drawCell(piece, look, 0, y, bar, bar, { icon = DEBUFF_ICONS[index + 1] })
+            drawCell(piece, look, bar, y, width - bar, bar, { fill = { 0.61, 0.25, 0.82, 1 }, value = 0.3 + index * 0.25 })
+        end
+    end
 end
 
 DRAW.party = function(piece, look, data)
@@ -444,16 +453,6 @@ DRAW.auras = function(piece, look, data)
     drawIcons(piece, look, icons, data.count, data.size, data.size == layout.DEFENSIVE and 6 or 4, data.count)
 end
 
-DRAW.auraBars = function(piece, look, data)
-    local height = layout.TARGET_BAR
-    for index = 0, 2 do
-        local y = index * (height + 2)
-        drawCell(piece, look, 0, y, height, height, { icon = DEBUFF_ICONS[index + 1] })
-        drawCell(piece, look, height, y, data.width - height, height,
-            { fill = { 0.61, 0.25, 0.82, 1 }, value = 0.8 - index * 0.25 })
-    end
-end
-
 -- A game window for the Windows step
 DRAW.window = function(piece, look, data)
     local custom = data.custom
@@ -561,6 +560,48 @@ local function placePiece(piece, x, y)
     piece.frame:SetPoint('CENTER', piece.canvas.content, 'CENTER', x / scale, y / scale)
 end
 
+local function halfSize(data)
+    return data.width * data.scale / 2, data.height * data.scale / 2
+end
+
+-- Where the center of the dragged piece lines up with something along one axis. axis: 'x' or 'y'
+local function snapAxis(piece, axis, position, half)
+    local canvas = piece.canvas
+    local best, snapped, line = SNAP_PIXELS / canvas.pixelScale, nil, nil
+    local function try(target, offset)
+        local distance = math.abs(position + offset - target)
+        if distance < best then
+            best, snapped, line = distance, target - offset, target
+        end
+    end
+    try(0, 0)
+    for _, other in pairs(canvas.pieces) do
+        if other ~= piece and other.frame:IsShown() and not other.data.sample then
+            local width, height = halfSize(other.data)
+            local center, size = other[axis], axis == 'x' and width or height
+            try(center, 0)
+            for _, edge in ipairs({ center - size, center + size }) do
+                try(edge, -half)
+                try(edge, half)
+            end
+        end
+    end
+    return snapped or position, line
+end
+
+local function showGuide(guide, axis, line)
+    guide:SetShown(line ~= nil)
+    if line then
+        guide:SetPoint(axis == 'x' and 'TOP' or 'LEFT', axis == 'x' and line or 0, axis == 'x' and 0 or line)
+        guide:SetPoint(axis == 'x' and 'BOTTOM' or 'RIGHT', axis == 'x' and line or 0, axis == 'x' and 0 or line)
+    end
+end
+
+local function hideGuides(canvas)
+    canvas.GuideX:Hide()
+    canvas.GuideY:Hide()
+end
+
 local function updateDrag(piece)
     local canvas, data, drag = piece.canvas, piece.data, piece.drag
     if not IsMouseButtonDown('LeftButton') then
@@ -573,13 +614,17 @@ local function updateDrag(piece)
         return
     end
     drag.moved = true
-    local limitX = math.max(0, (canvas.context.width - data.width * data.scale) / 2)
-    local limitY = math.max(0, (canvas.context.height - data.height * data.scale) / 2)
-    local x = Clamp(drag.x + dx, -limitX, limitX)
-    local y = Clamp(drag.y + dy, -limitY, limitY)
-    local centered = math.abs(x) < SNAP
-    canvas.Guide:SetShown(centered)
-    placePiece(piece, centered and 0 or x, y)
+    local halfW, halfH = halfSize(data)
+    local limitX = math.max(0, canvas.context.width / 2 - halfW)
+    local limitY = math.max(0, canvas.context.height / 2 - halfH)
+    local x, lineX = snapAxis(piece, 'x', drag.x + dx, halfW)
+    local y, lineY = snapAxis(piece, 'y', drag.y + dy, halfH)
+    if IsShiftKeyDown() then
+        x, y, lineX, lineY = drag.x + dx, drag.y + dy, nil, nil
+    end
+    showGuide(canvas.GuideX, 'x', math.abs(x) <= limitX and lineX or nil)
+    showGuide(canvas.GuideY, 'y', math.abs(y) <= limitY and lineY or nil)
+    placePiece(piece, Clamp(x, -limitX, limitX), Clamp(y, -limitY, limitY))
 end
 
 local pieceMethods = {}
@@ -596,7 +641,7 @@ function pieceMethods:StopDrag()
     local drag = self.drag
     self.drag = nil
     self.frame:SetScript('OnUpdate', nil)
-    self.canvas.Guide:Hide()
+    hideGuides(self.canvas)
     if drag and drag.moved then
         self.canvas.onMove(self.id, self.x - self.data.baseX, self.y - self.data.baseY)
     end
@@ -679,8 +724,9 @@ function canvasMethods:Render(pieces, context, look, flash)
     self.content:SetSize(context.width, context.height)
     self.content:SetPoint('CENTER', self, 'CENTER', -(self.focusX or 0) * context.width,
         -(self.focusY or 0) * context.height)
-    if self.Guide then
-        self.Guide:SetWidth(1.5 / scale)
+    if self.interactive then
+        self.GuideX:SetWidth(1.5 / scale)
+        self.GuideY:SetHeight(1.5 / scale)
     end
 
     local seen = {}
@@ -769,12 +815,15 @@ stage.CreateCanvas = function(self, parent, options)
         end)
         model:SetUnit('player')
         canvas.Model = model
-        local guide = content:CreateTexture(nil, 'OVERLAY')
-        guide:SetColorTexture(unpack(EXFrames.Theme.accent))
-        guide:SetPoint('TOP')
-        guide:SetPoint('BOTTOM')
-        guide:Hide()
-        canvas.Guide = guide
+        local guides = CreateFrame('Frame', nil, content)
+        guides:SetAllPoints()
+        guides:SetFrameLevel(content:GetFrameLevel() + GUIDE_LEVEL)
+        for _, key in ipairs({ 'GuideX', 'GuideY' }) do
+            local guide = guides:CreateTexture(nil, 'OVERLAY')
+            guide:SetColorTexture(unpack(EXFrames.Theme.accent))
+            guide:Hide()
+            canvas[key] = guide
+        end
     end
     return canvas
 end

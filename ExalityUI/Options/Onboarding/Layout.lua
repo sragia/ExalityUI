@@ -34,7 +34,11 @@ local METER_GAP = 8
 local CHAT_TABS = 24
 local MENU_HEIGHT = 40
 local BAGS_HEIGHT = 45
+local PIECE_GAP = 6
+local MIN_TRACKER_HEIGHT = 100
 local EMPTY_ICON = [[Interface\Icons\INV_Misc_QuestionMark]]
+-- Blizzard's size of it, with room for the buttons of a zone and an encounter
+local EXTRA_ABILITIES = { width = 250, height = 120, above = 220 }
 local BLIZZARD_BUFFS = { right = 255, top = 10, width = 330, height = 100 }
 
 layout.UNIT_SIZES = UNIT_SIZES
@@ -47,6 +51,7 @@ layout.INFO_WIDTH = INFO_WIDTH
 layout.TARGET_AURA = 25
 layout.CHAT_TABS = CHAT_TABS
 layout.TARGET_BAR = 18
+layout.TARGET_BAR_GAP = 2
 layout.TOT_HEIGHT = 20
 layout.TARGET_CAST_HEIGHT = 18
 layout.CAST_HEIGHT = 24
@@ -276,6 +281,8 @@ layout.Build = function(self, choices, context, group)
             floor = floor + GAP - BUTTON_GAP
         end
     end
+    -- Half the width that the bars take at the bottom of the screen
+    local barsHalf = choices.bars == 'blocks' and math.min(3, rowBars) * (blockWidth + 10) / 2 or barWidth / 2
     if features.actionBars then
         local width, height = gridSize(10, 10, SPECIAL_BUTTON, BUTTON_GAP)
         local both = context.stance and context.petBar
@@ -283,6 +290,9 @@ layout.Build = function(self, choices, context, group)
             { kind = 'buttons', perRow = 10, count = 10, absent = not context.stance })
         add('petBar', both and width / 2 + 5 or 0, floor + height / 2, width, height,
             { kind = 'buttons', perRow = 10, count = 10, absent = not context.petBar })
+        if both then
+            barsHalf = math.max(barsHalf, width + 5)
+        end
         floor = floor + height + GAP
     end
 
@@ -335,8 +345,9 @@ layout.Build = function(self, choices, context, group)
     end
     local onFrameCast = choices.castbar ~= 'center'
     local targetTop = choices.targetBuffs and self.TARGET_AURA + 2 or 0
-    if choices.targetDebuffs == 'bars' then
-        targetTop = targetTop + self.TARGET_BAR * 3 + 6
+    local debuffBars = choices.targetDebuffs == 'bars'
+    if debuffBars then
+        targetTop = targetTop + (self.TARGET_BAR + self.TARGET_BAR_GAP) * 3
     end
     local playerTop = onFrameCast and self.FRAME_CAST_HEIGHT + 2 or 0
     local underPlayer = barInFrame and 16 or 0
@@ -380,12 +391,8 @@ layout.Build = function(self, choices, context, group)
         if units.target then
             add('target', targetX, playerY, frameW, frameH, { kind = 'unit', unit = 'target',
                 buffs = choices.targetBuffs, debuffs = choices.targetDebuffs == 'icons',
-                castbar = true, cover = { top = choices.targetBuffs and self.TARGET_AURA + 2 or 0, bottom = underTarget,
+                debuffBars = debuffBars, castbar = true, cover = { top = targetTop, bottom = underTarget,
                     right = portraitRoom } })
-            if choices.targetDebuffs == 'bars' then
-                add('targetDebuffs', targetX, playerY + frameH / 2 + targetTop - (self.TARGET_BAR * 3 + 4) / 2,
-                    frameW, self.TARGET_BAR * 3 + 4, { kind = 'auraBars' })
-            end
         end
         if units.targettarget then
             add('targettarget', targetX, playerY - frameH / 2 - 2 - self.TOT_HEIGHT / 2, frameW, self.TOT_HEIGHT,
@@ -416,7 +423,7 @@ layout.Build = function(self, choices, context, group)
     local xpWidth = XP_WIDTH
     local strip = (infoPlace == 'top' and INFO_HEIGHT + 4 or 0) + (xpTop and XP_HEIGHT + XP_TEXT * 2 + 2 or 0)
     if strip > 0 then
-        local taken = EDGE + sideBars * (BUTTON + 5) + 16
+        local taken = EDGE + 16
         if choices.playerAuras then
             taken = taken + gridSize(10, 10, self.PLAYER_AURA, 4)
                 + (mapOn and mapTop and mapSize + 16 or 0)
@@ -445,11 +452,13 @@ layout.Build = function(self, choices, context, group)
         add('bar' .. (index + 2), halfW - 4 - BUTTON / 2 - (index - 1) * (BUTTON + 5), menuTop + barWidth / 2 + 6,
             BUTTON, barWidth, { kind = 'buttons', bar = index + 2, perRow = 1, vertical = true })
     end
-    local rightEdge = halfW - EDGE - sideWidth
+    -- The side bars only reach up to about the middle of the screen, what is above them stays at the edge.
+    local edge = halfW - EDGE
+    local rightEdge = edge - sideWidth
 
     local mapX, mapY = 0, 0
     if mapOn then
-        mapX = mapSide > 0 and rightEdge - mapSize / 2 or -halfW + EDGE + mapSize / 2
+        mapX = mapSide > 0 and (mapTop and edge or rightEdge) - mapSize / 2 or -halfW + EDGE + mapSize / 2
         local bottom = mapSide > 0 and menuTop + 4 or -halfH + EDGE
         mapY = mapTop and topEdge - mapSize / 2 or bottom + mapSize / 2
         add('minimap', mapX, mapY, mapSize, mapSize, { kind = 'minimap', shape = choices.minimap, anchor = corner })
@@ -460,7 +469,6 @@ layout.Build = function(self, choices, context, group)
     -- Chat goes above a minimap in the same corner, group frames above both.
     local lowerLeftTop = -halfH + EDGE + (lowerLeft and mapSize + 24 or 0)
     if features.chat then
-        local barsHalf = choices.bars == 'blocks' and math.min(3, rowBars) * (blockWidth + 10) / 2 or barWidth / 2
         local besideFrames = halfW - EDGE + playerX - frameW / 2 - portraitRoom - 10
         local wanted, height = unpack(self.CHAT_SIZES[choices.chatSize])
         local width = lowerLeft and Clamp(besideFrames, math.min(mapSize, 300), 300)
@@ -481,7 +489,6 @@ layout.Build = function(self, choices, context, group)
         local right = lowerRight and rightEdge - mapSize - 16 or rightEdge
         if choices.meters == 'two' then
             -- Next to each other, or on top of each other when the bars leave too little room.
-            local barsHalf = choices.bars == 'blocks' and math.min(3, rowBars) * (blockWidth + 10) / 2 or barWidth / 2
             local width = math.min(230, (right - barsHalf - 16 - METER_GAP) / 2)
             if width >= 150 then
                 add('meter', right - width / 2, menuTop + 82, width, 164, { kind = 'meter', anchor = 'BOTTOMRIGHT' })
@@ -509,7 +516,6 @@ layout.Build = function(self, choices, context, group)
         end
         local x = side > 0 and rightEdge - 130 or -halfW + EDGE + 130
         add('tracker', x, top - 90, 260, 180, { kind = 'tracker', anchor = side > 0 and 'TOPRIGHT' or 'TOPLEFT',
-            maxHeight = math.max(180, top - (side > 0 and menuTop + 190 or -halfH + 230)),
             absent = not features.objectiveTracker })
     end
     if features.xpBar then
@@ -610,14 +616,110 @@ layout.Build = function(self, choices, context, group)
         end
     end
 
+    local tracker
     for _, piece in ipairs(pieces) do
         local moved = choices.moved[piece.id]
         piece.baseX, piece.baseY = piece.x * fit, piece.y * fit
         piece.x = piece.baseX + (moved and moved[1] * fit or 0)
         piece.y = piece.baseY + (moved and moved[2] * fit or 0)
         piece.scale = piece.fixed and 1 or fit * (choices.scaled[piece.id] or 1)
+        tracker = piece.kind == 'tracker' and piece or tracker
+    end
+    if tracker then
+        tracker.maxHeight = self:GetTrackerRoom(pieces, tracker, context)
     end
     return pieces
+end
+
+-- With what a piece shows around its frame, such as a portrait or cast bar
+layout.GetEdges = function(self, piece)
+    local cover, scale = piece.cover or {}, piece.scale
+    return piece.x - (piece.width / 2 + (cover.left or 0)) * scale, piece.x + (piece.width / 2 + (cover.right or 0)) * scale,
+        piece.y - (piece.height / 2 + (cover.bottom or 0)) * scale, piece.y + (piece.height / 2 + (cover.top or 0)) * scale
+end
+
+-- How far down the tracker can grow before it reaches something, in its own units.
+layout.GetTrackerRoom = function(self, pieces, tracker, context)
+    local fit = self:GetFit(context)
+    local left, right, _, top = self:GetEdges(tracker)
+    local floor = -context.height / 2 + EDGE * fit
+    for _, piece in ipairs(pieces) do
+        local otherLeft, otherRight, _, otherTop = self:GetEdges(piece)
+        if piece ~= tracker and otherTop < top and otherLeft < right and otherRight > left then
+            floor = math.max(floor, otherTop + EDGE * fit)
+        end
+    end
+    return math.max(MIN_TRACKER_HEIGHT, (top - floor) / tracker.scale)
+end
+
+-- Rather above or below the wanted spot than beside it, so things in the middle stay there.
+local function nearestFree(obstacles, context, wantedX, wantedY, width, height, step)
+    local limitX, limitY = (context.width - width) / 2, (context.height - height) / 2
+    local bestX, bestY, best = wantedX, wantedY, math.huge
+    for column = math.ceil((-limitX - wantedX) / step), math.floor((limitX - wantedX) / step) do
+        for row = math.ceil((-limitY - wantedY) / step), math.floor((limitY - wantedY) / step) do
+            local distance = column * column * 4 + row * row
+            if distance < best then
+                local x, y = wantedX + column * step, wantedY + row * step
+                local free = true
+                for _, edges in ipairs(obstacles) do
+                    if x - width / 2 < edges[2] and x + width / 2 > edges[1] and y - height / 2 < edges[4]
+                        and y + height / 2 > edges[3] then
+                        free = false
+                        break
+                    end
+                end
+                if free then
+                    bestX, bestY, best = x, y, distance
+                end
+            end
+        end
+    end
+    return bestX, bestY
+end
+
+--- Finds room for the bars that the preview does not show, so none of them covers another when it comes up.
+---@param pieces table<string, table> piece per ID, gets the new ones
+---@param shown table[] pieces of every group size
+layout.PlaceHiddenBars = function(self, pieces, shown, context)
+    local fit = self:GetFit(context)
+    local gap = PIECE_GAP * fit
+    local obstacles = {}
+    local function block(piece)
+        local left, right, bottom, top = self:GetEdges(piece)
+        if piece.maxHeight then
+            bottom = math.min(bottom, top - piece.maxHeight * piece.scale)
+        end
+        table.insert(obstacles, { left - gap, right + gap, bottom - gap, top + gap })
+    end
+    local function isMissing(piece)
+        return piece.absent and (piece.id == 'stance' or piece.id == 'petBar')
+    end
+    for _, piece in ipairs(shown) do
+        if not isMissing(piece) then
+            block(piece)
+        end
+    end
+    local function place(id, x, y, width, height, scale)
+        local piece = pieces[id] or { id = id, kind = 'buttons' }
+        piece.width, piece.height, piece.scale = width, height, scale
+        piece.x, piece.y = nearestFree(obstacles, context, x, y, width * scale, height * scale, 4 * fit)
+        pieces[id] = piece
+        block(piece)
+    end
+    for _, id in ipairs({ 'stance', 'petBar' }) do
+        local piece = pieces[id]
+        if isMissing(piece) then
+            place(id, piece.x, piece.y, piece.width, piece.height, piece.scale)
+        end
+    end
+    -- The buttons of extra abilities come up in the middle of a fight, so they get the best spot.
+    place('extraAbilities', 0, -context.height / 2 + EXTRA_ABILITIES.above * fit, EXTRA_ABILITIES.width,
+        EXTRA_ABILITIES.height, 1)
+    local main = pieces.bar1 or { x = 0, y = -context.height / 2 + 100 * fit, width = 0, scale = fit }
+    local width, height = gridSize(6, 6, BUTTON, BUTTON_GAP)
+    place('vehicleBar', 0, main.y, width, height, fit)
+    place('leaveVehicle', main.x - main.width * main.scale / 2, main.y, BUTTON, BUTTON, fit)
 end
 
 local LABELS
@@ -655,7 +757,6 @@ layout.GetLabel = function(self, id)
         buffs = L['Your Buffs'],
         debuffs = L['Debuffs on You'],
         defensives = L['Defensives'],
-        targetDebuffs = L['Your Debuffs on Target'],
     }
     local bar = id:match('^bar(%d)$')
     return bar and string.format(L['Action Bar %d'], bar) or LABELS[id] or id

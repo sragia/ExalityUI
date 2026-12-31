@@ -48,7 +48,7 @@ test('undo and redo a slider', function()
     Field('sizeWidth'):SetValue('value', before + 40)
     assertEquals(before + 40, PlayerWidth())
     assertTrue(main.undoButton:IsEnabled())
-    assertContains(history:GetUndoText(), 'Player & Group > Player')
+    assertContains(history:GetUndoText(), 'Unit Frames > Player')
     assertContains(history:GetUndoText(), string.format('%d > %d', before + 40, before))
 
     Click(main.undoButton)

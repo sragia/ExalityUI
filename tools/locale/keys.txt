@@ -861,6 +861,7 @@ Leader & Assistant
 Leave Vehicle
 Leave it empty to use the default glow.
 Left
+Left / Right
 Left / Top
 Left to Right
 Legs
@@ -912,7 +913,6 @@ Main and utility
 Main only
 Main, utility and tracked buffs
 Make Shared
-Make your own for any unit, with filters by type, spell or who cast it.
 Makes the whole game interface bigger or smaller.
 Making your own styles
 Manage Styles
@@ -1170,15 +1170,12 @@ Placement
 Play Sound
 Play Sound On Whisper
 Player
-Player & Group
-Player & Group Buffs & Debuffs
-Player & Group Cast Bars
 Player Distance
 Player, target, party, raid and other unit frames.
 Players
 Point at an action button and press the key you want for it.
 Portrait
-Portraits, custom texts, buffs and cast bars are set for each frame on the Player & Group page.
+Portraits, custom texts, buffs and cast bars are set for each frame on the Unit Frames page.
 Position
 Position on Nameplate
 Position on Unit Frame
@@ -1579,7 +1576,7 @@ The aura is drawn over the cooldown. For auras on the player that are in Blizzar
 The bright line at the moving end of a bar.
 The buttons for your spells and items.
 The color changes as health drops, for example from green to red. It replaces Custom Color.
-The color of health bars on Unit Frames. By health turns them red as health drops.
+The color of health bars on player, target and group frames. By health turns them red as health drops.
 The dark clock hand that moves over an icon until the spell is ready again.
 The desaturated icon shown while the aura is not up.
 The frames you turned on appear after a reload.
@@ -1684,6 +1681,8 @@ Undo: %s
 Unfriendly
 Unit
 Unit Frame
+Unit Frame Buffs & Debuffs
+Unit Frame Cast Bars
 Unit Frame Debuff
 Unit Frames
 Unit frames are off, so the game draws your group.
@@ -1694,6 +1693,7 @@ Unknown command: %s
 Unknown or unfinished tag, not saved
 Unlock
 Up
+Up / Down
 Update Every (sec)
 Update Interval
 Usable
@@ -1805,6 +1805,7 @@ XP Bar Fill
 Y Offset
 Yell
 You are at the highest level, where the bar hides. It can show the reputation you watch instead.
+You can make your own
 You can undo this.
 You cannot enter Edit Mode during combat.
 You cannot enter keybind mode during combat.
@@ -1812,7 +1813,6 @@ You cannot finish the setup during combat.
 You cannot open options during combat.
 You cannot open the setup during combat.
 You cannot revert during combat.
-You find these under Buffs & Debuffs
 Your Buffs
 Your Debuffs on Target
 Your action bars stay visible while you are still learning spells.
@@ -1820,9 +1820,11 @@ Your bars in the middle, always in view
 Your buffs and debuffs
 Your cast bar
 Your character
+Your choices
 Your choices are saved when you press Finish, then the UI reloads. Open this setup again any time with /exui setup.
 Your choices go into the profile you already use.
 Your clicks go to the game behind the window.
+Your own buffs, debuffs and defensives are on the Buffs & Debuffs page, those of your target on the Unit Frames page. Add more there, with filters by type, spell or who cast it.
 Zone Text
 Zoom
 Zoom %

@@ -42,9 +42,15 @@ local SCREEN_WIDTH, SCREEN_HEIGHT = 170, 94
 local SPOT_WIDTH, SPOT_HEIGHT = 32, 13
 local SPOT_GAP = 3
 local NUDGE_SIZE = 24
+local NUDGE_GAP = 2
+local NUDGE_STEP = NUDGE_SIZE + NUDGE_GAP
+local SLIDER_GAP = 10
+local SLIDER_HEIGHT = 32
+local MAX_SLIDER_WIDTH = 260
+local DEFAULT_OFFSET_RANGE = 1000
 local COLUMN_GAP = 16
 local TITLE_HEIGHT = 16
-local TEXT_LEFT = STAGE_WIDTH + NUDGE_SIZE * 3 + COLUMN_GAP * 2
+local TEXT_LEFT = STAGE_WIDTH + NUDGE_STEP * 3 - NUDGE_GAP + COLUMN_GAP * 2
 local DEFAULT_SCREEN_MARGIN = 10
 local DISABLED_TOOLTIP_WIDTH = 300
 local SPOT_TOLERANCE = 0.5 -- frames are snapped to pixels
@@ -402,12 +408,25 @@ local function createArea(f, stage, width, height, fillColor)
 end
 
 local function createNudgeButton(f, icon, tooltip)
-    local button = EXFrames:GetFrame('simple-button'):Create(f)
-    button:SetOptionData({ icon = icon, squareSize = NUDGE_SIZE, color = EXFrames.Theme.backgroundLight })
-    button:HookScript('OnEnter', function(self)
+    local theme = EXFrames.Theme
+    local button = CreateFrame('Button', nil, f)
+    button:SetSize(NUDGE_SIZE, NUDGE_SIZE)
+    EXFrames:ApplyPanelChrome(button, { fillColor = theme.backgroundLight, borderColor = theme.border })
+    local texture = button:CreateTexture(nil, 'OVERLAY')
+    texture:SetPoint('CENTER')
+    texture:SetSize(icon.width, icon.height)
+    texture:SetTexture(icon.texture)
+    if icon.texCoord then
+        texture:SetTexCoord(unpack(icon.texCoord))
+    end
+    button:SetScript('OnEnter', function(self)
+        self.PPBorder:SetBorderColor(unpack(theme.accent))
         showTooltip(self, tooltip)
     end)
-    button:HookScript('OnLeave', hideTooltip)
+    button:SetScript('OnLeave', function(self)
+        self.PPBorder:SetBorderColor(unpack(theme.border))
+        hideTooltip(self)
+    end)
     return button
 end
 
@@ -425,7 +444,7 @@ local function createNudge(f, nudge)
         height = 12,
         texCoord = nudge.texCoord,
     }, nudge.tooltip .. '\n' .. L['Hold to keep moving, hold Shift for bigger steps.'])
-    button:SetPoint('CENTER', f.nudgeCenter, 'CENTER', nudge.x * NUDGE_SIZE, nudge.y * NUDGE_SIZE)
+    button:SetPoint('CENTER', f.nudgeCenter, 'CENTER', nudge.x * NUDGE_STEP, nudge.y * NUDGE_STEP)
     local function step()
         f:Nudge(nudge.x, nudge.y)
     end
@@ -444,8 +463,21 @@ local function createNudge(f, nudge)
     return button
 end
 
+local function createSlider(f, axis)
+    local slider = optionsFields:CreateRange()
+    slider:SetParent(f)
+    slider:SetOnChange(function(value)
+        local option = f.optionData
+        local position = option.currentValue()
+        position[axis] = value
+        option.onChange(position)
+        f:Refresh()
+    end)
+    return slider
+end
+
 local function configure(f)
-    f:SetSize(TEXT_LEFT + 200, TITLE_HEIGHT + STAGE_HEIGHT + 2)
+    f:SetSize(TEXT_LEFT + 200, TITLE_HEIGHT + STAGE_HEIGHT + SLIDER_GAP + SLIDER_HEIGHT + 2)
 
     f.Label = createText(f, 10, EXFrames.Theme.text)
     f.Label:SetPoint('TOPLEFT')
@@ -466,7 +498,7 @@ local function configure(f)
 
     f.nudgeCenter = CreateFrame('Frame', nil, f)
     f.nudgeCenter:SetSize(NUDGE_SIZE, NUDGE_SIZE)
-    f.nudgeCenter:SetPoint('CENTER', stage, 'RIGHT', COLUMN_GAP + NUDGE_SIZE * 1.5, 0)
+    f.nudgeCenter:SetPoint('CENTER', stage, 'RIGHT', COLUMN_GAP + NUDGE_STEP + NUDGE_SIZE / 2, 0)
     f.nudges = {}
     for i, nudge in ipairs(nudges) do
         f.nudges[i] = createNudge(f, nudge)
@@ -477,9 +509,16 @@ local function configure(f)
         height = 6,
     }, L['Back to the Spot'])
     f.resetButton:SetPoint('CENTER', f.nudgeCenter)
-    f.resetButton:SetOnClick(function()
+    f.resetButton:SetScript('OnClick', function()
         f:PickSpot(f.point, f.relativePoint)
     end)
+
+    f.sliders = {}
+    for _, axis in ipairs({ 'x', 'y' }) do
+        f.sliders[axis] = createSlider(f, axis)
+    end
+    f.sliders.x:SetPoint('TOPLEFT', stage, 'BOTTOMLEFT', 0, -SLIDER_GAP)
+    f.sliders.y:SetPoint('LEFT', f.sliders.x, 'RIGHT', COLUMN_GAP, 0)
 
     f.Spot = createText(f, 12, EXFrames.Theme.text)
     f.Moved = createText(f, 11, EXFrames.Theme.textMuted)
@@ -501,6 +540,9 @@ local function configure(f)
         local option = self.optionData
         local point, relativePoint, x, y = readPosition(option.parts)
         self.point, self.relativePoint = point, relativePoint
+        for axis, value in pairs({ x = x, y = y }) do
+            self.sliders[axis]:SetState(value)
+        end
         if option.screen then
             self:RefreshScreen(point, relativePoint, x, y)
         else
@@ -593,7 +635,11 @@ local function configure(f)
         self.Spot:SetWidth(textWidth)
         self.Moved:SetWidth(textWidth)
         self.moveButton:SetWidth(math.min(textWidth, math.max(180, self.moveButton.text:GetUnboundedStringWidth() + 32)))
-        for _, panel in ipairs({ stage, self.parentArea, self.screenArea, self.parentArea.marker, self.screenArea.marker }) do
+        local sliderWidth = math.min(MAX_SLIDER_WIDTH, (width - COLUMN_GAP) / 2)
+        self.sliders.x:SetFrameWidth(sliderWidth)
+        self.sliders.y:SetFrameWidth(sliderWidth)
+        for _, panel in ipairs({ stage, self.parentArea, self.screenArea, self.parentArea.marker, self.screenArea.marker,
+            self.resetButton, unpack(self.nudges) }) do
             panel.PPBorder:SetBorderThickness(1)
         end
     end
@@ -623,6 +669,11 @@ local function configure(f)
     f.SetOptionData = function(self, option)
         self.optionData = option
         self.Label:SetText(option.label)
+        for axis, label in pairs({ x = L['Left / Right'], y = L['Up / Down'] }) do
+            local part = option.parts[axis]
+            self.sliders[axis]:SetOptionData({ label = label, min = part.min or -DEFAULT_OFFSET_RANGE,
+                max = part.max or DEFAULT_OFFSET_RANGE, step = part.step })
+        end
         local screen = option.screen
         self.parentArea:SetShown(not screen)
         self.screenArea:SetShown(screen ~= nil)
