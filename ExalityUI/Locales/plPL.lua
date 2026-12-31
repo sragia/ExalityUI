@@ -1741,7 +1741,7 @@ EXUI:RegisterLocale('plPL', {
     ['Portrait'] = 'Portret',
     ['Unit Frame Cast Bars'] = 'Paski rzucania ramek jednostek',
     ['Unit Frame Buffs & Debuffs'] = 'Buffy i debuffy ramek jednostek',
-    ['Removable Debuffs'] = 'Debuffy do usunięcia',
+    ['Dispel Indicator'] = 'Wskaźnik rozproszenia',
     ['Leader & Assistant'] = 'Lider i asystent',
     ['Health text'] = 'Tekst zdrowia',
     ['Power bar'] = 'Pasek zasobu',

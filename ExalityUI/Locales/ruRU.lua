@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Portrait'] = 'Портрет',
     ['Unit Frame Cast Bars'] = 'Полосы заклинаний рамок юнитов',
     ['Unit Frame Buffs & Debuffs'] = 'Баффы и дебаффы рамок юнитов',
-    ['Removable Debuffs'] = 'Снимаемые дебаффы',
+    ['Dispel Indicator'] = 'Индикатор рассеивания',
     ['Leader & Assistant'] = 'Лидер и помощник',
     ['Health text'] = 'Текст здоровья',
     ['Power bar'] = 'Полоса ресурса',

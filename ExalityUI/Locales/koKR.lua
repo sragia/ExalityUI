@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('koKR', {
     ['Portrait'] = '초상화',
     ['Unit Frame Cast Bars'] = '개체창 시전 바',
     ['Unit Frame Buffs & Debuffs'] = '개체창 버프 및 디버프',
-    ['Removable Debuffs'] = '해제 가능한 디버프',
+    ['Dispel Indicator'] = '해제 표시',
     ['Leader & Assistant'] = '공격대장 및 부공격대장',
     ['Health text'] = '생명력 텍스트',
     ['Power bar'] = '자원 바',

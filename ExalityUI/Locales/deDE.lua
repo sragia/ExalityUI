@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('deDE', {
     ['Portrait'] = 'Porträt',
     ['Unit Frame Cast Bars'] = 'Zauberleisten der Einheitenfenster',
     ['Unit Frame Buffs & Debuffs'] = 'Buffs & Debuffs der Einheitenfenster',
-    ['Removable Debuffs'] = 'Entfernbare Debuffs',
+    ['Dispel Indicator'] = 'Bannanzeige',
     ['Leader & Assistant'] = 'Leiter & Assistent',
     ['Health text'] = 'Gesundheitstext',
     ['Power bar'] = 'Kraftleiste',

@@ -1741,7 +1741,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Portrait'] = 'Portrets',
     ['Unit Frame Cast Bars'] = 'Vienību rāmju burvju joslas',
     ['Unit Frame Buffs & Debuffs'] = 'Vienību rāmju bafi un debafi',
-    ['Removable Debuffs'] = 'Noņemami debafi',
+    ['Dispel Indicator'] = 'Noņemšanas indikators',
     ['Leader & Assistant'] = 'Līderis un palīgs',
     ['Health text'] = 'Veselības teksts',
     ['Power bar'] = 'Resursa josla',

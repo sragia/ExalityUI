@@ -1746,7 +1746,7 @@ EXUI:RegisterLocale('ukUA', {
     ['Portrait'] = 'Портрет',
     ['Unit Frame Cast Bars'] = 'Смуги заклинань рамок юнітів',
     ['Unit Frame Buffs & Debuffs'] = 'Бафи та дебафи рамок юнітів',
-    ['Removable Debuffs'] = 'Дебафи, які можна зняти',
+    ['Dispel Indicator'] = 'Індикатор розсіювання',
     ['Leader & Assistant'] = 'Лідер і помічник',
     ['Health text'] = 'Текст здоров\'я',
     ['Power bar'] = 'Смуга ресурсу',
