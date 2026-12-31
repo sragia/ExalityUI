@@ -382,7 +382,11 @@ local function applyItemBorder(button, content)
     holder:SetFrameLevel(button:GetFrameLevel() + 2)
     local color = content.baseBorderColor
     if not styled then
-        local border = EXUI:AddPixelPerfectBorder(holder, content.baseBorderSize, { register = false, layer = 'OVERLAY' })
+        local border = EXUI:AddPixelPerfectBorder(holder, content.baseBorderSize, {
+            register = false,
+            layer = 'OVERLAY',
+            outwardBottom = false,
+        })
         border:SetBorderColor(color.r, color.g, color.b, color.a)
         return
     end

@@ -43,6 +43,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Linked aura conditions now live in the same Rules list as the spell\'s own rules, with the aura states available right in the When dropdown so they can be reordered and combined freely' },
                         { 'Improved', "Auras and spells needed by rules, self-debuff tracking, takeover or Effect Active are now added to Blizzard's Cooldown Manager automatically and prompt for a UI reload to apply" },
                         { 'Fixed',    'Tracked debuffs on yourself showing the icon and timer of another debuff you cast on yourself earlier' },
+                        { 'Fixed',    'Gap of 1px between the icon and the bottom border, visible on buffs and debuffs' },
                     },
                 },
                 {

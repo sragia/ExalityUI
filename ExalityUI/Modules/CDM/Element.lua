@@ -93,7 +93,7 @@ function element:Create(parent)
 
     frame.BorderFrame = CreateFrame('Frame', nil, frame)
     frame.BorderFrame:SetAllPoints()
-    frame.PPBorder = EXUI:AddPixelPerfectBorder(frame.BorderFrame, 1, { register = false, layer = 'OVERLAY' })
+    frame.PPBorder = EXUI:AddPixelPerfectBorder(frame.BorderFrame, 1, { register = false, layer = 'OVERLAY', outwardBottom = false })
 
     frame.RuleOverlays = {}
 
