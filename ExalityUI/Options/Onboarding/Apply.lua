@@ -172,6 +172,16 @@ local function scaleAuras(auras, scale, raidScale)
     end
 end
 
+-- Solid or gradient bars. The gradient goes from the bar's own color to a darker one.
+local function fillValues(choices, ...)
+    local values = {}
+    for _, prefix in ipairs({ ... }) do
+        values[prefix .. 'GradientMode'] = choices.barFill == 'gradient' and 'gradient' or 'none'
+        values[prefix .. 'GradientDirection'] = choices.gradientDirection
+    end
+    return values
+end
+
 local function saveUnitFrames(choices, context, pieces)
     local core = EXUI:GetModule('uf-core')
     local function set(unit, key, value)
@@ -273,6 +283,9 @@ local function saveUnitFrames(choices, context, pieces)
         set('general', 'powerColor' .. powerType, apply:GetPowerColor(powerType))
     end
 
+    for key, value in pairs(fillValues(choices, 'health', 'power')) do
+        set('general', key, value)
+    end
     local dark = choices.healthColor == 'dark'
     set('general', 'useCustomHealthColor', dark)
     set('general', 'useClassColoredBackdrop', dark)
@@ -389,6 +402,7 @@ local function saveCooldowns(pending, context, pieces)
                 placeGroup(group, piece, context, 'TOP')
                 group.barAppearance.width = round(piece.width * piece.scale)
                 group.barAppearance.height = round(22 * piece.scale)
+                Mixin(group.barAppearance, fillValues(pending.choices, 'bar'))
                 group.layout.spacingX, group.layout.spacingY = 4, 4
             else
                 saveIconGroup(group, piece, context, viewer.key == 'buffs' and 'BOTTOM' or 'TOP')
@@ -436,6 +450,7 @@ local function saveResources(choices, context, pieces)
         display.name = core:GetPowerTypeLabel(resourceType)
         display.width = round(piece.width * piece.scale)
         display.height = round(piece.height * piece.scale)
+        Mixin(display, fillValues(choices, 'bar', 'segment'))
         display.anchorPoint, display.relativeAnchorPoint = 'CENTER', 'CENTER'
         display.XOff, display.YOff = layout:GetOffsets(piece, context, 'CENTER')
         return display
@@ -631,7 +646,8 @@ local function saveInterface(choices, context, pieces)
         })
     end
     if tracker and context.features.mythicPlusTimer then
-        place('mythic-plus-timer', tracker, tracker.anchor, { barWidth = scaled(tracker, 'width') })
+        place('mythic-plus-timer', tracker, tracker.anchor,
+            Mixin(fillValues(choices, 'timerBar', 'forcesBar'), { barWidth = scaled(tracker, 'width') }))
     end
     if pieces.xpBar then
         place('xp-bar', pieces.xpBar, pieces.xpBar.anchor, {
@@ -664,6 +680,7 @@ local function saveInterface(choices, context, pieces)
             entry.XOff, entry.YOff = layout:GetOffsets(piece, context, piece.anchor)
             entry.width, entry.height = scaled(piece, 'width'), scaled(piece, 'height')
             entry.barHeight, entry.headerHeight = round(20 * piece.scale), round(22 * piece.scale)
+            Mixin(entry, fillValues(choices, 'bar'))
         end
         local damage
         for id, entry in pairs(db) do
@@ -710,6 +727,9 @@ local function saveNameplates(choices, context)
     core:SetValue('sizeWidth', round(size[1] * fit))
     core:SetValue('sizeHeight', round(size[2] * fit))
     core:SetValue('castbarHeight', round(core:GetValue('castbarHeight') * scale))
+    for key, value in pairs(fillValues(choices, 'health', 'castbar')) do
+        core:SetValue(key, value)
+    end
     local db = core:GetDB()
     scaleTexts(db, scale)
     core:SetDB(db)

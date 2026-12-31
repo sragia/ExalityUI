@@ -53,6 +53,7 @@ EXUI.GetChangelog = function()
                     },
                     changes = {
                         { 'New', 'Ready-made UIs to start with: Clean, Everything in View and Classic Feel. Look at a screenshot or see it with your own character, in a party or in a raid, then use it as it is or adjust it step by step. Healers can put their group in the middle with one switch' },
+                        { 'New', 'Solid or gradient bars in the Look step, with a direction, for unit frames, nameplates, resources, cooldown bars, damage meters and the Mythic+ timer' },
                         { 'New', 'Open it again with /exui setup or the Setup link in options' },
                         { 'New', 'Revert to Blizzard UI in General turns ExalityUI back into the default look' },
                         { 'New', 'Choose the layout, shape, health color, unit and group frame placement, action bars, cooldowns, resources, auras, nameplates, minimap, chat and meters, info bars, extras and windows. Drag or resize anything on the preview, where pieces line up with each other (hold Shift to place them freely), and undo any choice' },

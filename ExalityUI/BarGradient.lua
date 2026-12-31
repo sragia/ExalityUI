@@ -178,6 +178,11 @@ barGradient.SyncMasks = function(self, region)
     end
 end
 
+-- Labels are English, options pages translate them.
+barGradient.GetDirections = function(self)
+    return DIRECTIONS
+end
+
 barGradient.GetPresets = function(self)
     return PRESETS
 end

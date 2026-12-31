@@ -635,6 +635,7 @@ steps.LIST = {
             local style = styles:Get(wizard.pending.style)
             return (style and style.name or L['Square']) .. ', '
                 .. (choices().healthColor == 'dark' and L['Dark'] or L['Class Color'])
+                .. (choices().barFill == 'gradient' and ', ' .. L['Gradient'] or '')
         end,
         build = function(B)
             B:Heading(L['Shape'])
@@ -649,6 +650,25 @@ steps.LIST = {
                 get = function(pending) return pending.choices.healthColor end,
                 set = function(pending, value) pending.choices.healthColor = value end,
             }), nil, { shaped = true })
+            B:Heading(L['Bar Fill'])
+            B:Cards(sampleCards({ { 'solid', L['Solid'] }, { 'gradient', L['Gradient'] } }, {
+                look = 'barFill',
+                get = function(pending) return pending.choices.barFill end,
+                set = function(pending, value) pending.choices.barFill = value end,
+            }), nil, { shaped = true })
+            B:Dropdown(L['Direction'], function()
+                local options = {}
+                for key, direction in pairs(EXUI.barGradient:GetDirections()) do
+                    options[key] = { label = L[direction.label], order = direction.order }
+                end
+                return options
+            end, function(pending)
+                return pending.choices.gradientDirection
+            end, function(pending, value)
+                pending.choices.gradientDirection = value
+            end, function()
+                return choices().barFill == 'gradient'
+            end)
             B:Range({ label = L['Size of everything in %'], min = 80,
                 max = layout:GetMaxSize(GetPhysicalScreenSize()) * 100, step = 5 }, function(pending)
                 return Round(pending.choices.size * 100)

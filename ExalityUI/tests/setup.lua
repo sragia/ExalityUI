@@ -688,3 +688,42 @@ test('the last setup step starts with the profile and the reload options', funct
     page:Hide()
     wizard.window:HideWindow()
 end)
+
+test('gradient bars from the setup reach every bar, solid ones stay plain', function()
+    local plates, meters = EXUI:GetModule('np-core'), EXUI:GetModule('damage-meters')
+    local uf, displays = EXUI:GetModule('uf-core'), EXUI:GetModule('resource-displays-core')
+    for _, fill in ipairs({ 'gradient', 'solid' }) do
+        local mode = fill == 'gradient' and 'gradient' or 'none'
+        data.data.onboardingDone = false
+        StartGuided()
+        wizard:Change(function(pending)
+            pending.choices.barFill = fill
+            pending.choices.gradientDirection = 'VERTICAL'
+        end)
+        wizard:Finish()
+        for _, key in ipairs({ 'health', 'power' }) do
+            assertEquals(mode, uf:GetValueForUnit('general', key .. 'GradientMode'))
+            assertEquals('VERTICAL', uf:GetValueForUnit('general', key .. 'GradientDirection'))
+        end
+        assertEquals(mode, plates:GetValue('healthGradientMode'))
+        assertEquals(mode, plates:GetValue('castbarGradientMode'))
+        local checked = 0
+        for id, entry in pairs(meters:EnsureDB()) do
+            if meters:IsWindowEntry(id, entry) then
+                assertEquals(mode, entry.barGradientMode)
+                checked = checked + 1
+            end
+        end
+        for id, display in pairs(displays:GetDB()) do
+            if displays:IsDisplayEntry(id, display) then
+                assertEquals(mode, display.barGradientMode)
+                assertEquals(mode, display.segmentGradientMode)
+                checked = checked + 1
+            end
+        end
+        assertTrue(checked > 1)
+        if EXUI.IsRetail() then
+            assertEquals(mode, EXUI:GetModule('mythic-plus-timer').Data:GetValue('timerBarGradientMode'))
+        end
+    end
+end)

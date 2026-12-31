@@ -150,7 +150,19 @@ local function setText(piece, look, x, y, width, height, justify, text)
     label:Show()
 end
 
--- x and y are the top left corner inside the piece. spec: back, fill, value, texture, icon, left, center, right
+-- Always as a gradient, so a cell that had one before gets rid of it.
+local function colorFill(cell, look, spec)
+    local fill = spec.fill
+    local from = { r = fill[1], g = fill[2], b = fill[3], a = fill[4] }
+    local to = from
+    if spec.gradient and look.barFill == 'gradient' then
+        to = EXUI.barGradient:DefaultEnd(from)
+    end
+    cell.Fill:SetGradient(EXUI.barGradient:GetTextureGradient(look.gradientDirection, from, to))
+end
+
+-- x and y are the top left corner inside the piece. gradient: the real bar can have one.
+-- spec: back, fill, gradient, value, texture, icon, left, center, right
 local function drawCell(piece, look, x, y, width, height, spec)
     piece.usedCells = piece.usedCells + 1
     local cell = piece.cells[piece.usedCells]
@@ -166,7 +178,7 @@ local function drawCell(piece, look, x, y, width, height, spec)
     cell.Fill:SetShown(spec.fill ~= nil)
     if spec.fill then
         cell.Fill:SetTexture(spec.flat and SOLID or look.texturePath)
-        cell.Fill:SetVertexColor(unpack(spec.fill))
+        colorFill(cell, look, spec)
         cell.Fill:SetWidth(math.max(0.1, width * (spec.value or 1)))
     end
     cell.Icon:SetShown(spec.icon ~= nil)
@@ -220,6 +232,7 @@ local function healthSpec(look, class, value, name)
     local dark = look.healthColor == 'dark'
     return {
         fill = dark and DARK or color,
+        gradient = true,
         back = dark and color or { color[1] * 0.2, color[2] * 0.2, color[3] * 0.2, 1 },
         value = value,
         left = name,
@@ -242,17 +255,18 @@ DRAW.unit = function(piece, look, data)
         end
         drawCell(piece, look, 0, 0, width, height, spec)
     elseif data.unit == 'pet' then
-        drawCell(piece, look, 0, 0, width, height, { fill = { 0.3, 0.7, 0.3, 1 } })
+        drawCell(piece, look, 0, 0, width, height, { fill = { 0.3, 0.7, 0.3, 1 }, gradient = true })
     elseif data.unit == 'focus' then
         drawCell(piece, look, 0, 0, width, height, healthSpec(look, 'PRIEST', 0.7))
     else
         local dark = look.healthColor == 'dark'
         drawCell(piece, look, 0, 0, width, height, { fill = dark and DARK or ENEMY, back = dark and ENEMY or nil,
-            value = 0.64, left = layout:GetLabel('target'), right = healthText(look, 0.64) })
+            gradient = true, value = 0.64, left = layout:GetLabel('target'), right = healthText(look, 0.64) })
     end
     if data.unit == 'player' or data.unit == 'target' then
         if look.powerBar then
-            drawCell(piece, look, 1, height - 7, width - 2, 6, { fill = look.powerColor or MANA, value = 0.8, flat = true })
+            drawCell(piece, look, 1, height - 7, width - 2, 6, { fill = look.powerColor or MANA, gradient = true, value = 0.8,
+                flat = true })
         end
         if look.portrait then
             drawCell(piece, look, data.unit == 'player' and -height - layout.PORTRAIT_GAP or width + layout.PORTRAIT_GAP, 0,
@@ -312,7 +326,8 @@ DRAW.castbar = function(piece, look, data)
 end
 
 DRAW.resource = function(piece, look, data)
-    drawCell(piece, look, 0, 0, data.width, data.height, { fill = look.powerColor or MANA, value = 0.72, center = '72' })
+    drawCell(piece, look, 0, 0, data.width, data.height, { fill = look.powerColor or MANA, gradient = true, value = 0.72,
+        center = '72' })
 end
 
 DRAW.points = function(piece, look, data)
@@ -320,7 +335,7 @@ DRAW.points = function(piece, look, data)
     local width = (data.width - (data.count - 1) * gap) / data.count
     for index = 0, data.count - 1 do
         drawCell(piece, look, index * (width + gap), 0, width, data.height,
-            { fill = index < math.ceil(data.count / 2) and look.pointColor or nil })
+            { fill = index < math.ceil(data.count / 2) and look.pointColor or nil, gradient = true })
     end
 end
 
@@ -332,7 +347,8 @@ DRAW.bars = function(piece, look, data)
     for index, icon in ipairs(data.icons) do
         local y = (index - 1) * 26
         drawCell(piece, look, 0, y, 22, 22, { icon = icon })
-        drawCell(piece, look, 22, y, data.width - 22, 22, { fill = { 0.25, 0.55, 1, 1 }, value = 1 - index * 0.17 })
+        drawCell(piece, look, 22, y, data.width - 22, 22, { fill = { 0.25, 0.55, 1, 1 }, gradient = true,
+            value = 1 - index * 0.17 })
     end
 end
 
@@ -397,7 +413,7 @@ DRAW.meter = function(piece, look, data)
     for index = 1, rows do
         local member = MEMBERS[data.healing and #MEMBERS - index or index]
         drawCell(piece, look, 0, 24 + (index - 1) * height, data.width, height - 1,
-            { fill = classColor(member.class), value = 1.05 - index * 0.13, left = member.name })
+            { fill = classColor(member.class), gradient = true, value = 1.05 - index * 0.13, left = member.name })
     end
 end
 
@@ -437,7 +453,7 @@ DRAW.plates = function(piece, look, data)
     local width, height = data.plateWidth, data.plateHeight
     for index = 1, 2 do
         drawCell(piece, look, (index - 1) * 60, (index - 1) * (height + 14), width, height,
-            { fill = colors[index], value = index == 1 and 0.55 or 0.95, left = L['Enemy'], right = index == 1 and '55%' or '95%' })
+            { fill = colors[index], gradient = true, value = index == 1 and 0.55 or 0.95, left = L['Enemy'], right = index == 1 and '55%' or '95%' })
     end
     local y = 2 * (height + 14)
     local spec = healthSpec(look, 'PRIEST', 1, MEMBERS[1].name)
