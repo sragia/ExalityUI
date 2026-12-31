@@ -310,6 +310,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Turn On Raid'] = 'Включить рейд',
     ['Show Raid'] = 'Показать рейд',
     ['Hide Raid'] = 'Скрыть рейд',
+    ['The frames you turned on appear after a reload.'] = 'Включенные рамки появятся после перезагрузки интерфейса.',
     ['Something Looks Wrong'] = 'Что-то выглядит не так',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Вернитесь к сохраненной настройке или к виду игры. Ничего не удаляется.',
     ['Switch Profile'] = 'Сменить профиль',

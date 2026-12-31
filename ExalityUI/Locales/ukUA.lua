@@ -310,6 +310,7 @@ EXUI:RegisterLocale('ukUA', {
     ['Turn On Raid'] = 'Увімкнути рейд',
     ['Show Raid'] = 'Показати рейд',
     ['Hide Raid'] = 'Сховати рейд',
+    ['The frames you turned on appear after a reload.'] = 'Увімкнені рамки з\'являться після перезавантаження інтерфейсу.',
     ['Something Looks Wrong'] = 'Щось виглядає не так',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Поверніться до збережених налаштувань або вигляду гри. Нічого не видаляється.',
     ['Switch Profile'] = 'Змінити профіль',

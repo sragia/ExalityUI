@@ -310,6 +310,7 @@ EXUI:RegisterLocale('trTR', {
     ['Turn On Raid'] = 'Akını Aç',
     ['Show Raid'] = 'Akını Göster',
     ['Hide Raid'] = 'Akını Gizle',
+    ['The frames you turned on appear after a reload.'] = 'Açtığın çerçeveler yeniden yüklemeden sonra görünür.',
     ['Something Looks Wrong'] = 'Bir şey yanlış görünüyor',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Kayıtlı bir kuruluma veya oyunun kendi görünümüne dön. Hiçbir şey silinmez.',
     ['Switch Profile'] = 'Profil Değiştir',

@@ -33,7 +33,6 @@ local ICONS = [[Interface/Addons/ExalityUI/Assets/Images/Menu/home-icons.png]]
 local ICON_COLUMNS, ICON_ROWS = 4, 3
 local DROPDOWN_ROW_HEIGHT = 40
 local BUTTON_ROW_HEIGHT = 29
-local MIXED = '__mixed'
 
 local function iconCoords(index)
     local column, row = index % ICON_COLUMNS, math.floor(index / ICON_COLUMNS)
@@ -136,15 +135,15 @@ local function shapeField()
             local options = styles:GetDropdownOptions()
             options[styles.NONE].label = L['Square']
             if not styles:GetShared() then
-                options[MIXED] = { label = L['Mixed'], order = 0 }
+                options[styles.MIXED] = { label = L['Mixed'], order = 0 }
             end
             return options
         end,
         currentValue = function()
-            return styles:GetShared() or MIXED
+            return styles:GetShared() or styles.MIXED
         end,
         onChange = function(value)
-            if value == MIXED then
+            if value == styles.MIXED then
                 return
             end
             for _, target in ipairs(styles:GetTargets()) do
@@ -331,6 +330,11 @@ home.NeedsReload = function(self)
     return self.scaleBefore ~= nil and math.abs(self.scaleBefore - uiScale()) > 0.0001
 end
 
+-- Party and raid frames are only made while loading.
+local function groupNeedsReload(unit)
+    return features:IsUnitEnabled(unit) and not EXUI:GetModule('uf-core').headers[unit]
+end
+
 -- Made-up group members, or a way to turn the frames on
 local function groupPreviewButton(unit, texts, headerKey, inSuchGroup)
     local ufCore = EXUI:GetModule('uf-core')
@@ -344,6 +348,20 @@ local function groupPreviewButton(unit, texts, headerKey, inSuchGroup)
                 ufCore:UpdateFrameForUnit(unit)
                 optionsFields:RefreshOptions()
                 reloadDialog:ShowDialog()
+            end,
+        }
+    end
+    if groupNeedsReload(unit) then
+        return {
+            type = 'button',
+            name = unit .. 'Reload',
+            label = 'Reload UI',
+            tooltip = { text = 'The frames you turned on appear after a reload.' },
+            depends = function()
+                return unit == 'party' or not groupNeedsReload('party')
+            end,
+            onClick = function()
+                ReloadUI()
             end,
         }
     end

@@ -114,6 +114,63 @@ test('shape and health color apply everywhere at once', function()
     assertFalse(ufCore:GetValueForUnit('general', 'useSmoothHealthColor'))
 end)
 
+test('a module that mixes styles inside shows as mixed', function()
+    local styles = EXUI:GetModule('styles')
+    local cdmData = EXUI:GetModule('cdm-data')
+    local meters = EXUI:GetModule('damage-meters')
+    local displays = EXUI:GetModule('resource-displays-core')
+    local getNodes, getMeters, getDisplays, isDisplay =
+        cdmData.GetNodes, meters.GetBaseDB, displays.GetDB, displays.IsDisplayEntry
+    local isWindow = meters.IsWindowEntry
+    local a, b = styles:List()[1].id, styles:List()[2].id
+    local nodes, windows, entries = {}, {}, {}
+    cdmData.GetNodes = function() return nodes end
+    meters.GetBaseDB = function() return windows end
+    meters.IsWindowEntry = function() return true end
+    displays.GetDB = function() return entries end
+    displays.IsDisplayEntry = function() return true end
+    local get = {}
+    for _, target in ipairs(styles:GetTargets()) do
+        get[target.id] = target.get
+    end
+
+    for _, id in ipairs({ 'cdm', 'damage-meters', 'resource-displays' }) do
+        assertNil(get[id](), id)
+    end
+    nodes[1] = { iconAppearance = { style = a }, barAppearance = { style = b } }
+    windows[1] = { windowStyle = a, barStyle = b, icon = { style = a } }
+    entries[1], entries[2] = { style = a }, { style = b }
+    for _, id in ipairs({ 'cdm', 'damage-meters', 'resource-displays' }) do
+        assertEquals(styles.MIXED, get[id](), id)
+    end
+    assertNil(styles:GetShared())
+    nodes[1].barAppearance.style = a
+    assertEquals(a, get.cdm())
+
+    cdmData.GetNodes, meters.GetBaseDB, meters.IsWindowEntry = getNodes, getMeters, isWindow
+    displays.GetDB, displays.IsDisplayEntry = getDisplays, isDisplay
+end)
+
+test('module switches do not keep the tooltip of another setting', function()
+    data:SetOptionsMode('simple')
+    for _ = 1, 2 do
+        Open('General')
+        Open('Home')
+        for _, field in ipairs(fields.fields) do
+            if field.toggle then
+                local expected = field.optionData.toggle.tooltip
+                assertEquals(expected ~= nil, field.toggle.isTooltipEnabled == true, field.optionData.name)
+                if expected then
+                    assertEquals(expected.text, field.toggle.Tooltip.text:GetText())
+                end
+            end
+            if field.button and field.status then
+                assertFalse(field.button.isTooltipEnabled == true, field.optionData.name)
+            end
+        end
+    end
+end)
+
 test('the font control keeps texts with another font', function()
     Open()
     local font = Control('look', 'mainFont').value
@@ -152,6 +209,15 @@ test('group frames show without a group, until the window closes', function()
     assertNil(Control('group', 'raidPreview'))
     Control('group', 'raidEnable').optionData.onClick()
     assertTrue(features:IsUnitEnabled('raid'))
+
+    local header = ufCore.headers.raid
+    ufCore.headers.raid = nil
+    fields:RefreshOptions()
+    assertNil(Control('group', 'raidPreview'))
+    assertNotNil(Control('group', 'raidReload'))
+    ufCore.headers.raid = header
+    fields:RefreshOptions()
+    assertNotNil(Control('group', 'raidPreview'))
 end)
 
 test('the page description shows in simple mode only', function()

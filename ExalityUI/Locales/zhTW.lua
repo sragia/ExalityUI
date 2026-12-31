@@ -310,6 +310,7 @@ EXUI:RegisterLocale('zhTW', {
     ['Turn On Raid'] = '開啟團隊',
     ['Show Raid'] = '顯示團隊',
     ['Hide Raid'] = '隱藏團隊',
+    ['The frames you turned on appear after a reload.'] = '開啟的框架會在重新載入後出現。',
     ['Something Looks Wrong'] = '有些地方不對勁',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = '回到已儲存的設定或遊戲原本的外觀。不會刪除任何內容。',
     ['Switch Profile'] = '切換設定檔',

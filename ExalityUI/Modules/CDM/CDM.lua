@@ -98,7 +98,7 @@ function cdm:Init()
             for _, node in pairs(data:GetNodes()) do
                 for _, style in ipairs({ node.iconAppearance.style, node.barAppearance.style }) do
                     if shared and shared ~= style then
-                        return nil
+                        return styles.MIXED
                     end
                     shared = style
                 end

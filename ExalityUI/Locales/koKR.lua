@@ -310,6 +310,7 @@ EXUI:RegisterLocale('koKR', {
     ['Turn On Raid'] = '공격대 켜기',
     ['Show Raid'] = '공격대 표시',
     ['Hide Raid'] = '공격대 숨기기',
+    ['The frames you turned on appear after a reload.'] = '켠 프레임은 UI를 다시 불러온 뒤 나타납니다.',
     ['Something Looks Wrong'] = '무언가 이상해 보여요',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = '저장된 설정이나 게임 기본 모습으로 돌아갑니다. 아무것도 삭제되지 않습니다.',
     ['Switch Profile'] = '프로필 변경',

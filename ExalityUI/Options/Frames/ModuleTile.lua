@@ -6,6 +6,9 @@ local EXFrames = EXUI.EXFrames
 
 local L = EXUI.L
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 -- Field type `module-tile`: a module with what it is, its on/off switch or a status text, and a way to its settings.
 -- toggle is a toggle field (see GetModuleToggle), status a text shown instead. isOff dims the tile.
 ---@class EXUIOptionsModuleTile
@@ -100,6 +103,7 @@ local function ConfigureFrame(tile)
         self.icon:SetTexCoord(unpack(isSprite and spec.inactive or { 0, 1, 0, 1 }))
 
         self.button:SetOptionData({ label = L['Settings'], onClick = option.onClick })
+        optionsFields:CreateOrUpdateTooltip(self.button, nil)
         self.button:SetSize(self.button.text:GetUnboundedStringWidth() + BUTTON_TEXT_PADDING, BUTTON_HEIGHT)
 
         self:ReleaseToggle()
@@ -108,6 +112,8 @@ local function ConfigureFrame(tile)
             toggle:SetWidth(STATE_WIDTH)
             toggle:SetPoint('RIGHT', self.button, 'LEFT', -GAP, 0)
             toggle.onChange = option.toggle.onChange
+            -- Pooled widgets keep the tooltip of the setting that used them before.
+            optionsFields:CreateOrUpdateTooltip(toggle, option.toggle.tooltip)
             self.toggle = toggle
         end
         self.status:SetText(option.status or '')

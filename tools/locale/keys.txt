@@ -1355,6 +1355,7 @@ The buttons you press to use your abilities.
 The chat window, its tabs and its text.
 The color of health bars on Unit Frames. By health turns them red as health drops.
 The desaturated icon shown while the aura is not up.
+The frames you turned on appear after a reload.
 The game's Cooldown Manager has nothing for you yet, so these come from your action bars.
 The glow image must be `512x96`. It uses the style's margins plus the band.
 The list of quests and goals you are following.

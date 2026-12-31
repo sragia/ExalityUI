@@ -310,6 +310,7 @@ EXUI:RegisterLocale('ptBR', {
     ['Turn On Raid'] = 'Ativar raide',
     ['Show Raid'] = 'Mostrar raide',
     ['Hide Raid'] = 'Ocultar raide',
+    ['The frames you turned on appear after a reload.'] = 'Os quadros ativados aparecem após recarregar.',
     ['Something Looks Wrong'] = 'Algo parece errado',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Volte a uma configuração salva ou ao visual do jogo. Nada é apagado.',
     ['Switch Profile'] = 'Trocar perfil',

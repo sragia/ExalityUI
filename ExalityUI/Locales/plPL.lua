@@ -310,6 +310,7 @@ EXUI:RegisterLocale('plPL', {
     ['Turn On Raid'] = 'Włącz rajd',
     ['Show Raid'] = 'Pokaż rajd',
     ['Hide Raid'] = 'Ukryj rajd',
+    ['The frames you turned on appear after a reload.'] = 'Włączone ramki pojawią się po przeładowaniu.',
     ['Something Looks Wrong'] = 'Coś wygląda źle',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Wróć do zapisanych ustawień lub wyglądu gry. Nic nie zostanie usunięte.',
     ['Switch Profile'] = 'Zmień profil',

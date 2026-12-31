@@ -310,6 +310,7 @@ EXUI:RegisterLocale('itIT', {
     ['Turn On Raid'] = 'Attiva incursione',
     ['Show Raid'] = 'Mostra incursione',
     ['Hide Raid'] = 'Nascondi incursione',
+    ['The frames you turned on appear after a reload.'] = 'I riquadri attivati appaiono dopo un ricaricamento.',
     ['Something Looks Wrong'] = 'Qualcosa non va',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Torna a una configurazione salvata o all\'aspetto del gioco. Non viene eliminato nulla.',
     ['Switch Profile'] = 'Cambia profilo',

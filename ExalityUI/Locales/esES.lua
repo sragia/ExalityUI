@@ -310,6 +310,7 @@ EXUI:RegisterLocale('esES', {
     ['Turn On Raid'] = 'Activar banda',
     ['Show Raid'] = 'Mostrar banda',
     ['Hide Raid'] = 'Ocultar banda',
+    ['The frames you turned on appear after a reload.'] = 'Los marcos que has activado aparecen tras recargar.',
     ['Something Looks Wrong'] = 'Algo se ve mal',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Vuelve a una configuración guardada o al aspecto del juego. No se borra nada.',
     ['Switch Profile'] = 'Cambiar perfil',

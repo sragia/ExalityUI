@@ -310,6 +310,7 @@ EXUI:RegisterLocale('deDE', {
     ['Turn On Raid'] = 'Schlachtzug einschalten',
     ['Show Raid'] = 'Schlachtzug zeigen',
     ['Hide Raid'] = 'Schlachtzug ausblenden',
+    ['The frames you turned on appear after a reload.'] = 'Die eingeschalteten Fenster erscheinen nach dem Neuladen.',
     ['Something Looks Wrong'] = 'Etwas sieht falsch aus',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Zurück zu einem gespeicherten Stand oder zum Aussehen des Spiels. Nichts wird gelöscht.',
     ['Switch Profile'] = 'Profil wechseln',

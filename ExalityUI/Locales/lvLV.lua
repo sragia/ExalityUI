@@ -310,6 +310,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Turn On Raid'] = 'Ieslēgt reidu',
     ['Show Raid'] = 'Rādīt reidu',
     ['Hide Raid'] = 'Slēpt reidu',
+    ['The frames you turned on appear after a reload.'] = 'Ieslēgtie rāmji parādīsies pēc pārlādes.',
     ['Something Looks Wrong'] = 'Kaut kas neizskatās pareizi',
     ['Go back to a saved setup, or to the game\'s own look. Nothing gets deleted.'] = 'Atgriezies pie saglabāta iestatījuma vai spēles izskata. Nekas netiek dzēsts.',
     ['Switch Profile'] = 'Mainīt profilu',
