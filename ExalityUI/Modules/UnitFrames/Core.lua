@@ -626,6 +626,24 @@ core.UpdateHeader = function(self, unit)
     end
 end
 
+-- Members of a secure group header go down, or to the right when horizontal.
+local function setMemberFlow(groupHeader, horizontal, spacing)
+    local point = horizontal and 'LEFT' or 'TOP'
+    if (groupHeader:GetAttribute('point') or 'TOP') ~= point then
+        -- The secure code only adds points, so the ones from the other direction would stay.
+        local index = 1
+        local child = groupHeader:GetAttribute('child1')
+        while child do
+            child:ClearAllPoints()
+            index = index + 1
+            child = groupHeader:GetAttribute('child' .. index)
+        end
+        groupHeader:SetAttribute('point', point)
+    end
+    groupHeader:SetAttribute('xOffset', horizontal and spacing or 0)
+    groupHeader:SetAttribute('yOffset', horizontal and 0 or -spacing)
+end
+
 core.UpdatePartyLayout = function(self, header)
     if not header then
         return
@@ -635,10 +653,15 @@ core.UpdatePartyLayout = function(self, header)
     local unitHeight = self:GetValueForUnit('party', 'sizeHeight')
     local spacing = EXUI:ScalePixel(self:GetValueForUnit('party', 'spacing'), header)
     local partyHeader = self:GetPartySecureHeader(header)
-    partyHeader:SetAttribute('yOffset', -spacing)
-    local containerHeight = unitHeight * PARTY_MEMBERS + spacing * math.max(0, PARTY_MEMBERS - 1)
+    local horizontal = self:GetValueForUnit('party', 'growDirection') == 'RIGHT'
+    setMemberFlow(partyHeader, horizontal, spacing)
+    local totalSpacing = spacing * math.max(0, PARTY_MEMBERS - 1)
     -- Size the container (edit overlay target), not the SpawnHeader child.
-    EXUI:SetSize(header, unitWidth, containerHeight)
+    if horizontal then
+        EXUI:SetSize(header, unitWidth * PARTY_MEMBERS + totalSpacing, unitHeight)
+    else
+        EXUI:SetSize(header, unitWidth, unitHeight * PARTY_MEMBERS + totalSpacing)
+    end
 end
 
 core.ApplyEditorGroupLayout = function(self, unit, options)
@@ -716,9 +739,12 @@ core.UpdateRaidContainerSize = function(self, container)
     local unitHeight = self:GetValueForUnit('raid', 'sizeHeight')
     local spacingX = EXUI:ScalePixel(self:GetValueForUnit('raid', 'spacingX'), container)
     local spacingY = EXUI:ScalePixel(self:GetValueForUnit('raid', 'spacingY'), container)
-    local columnCount = #container.groupHeaders
+    local columnCount, rowCount = #container.groupHeaders, RAID_MEMBERS_PER_GROUP
+    if self:GetValueForUnit('raid', 'groupDirection') == 'DOWN' then
+        columnCount, rowCount = rowCount, columnCount
+    end
     local containerWidth = unitWidth * columnCount + spacingX * math.max(0, columnCount - 1)
-    local containerHeight = unitHeight * RAID_MEMBERS_PER_GROUP + spacingY * math.max(0, RAID_MEMBERS_PER_GROUP - 1)
+    local containerHeight = unitHeight * rowCount + spacingY * math.max(0, rowCount - 1)
     EXUI:SetSize(container, containerWidth, containerHeight)
 end
 
@@ -731,9 +757,10 @@ core.UpdateRaidLayout = function(self, container)
     local maxGroups = MAX_GROUPS
     self:UpdateRaidContainerSize(container)
 
-    local groupDirection = self:GetValueForUnit('raid', 'groupDirection') -- LEFT / RIGHT
+    local groupDirection = self:GetValueForUnit('raid', 'groupDirection') -- LEFT / RIGHT / DOWN
+    local rows = groupDirection == 'DOWN'
     for i = 1, #container.groupHeaders do
-        container.groupHeaders[i]:SetAttribute('yOffset', -spacingY)
+        setMemberFlow(container.groupHeaders[i], rows, rows and spacingX or spacingY)
         container.groupHeaders[i]:ClearAllPoints()
     end
     local prev = nil
@@ -759,8 +786,10 @@ self:SetWidth(%d); self:SetHeight(%d);]], unitWidth, unitHeight))
                 groupHeader:SetAttribute('showParty', true)
                 groupHeader:SetAttribute('groupFilter', i)
             end
-            groupHeader:SetAttribute('yOffset', -spacingY)
-            if (prev) then
+            if (rows) then
+                EXUI:SetPoint(groupHeader, 'TOPLEFT', prev or container, prev and 'BOTTOMLEFT' or 'TOPLEFT', 0,
+                    prev and -spacingY or 0)
+            elseif (prev) then
                 EXUI:SetPoint(
                     groupHeader,
                     groupDirection == 'RIGHT' and 'TOPLEFT' or 'TOPRIGHT',

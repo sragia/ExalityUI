@@ -169,6 +169,19 @@ styles.GetTargets = function(self)
     return list
 end
 
+-- The style everything uses, or nil when it differs
+styles.GetShared = function(self)
+    local shared
+    for _, target in ipairs(self:GetTargets()) do
+        local id = target.get()
+        if shared and shared ~= id then
+            return nil
+        end
+        shared = id
+    end
+    return shared
+end
+
 styles.GetDropdownOptions = function(self, includeUseDefault)
     local options = {
         [self.NONE] = { label = 'None', order = 1 },

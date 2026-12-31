@@ -12,6 +12,12 @@ local L = EXUI.L
 ---@class EXUIOnboardingFeatures
 local features = EXUI:GetModule('onboarding-features')
 
+---@class EXUIOnboardingLayout
+local layout = EXUI:GetModule('onboarding-layout')
+
+---@class EXUIOnboardingApply
+local apply = EXUI:GetModule('onboarding-apply')
+
 ---@class EXUIOnboardingPreset
 local preset = EXUI:GetModule('onboarding-preset')
 
@@ -20,6 +26,7 @@ local preset = EXUI:GetModule('onboarding-preset')
 local onboarding = EXUI:GetModule('onboarding')
 
 local SHOW_DELAY = 2
+local EDIT_MODE_DELAY = 3
 local EVENT_ID = 'onboarding'
 local BLIZZARD_PROFILE = 'Blizzard UI'
 
@@ -86,7 +93,22 @@ onboarding.Init = function(self)
     end
     if self:IsPending() then
         self:ScheduleAutoShow()
+    elseif data.data.openEditMode then
+        data.data.openEditMode = nil
+        self:ScheduleEditMode()
     end
+end
+
+-- Right after the guided setup, so its layout can be fine-tuned on the real screen.
+onboarding.ScheduleEditMode = function(self)
+    EXUI:RegisterEventHandler('PLAYER_ENTERING_WORLD', EVENT_ID, function()
+        EXUI:UnregisterEventHandler('PLAYER_ENTERING_WORLD', EVENT_ID)
+        C_Timer.After(EDIT_MODE_DELAY, function()
+            if not InCombatLockdown() then
+                EXUI:GetModule('editor'):EnableEditor()
+            end
+        end)
+    end)
 end
 
 onboarding.IsPending = function(self)
@@ -246,14 +268,29 @@ onboarding.NewPending = function(self, mode)
         features = features:GetStates(),
         units = units,
         optionsMode = data:GetOptionsMode(),
-        cdmImport = false,
     }
     if mode == 'minimal' then
         for id in pairs(pending.features) do
             pending.features[id] = features.CORE[id] == true
         end
         pending.optionsMode = 'advanced'
+        return pending
     end
+    local firstTime = self:IsPending()
+    if firstTime then
+        for id in pairs(pending.features) do
+            pending.features[id] = true
+        end
+    end
+    self:EnsureUnitSelection(pending)
+    pending.choices = layout:NewChoices()
+    if EXUI:GetModule('uf-core'):GetValueForUnit('general', 'useCustomHealthColor') then
+        pending.choices.healthColor = 'dark'
+    end
+    pending.spells = {}
+    pending.style = EXUI:GetModule('styles'):GetShared()
+    pending.saveTo = firstTime and 'current' or 'new'
+    pending.openEditMode = true
     return pending
 end
 
@@ -266,10 +303,6 @@ onboarding.EnsureUnitSelection = function(self, pending)
     for unit in pairs(pending.units) do
         pending.units[unit] = DEFAULT_UNITS[unit] == true
     end
-end
-
-onboarding.CanImportCooldownManager = function(self)
-    return C_CooldownViewer ~= nil and C_CooldownViewer.IsCooldownViewerAvailable() == true
 end
 
 local function applyFeatures(pending)
@@ -287,18 +320,38 @@ local function applyFeatures(pending)
     end
 end
 
--- Minimal turns most modules off, so an existing user's profile is copied first.
+-- An existing user's profile is copied before the setup writes to it.
 onboarding.GetBackupProfileName = function(self, pending)
-    if pending.mode ~= 'minimal' or self:IsPending() then
+    if pending.saveTo == 'new' or self:IsPending() then
         return nil
     end
     return data:GetDuplicateProfileName(string.format(L['%s (before setup)'], data:GetCurrentProfile()))
 end
 
-onboarding.ApplyPending = function(self, pending)
+onboarding.GetNewProfileName = function(self)
+    return data:GetDuplicateProfileName(string.format(L['%s (setup)'], data:GetCurrentProfile()))
+end
+
+local function moveToNewProfile(name)
+    data:CreateProfile(name, true)
+    data:SetCurrentProfile(name)
+    local profiles = EXUI:GetModule('profiles')
+    if profiles:SupportsSpecProfiles() and data:GetSpecProfiles().enabled then
+        local specID = profiles:GetActiveSpec()
+        if specID then
+            data:GetSpecProfiles()[specID] = name
+        end
+    end
+end
+
+-- context: the guided setup's screen and character, see EXUIOnboardingContext
+onboarding.ApplyPending = function(self, pending, context)
     local backupName = self:GetBackupProfileName(pending)
     if backupName then
         data:CreateProfile(backupName, true)
+    end
+    if pending.saveTo == 'new' then
+        moveToNewProfile(self:GetNewProfileName())
     end
     applyFeatures(pending)
     if pending.uiScale then
@@ -321,13 +374,14 @@ onboarding.ApplyPending = function(self, pending)
     if pending.barTexture then
         typography:Apply(typography.KIND_BAR_TEXTURE, pending.barTexture)
     end
-    if pending.cdmImport and self:CanImportCooldownManager() then
-        EXUI:GetModule('cdm-prefill'):CreateGroups(true)
+    if pending.choices then
+        apply:Save(pending, context)
+        data.data.openEditMode = pending.openEditMode or nil
     end
     self:MarkDone()
 end
 
--- Human readable list of what ApplyPending will change.
+-- What the minimal setup will change, one line each.
 onboarding.DescribePending = function(self, pending)
     local lines = {}
     local enabled, disabled = {}, {}
@@ -352,24 +406,8 @@ onboarding.DescribePending = function(self, pending)
         end
         table.insert(lines, string.format(L['Unit frames: %s'], #units > 0 and table.concat(units, ', ') or L['none']))
     end
-    if pending.uiScale then
-        table.insert(lines, string.format(L['UI scale: %.3f'], pending.uiScale))
-    end
     if pending.optionsMode and pending.optionsMode ~= data:GetOptionsMode() then
         table.insert(lines, string.format(L['Options: %s'], pending.optionsMode == 'advanced' and L['Advanced'] or L['Simple']))
-    end
-    if pending.style then
-        local style = EXUI:GetModule('styles'):Get(pending.style)
-        table.insert(lines, string.format(L['Style: %s'], style and style.name or L['None']))
-    end
-    if pending.font then
-        table.insert(lines, string.format(L['Font: %s'], pending.font))
-    end
-    if pending.barTexture then
-        table.insert(lines, string.format(L['Bar texture: %s'], pending.barTexture))
-    end
-    if pending.cdmImport then
-        table.insert(lines, L['Cooldown Manager groups from your Blizzard Cooldown Manager layout'])
     end
     local backupName = self:GetBackupProfileName(pending)
     if backupName then

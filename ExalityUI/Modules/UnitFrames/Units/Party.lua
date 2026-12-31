@@ -47,6 +47,7 @@ party.Init = function(self)
         ['positionXOff'] = -570,
         ['positionYOff'] = 0,
         ['spacing'] = 0,
+        ['growDirection'] = 'DOWN',
         -- Name
         ['nameEnable'] = true,
         ['nameFont'] = 'DMSans',

@@ -28,6 +28,25 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-size-and-position'):GetOptions('party', {
                         {
+                            type = 'dropdown',
+                            label = 'Direction',
+                            name = 'growDirection',
+                            getOptions = function()
+                                return {
+                                    ['DOWN'] = 'Down',
+                                    ['RIGHT'] = 'Right',
+                                }
+                            end,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('party', 'growDirection')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('party', 'growDirection', value)
+                                ufCore:UpdateFrameForUnit('party')
+                            end,
+                            width = 25
+                        },
+                        {
                             type = 'range',
                             label = 'Spacing',
                             name = 'spacing',

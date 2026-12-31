@@ -43,7 +43,7 @@ local ELEMENTS = {
     sizeposition = {
         keys = ToSet({
             'sizeWidth', 'sizeHeight', 'positionAnchorPoint', 'positionRelativePoint', 'positionXOff',
-            'positionYOff', 'spacing', 'spacingX', 'spacingY', 'groupDirection',
+            'positionYOff', 'spacing', 'spacingX', 'spacingY', 'groupDirection', 'growDirection',
             'barOrientation', 'barReverseFill',
         }),
     },

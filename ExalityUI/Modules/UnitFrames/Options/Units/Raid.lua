@@ -35,6 +35,7 @@ core:AddOption({
                                 return {
                                     ['RIGHT'] = 'Right',
                                     ['LEFT'] = 'Left',
+                                    ['DOWN'] = 'Down',
                                 }
                             end,
                             currentValue = function()

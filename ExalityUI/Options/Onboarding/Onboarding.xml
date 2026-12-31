@@ -1,6 +1,10 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Preset.lua"/>
 	<Script file="Features.lua"/>
+	<Script file="Layout.lua"/>
+	<Script file="Apply.lua"/>
+	<Script file="Stage.lua"/>
+	<Script file="Steps.lua"/>
 	<Script file="Onboarding.lua"/>
 	<Script file="Wizard.lua"/>
 </Ui>

@@ -4,8 +4,6 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
-local LSM = LibStub('LibSharedMedia-3.0')
-
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
@@ -14,22 +12,29 @@ local L = EXUI.L
 ---@class EXUIOnboarding
 local onboarding = EXUI:GetModule('onboarding')
 
----@class EXUIOnboardingFeatures
-local features = EXUI:GetModule('onboarding-features')
+---@class EXUIOnboardingApply
+local apply = EXUI:GetModule('onboarding-apply')
+
+---@class EXUIOnboardingStage
+local stage = EXUI:GetModule('onboarding-stage')
+
+---@class EXUIOnboardingLayout
+local layout = EXUI:GetModule('onboarding-layout')
+
+---@class EXUIOnboardingSteps
+local steps = EXUI:GetModule('onboarding-steps')
 
 ---@class EXUIOnboardingPreset
 local preset = EXUI:GetModule('onboarding-preset')
 
----@class EXUIStyles
-local styles = EXUI:GetModule('styles')
-
----@class EXUIStylesTypography
-local typography = EXUI:GetModule('styles-typography')
-
 ---@class EXUIOnboardingWizard
 local wizard = EXUI:GetModule('onboarding-wizard')
 
-local WINDOW_SIZE = { 820, 640 }
+local WINDOW_SIZE = { 1120, 720 }
+local PAGE_WIDTH = 780
+local STAGE_WIDTH = 690
+local TOOLBAR_HEIGHT = 40
+local MAX_HISTORY = 50
 local PAD = 16
 local GAP = 10
 local NAV_HEIGHT = 30
@@ -37,19 +42,16 @@ local CARD_HEIGHT = 66
 local CARD_BUTTON_WIDTH = 150
 local CARD_INSET = GAP + 2
 local BUTTON_TEXT_PAD = 12
-local ROW_HEIGHT = 42
 local DOT_SIZE = 8
 local SLIDE_OFFSET = 40
 local SLIDE_IN_DURATION = 0.22
 local SLIDE_OUT_DURATION = 0.12
-local KEEP = '__keep'
-local PREVIEW_ICON = 136081
-local BORDER_COLOR = { 0.85, 0.85, 0.85, 1 }
 
 wizard.window = nil
 wizard.pages = {}
 wizard.pending = nil
-wizard.steps = {}
+wizard.stepPages = {}
+wizard.history = {}
 wizard.stepIndex = 0
 wizard.pageID = nil
 wizard.finished = false
@@ -137,18 +139,6 @@ local function CreateCard(parent, title, description, buttonLabel, onClick, colo
     return panel
 end
 
-local function CreateToggle(parent, label, description, onChange)
-    local toggle = EXFrames:GetFrame('toggle'):Create({ text = label, secondaryText = description }, parent)
-    toggle.onChange = onChange
-    return toggle
-end
-
-local function SetToggle(toggle, value)
-    toggle.suppressOnChange = true
-    toggle:SetValue('value', value and true or false)
-    toggle.suppressOnChange = false
-end
-
 local function CreateDropdown(parent, label, onChange)
     local dropdown = EXFrames:GetFrame('dropdown'):Create({ label = label, height = 40 }, parent)
     dropdown.onChange = onChange
@@ -162,89 +152,8 @@ local function SetDropdown(dropdown, options, value)
     end
 end
 
-local function MediaOptions(kind)
-    local options = { [KEEP] = { label = L['Keep current'], order = 0 } }
-    local names = {}
-    for _, name in ipairs(LSM:List(kind) or {}) do
-        table.insert(names, name)
-    end
-    table.sort(names)
-    for index, name in ipairs(names) do
-        options[name] = { label = name, order = index }
-    end
-    return options
-end
-
--- A shape sample like the one on the Styles page.
-local function CreateSample(parent, width, height, isIcon)
-    local sample = CreateFrame('Frame', nil, parent)
-    sample:SetSize(width, height)
-    local mask = sample:CreateMaskTexture()
-    mask:SetAllPoints()
-    local border = sample:CreateTexture(nil, 'OVERLAY', nil, 1)
-    border:SetAllPoints()
-    border:SetVertexColor(unpack(BORDER_COLOR))
-    sample.state = { Mask = mask, Border = border, masked = {}, isIcon = isIcon }
-
-    if isIcon then
-        local icon = sample:CreateTexture(nil, 'ARTWORK')
-        icon:SetAllPoints()
-        icon:SetTexture(PREVIEW_ICON)
-        icon:SetTexCoord(EXUI.utils.getTexCoords(1, 1, 10))
-        sample.icon = icon
-        return sample
-    end
-
-    local bar = CreateFrame('StatusBar', nil, sample)
-    bar:SetAllPoints()
-    bar:SetStatusBarTexture(LSM:Fetch('statusbar', 'ExalityUI Status Bar'))
-    bar:SetStatusBarColor(0.8, 0.2, 0.2, 1)
-    bar:SetMinMaxValues(0, 1)
-    bar:SetValue(0.7)
-    local bg = bar:CreateTexture(nil, 'BACKGROUND')
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.12, 0.12, 0.12, 1)
-    bar.bg = bg
-    border:SetParent(bar)
-    sample.bar = bar
-    return sample
-end
-
-local function ApplySampleStyle(sample, styleID)
-    local shape = EXUI:GetModule('uf-element-shape')
-    local enabled = shape:SelectStyle(sample.state, styleID)
-    if sample.bar then
-        shape:SetBarMasked(sample.state, sample.bar, enabled)
-    end
-    shape:SetMasked(sample.state, sample.icon, enabled)
-    sample.state.Border:SetShown(enabled)
-end
-
-local function CurrentSharedStyle()
-    local shared
-    for _, target in ipairs(styles:GetTargets()) do
-        local styleID = target.get()
-        if shared and shared ~= styleID then
-            return nil
-        end
-        shared = styleID
-    end
-    return shared
-end
-
-local function MostUsed(kind)
-    local total, counts = typography:Scan(kind)
-    local best, bestCount = nil, 0
-    for name, count in pairs(counts) do
-        if count > bestCount then
-            best, bestCount = name, count
-        end
-    end
-    return best, total
-end
-
 ------------------------------------------------------------
--- Pages. build(frame) runs once, refresh(frame) on every show, reset() when the step is skipped.
+-- Pages without the preview. build(frame) runs once, refresh(frame) on every show.
 
 local PAGES = {}
 
@@ -271,7 +180,7 @@ PAGES.welcome = {
         card(L['Minimal'],
             L['I\'ll figure it out myself. Keeps skins and fonts, turns everything else off and shows every option.'],
             L['Start Minimal'], function() wizard:StartMode('minimal') end)
-        card(L['Guided Setup'], L['Walk through UI scale, features, styles, fonts and unit frames step by step.'],
+        card(L['Guided Setup'], L['Build your UI step by step. Pick how things look and where they go, and see it on a small screen as you choose.'],
             L['Start Guided'], function() wizard:StartMode('guided') end, EXFrames.Theme.accentDark)
         frame.presetCard = card(L['Exality\'s Preset'], L['The setup Exality plays with, added as a new profile.'],
             L['Apply Preset'], function() onboarding:ApplyPreset() end)
@@ -311,310 +220,6 @@ PAGES.welcome = {
     end,
 }
 
-PAGES.scale = {
-    title = function() return L['UI Scale & Options'] end,
-    build = function(frame)
-        local intro = PageHeader(frame, L['Auto picks the scale where one UI pixel matches one screen pixel, which keeps borders crisp. The scale is applied after the reload at the end.'])
-
-        local presetDropdown = CreateDropdown(frame, L['Scale'], function(value)
-            if value == 'auto' then
-                wizard.pending.uiScale = wizard:GetAutoScale()
-            elseif value == KEEP then
-                wizard.pending.uiScale = nil
-            end
-            PAGES.scale.refresh(frame)
-        end)
-        presetDropdown:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, -24)
-        presetDropdown:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-        frame.presetDropdown = presetDropdown
-
-        local range = EXUI:GetModule('options-fields'):CreateRange()
-        range:SetParent(frame)
-        range:SetOptionData({ label = L['Custom Scale'], min = 0.2, max = 1, step = 0.001 })
-        range:SetOnChange(function(value)
-            wizard.pending.uiScale = tonumber(value)
-            SetDropdown(presetDropdown, frame.presetOptions, 'custom')
-        end)
-        range:SetPoint('BOTTOMLEFT', presetDropdown, 'BOTTOMRIGHT', GAP * 2, 0)
-        range:SetPoint('RIGHT', frame, 'RIGHT')
-        frame.range = range
-
-        local modeDropdown = CreateDropdown(frame, L['Options Detail'], function(value)
-            wizard.pending.optionsMode = value
-        end)
-        modeDropdown:SetPoint('TOPLEFT', presetDropdown, 'BOTTOMLEFT', 0, -30)
-        modeDropdown:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-        SetDropdown(modeDropdown, {
-            simple = { label = L['Simple'], order = 1 },
-            advanced = { label = L['Advanced'], order = 2 },
-        }, 'simple')
-        frame.modeDropdown = modeDropdown
-
-        local modeText = CreateText(frame, 10, EXFrames.Theme.textMuted)
-        modeText:SetPoint('LEFT', modeDropdown, 'RIGHT', GAP * 2, -6)
-        modeText:SetPoint('RIGHT', frame, 'RIGHT')
-        modeText:SetText(L['Simple hides fine tuning like offsets, spacing and frame levels. Advanced shows every option. You can switch any time from the bottom of the options window.'])
-    end,
-    refresh = function(frame)
-        local pending = wizard.pending
-        local current = wizard:GetCurrentScale()
-        local auto = wizard:GetAutoScale()
-        frame.presetOptions = {
-            auto = { label = string.format(L['Auto (pixel perfect, %.3f)'], auto), order = 1 },
-            [KEEP] = { label = string.format(L['Keep current (%.3f)'], current), order = 2 },
-            custom = { label = L['Custom'], order = 3 },
-        }
-        local selected = KEEP
-        if pending.uiScale then
-            selected = math.abs(pending.uiScale - auto) < 0.0005 and 'auto' or 'custom'
-        end
-        SetDropdown(frame.presetDropdown, frame.presetOptions, selected)
-        frame.range:SetState(pending.uiScale or current)
-        SetDropdown(frame.modeDropdown, frame.modeDropdown.options, pending.optionsMode)
-    end,
-    reset = function()
-        wizard.pending.uiScale = nil
-        wizard.pending.optionsMode = data:GetOptionsMode()
-    end,
-}
-
-PAGES.features = {
-    title = function() return L['Features'] end,
-    build = function(frame)
-        local intro = PageHeader(frame, L['Pick what ExalityUI should take care of. Anything left off stays on the Blizzard default. Unit frame details come in a later step.'])
-
-        local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(frame)
-        scroll:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, -GAP)
-        scroll:SetPoint('BOTTOMRIGHT')
-        frame.scroll = scroll
-
-        local child = scroll.child
-        frame.toggles = {}
-        local y = 0
-        for _, category in ipairs(features.CATEGORIES) do
-            local entries = {}
-            for _, entry in ipairs(features:List()) do
-                if entry.category == category then
-                    table.insert(entries, entry)
-                end
-            end
-            if #entries > 0 then
-                local title = CreateText(child, 14, EXFrames.Theme.accentLight)
-                title:SetPoint('TOPLEFT', 0, -y)
-                title:SetText(features:GetCategoryLabel(category))
-                y = y + 26
-                for index, entry in ipairs(entries) do
-                    local toggle = CreateToggle(child, entry.label, entry.description, function(value)
-                        wizard.pending.features[entry.id] = value
-                        if entry.id == 'unitFrames' and value then
-                            onboarding:EnsureUnitSelection(wizard.pending)
-                        end
-                        wizard:UpdateSteps()
-                    end)
-                    local column = (index - 1) % 2
-                    local row = math.floor((index - 1) / 2)
-                    toggle:SetPoint('TOPLEFT', child, 'TOPLEFT', 0, -(y + row * ROW_HEIGHT))
-                    toggle:SetPoint('RIGHT', child, 'CENTER', -GAP, 0)
-                    if column == 1 then
-                        toggle:ClearAllPoints()
-                        toggle:SetPoint('TOPLEFT', child, 'TOP', GAP, -(y + row * ROW_HEIGHT))
-                        toggle:SetPoint('RIGHT', child, 'RIGHT', -GAP, 0)
-                    end
-                    frame.toggles[entry.id] = toggle
-                end
-                y = y + math.ceil(#entries / 2) * ROW_HEIGHT + GAP
-            end
-        end
-        frame.contentHeight = y
-    end,
-    refresh = function(frame)
-        for id, toggle in pairs(frame.toggles) do
-            SetToggle(toggle, wizard.pending.features[id])
-        end
-        frame.scroll:UpdateScrollChild(nil, frame.contentHeight)
-    end,
-    reset = function()
-        wizard.pending.features = features:GetStates()
-    end,
-}
-
-PAGES.styles = {
-    title = function() return L['Styles'] end,
-    build = function(frame)
-        local intro = PageHeader(frame, L['A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.'])
-
-        local dropdown = CreateDropdown(frame, L['Style'], function(value)
-            wizard.pending.style = value ~= KEEP and value or nil
-            PAGES.styles.refresh(frame)
-        end)
-        dropdown:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, -24)
-        dropdown:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-        frame.dropdown = dropdown
-
-        local targetsText = CreateText(frame, 10, EXFrames.Theme.textMuted)
-        targetsText:SetPoint('TOPLEFT', dropdown, 'BOTTOMLEFT', 0, -GAP)
-        targetsText:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-        frame.targetsText = targetsText
-
-        local previewPanel = CreatePanel(frame)
-        previewPanel:SetPoint('TOPLEFT', intro, 'BOTTOM', GAP, -24)
-        previewPanel:SetPoint('RIGHT', frame, 'RIGHT')
-        previewPanel:SetHeight(150)
-        frame.bar = CreateSample(previewPanel, 200, 36)
-        frame.bar:SetPoint('TOP', 0, -30)
-        frame.icon = CreateSample(previewPanel, 44, 44, true)
-        frame.icon:SetPoint('TOP', frame.bar, 'BOTTOM', 0, -24)
-    end,
-    refresh = function(frame)
-        local options = styles:GetDropdownOptions()
-        local shared = CurrentSharedStyle()
-        local keepLabel = L['Keep current']
-        if shared then
-            keepLabel = string.format(L['Keep current (%s)'], options[shared] and options[shared].label or shared)
-        end
-        options[KEEP] = { label = keepLabel, order = 0 }
-        local value = wizard.pending.style or KEEP
-        SetDropdown(frame.dropdown, options, value)
-
-        local labels = {}
-        for _, target in ipairs(styles:GetTargets()) do
-            table.insert(labels, target.label)
-        end
-        frame.targetsText:SetText(string.format(L['Applies to: %s'], table.concat(labels, ', ')))
-
-        local previewID = wizard.pending.style or shared or styles.NONE
-        ApplySampleStyle(frame.bar, previewID)
-        ApplySampleStyle(frame.icon, previewID)
-    end,
-    reset = function()
-        wizard.pending.style = nil
-    end,
-}
-
-PAGES.media = {
-    title = function() return L['Fonts & Bar Textures'] end,
-    build = function(frame)
-        local intro = PageHeader(frame, L['Sets the font and bar texture in every module at once. Shared Media fonts and textures from other addons show up here too.'])
-
-        local fontDropdown = CreateDropdown(frame, L['Font'], function(value)
-            wizard.pending.font = value ~= KEEP and value or nil
-            PAGES.media.refresh(frame)
-        end)
-        fontDropdown:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, -24)
-        fontDropdown:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-        frame.fontDropdown = fontDropdown
-
-        local fontInfo = CreateText(frame, 10, EXFrames.Theme.textMuted)
-        fontInfo:SetPoint('TOPLEFT', fontDropdown, 'BOTTOMLEFT', 0, -6)
-        fontInfo:SetPoint('RIGHT', fontDropdown, 'RIGHT')
-        frame.fontInfo = fontInfo
-
-        local textureDropdown = CreateDropdown(frame, L['Bar Texture'], function(value)
-            wizard.pending.barTexture = value ~= KEEP and value or nil
-            PAGES.media.refresh(frame)
-        end)
-        textureDropdown:SetPoint('TOPLEFT', fontDropdown, 'BOTTOMLEFT', 0, -36)
-        textureDropdown:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-        frame.textureDropdown = textureDropdown
-
-        local textureInfo = CreateText(frame, 10, EXFrames.Theme.textMuted)
-        textureInfo:SetPoint('TOPLEFT', textureDropdown, 'BOTTOMLEFT', 0, -6)
-        textureInfo:SetPoint('RIGHT', textureDropdown, 'RIGHT')
-        frame.textureInfo = textureInfo
-
-        local previewPanel = CreatePanel(frame)
-        previewPanel:SetPoint('TOPLEFT', intro, 'BOTTOM', GAP, -24)
-        previewPanel:SetPoint('RIGHT', frame, 'RIGHT')
-        previewPanel:SetHeight(150)
-
-        local sampleText = previewPanel:CreateFontString(nil, 'OVERLAY')
-        sampleText:SetFont(EXFrames.assets.font.default(), 14, 'OUTLINE')
-        sampleText:SetPoint('TOPLEFT', GAP, -30)
-        sampleText:SetPoint('TOPRIGHT', -GAP, -30)
-        sampleText:SetText(L['The quick brown fox jumps over the lazy dog'])
-        frame.sampleText = sampleText
-
-        local bar = CreateSample(previewPanel, 200, 24)
-        bar:SetPoint('TOP', sampleText, 'BOTTOM', 0, -30)
-        frame.bar = bar
-    end,
-    refresh = function(frame)
-        local pending = wizard.pending
-        SetDropdown(frame.fontDropdown, MediaOptions(typography.KIND_FONT), pending.font or KEEP)
-        SetDropdown(frame.textureDropdown, MediaOptions(typography.KIND_BAR_TEXTURE), pending.barTexture or KEEP)
-
-        local currentFont, fontCount = MostUsed(typography.KIND_FONT)
-        local currentTexture, textureCount = MostUsed(typography.KIND_BAR_TEXTURE)
-        frame.fontInfo:SetText(string.format(L['%d font settings, mostly %s'], fontCount, currentFont or '-'))
-        frame.textureInfo:SetText(string.format(L['%d bar texture settings, mostly %s'], textureCount,
-            currentTexture or '-'))
-
-        local font = LSM:Fetch('font', pending.font or currentFont or 'DMSans', true)
-        frame.sampleText:SetFont(font or EXFrames.assets.font.default(), 14, 'OUTLINE')
-        frame.bar.bar:SetStatusBarTexture(LSM:Fetch('statusbar', pending.barTexture or currentTexture
-            or 'ExalityUI Status Bar'))
-    end,
-    reset = function()
-        wizard.pending.font = nil
-        wizard.pending.barTexture = nil
-    end,
-}
-
-PAGES.unitFrames = {
-    title = function() return L['Unit Frames'] end,
-    build = function(frame)
-        local intro = PageHeader(frame, L['Pick which unit frames ExalityUI should replace. The rest keep the Blizzard frame.'])
-        frame.toggles = {}
-        for index, entry in ipairs(features:GetUnits()) do
-            local toggle = CreateToggle(frame, entry.label, nil, function(value)
-                wizard.pending.units[entry.unit] = value
-            end)
-            local row = math.floor((index - 1) / 2)
-            local offset = -(GAP * 2 + row * ROW_HEIGHT)
-            if (index - 1) % 2 == 0 then
-                toggle:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, offset)
-                toggle:SetPoint('RIGHT', frame, 'CENTER', -GAP, 0)
-            else
-                toggle:SetPoint('TOPLEFT', intro, 'BOTTOM', GAP, offset)
-                toggle:SetPoint('RIGHT', frame, 'RIGHT')
-            end
-            frame.toggles[entry.unit] = toggle
-        end
-    end,
-    refresh = function(frame)
-        for unit, toggle in pairs(frame.toggles) do
-            SetToggle(toggle, wizard.pending.units[unit])
-        end
-    end,
-    reset = function()
-        for _, entry in ipairs(features:GetUnits()) do
-            wizard.pending.units[entry.unit] = features:IsUnitEnabled(entry.unit)
-        end
-        if wizard.pending.features.unitFrames then
-            onboarding:EnsureUnitSelection(wizard.pending)
-        end
-    end,
-}
-
-PAGES.cdm = {
-    title = function() return L['Cooldown Manager'] end,
-    build = function(frame)
-        local intro = PageHeader(frame, L['ExalityUI can build its Cooldown Manager groups from your current Blizzard Cooldown Manager layout for this spec, with the same spells, sizes and positions.'])
-        local toggle = CreateToggle(frame, L['Copy my Cooldown Manager layout'], L['Adds new groups next to any you already have.'], function(value)
-                wizard.pending.cdmImport = value
-            end)
-        toggle:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, -GAP * 2)
-        toggle:SetPoint('RIGHT', frame, 'RIGHT')
-        frame.toggle = toggle
-    end,
-    refresh = function(frame)
-        SetToggle(frame.toggle, wizard.pending.cdmImport)
-    end,
-    reset = function()
-        wizard.pending.cdmImport = false
-    end,
-}
-
 PAGES.finish = {
     title = function() return L['All Set'] end,
     build = function(frame)
@@ -646,7 +251,7 @@ PAGES.finish = {
 }
 
 ------------------------------------------------------------
--- Window and navigation
+-- Preview and choices
 
 wizard.GetCurrentScale = function(self)
     local stored = data:GetData().uiScale
@@ -656,10 +261,178 @@ wizard.GetCurrentScale = function(self)
     return UIParent:GetScale()
 end
 
+-- One UI pixel is one screen pixel, or two on 4K screens where that would be tiny.
 wizard.GetAutoScale = function(self)
     local _, screenHeight = GetPhysicalScreenSize()
-    return 768 / screenHeight
+    return 768 / screenHeight * (screenHeight >= 2160 and 2 or 1)
 end
+
+wizard.UpdateContext = function(self)
+    local pending = self.pending
+    self.context = apply:GetContext(pending, pending.uiScale or self:GetCurrentScale(), self.cooldowns)
+    self.cooldowns = self.context.cooldowns
+end
+
+wizard.GetLook = function(self, override)
+    local pending = self.pending
+    local power = apply:GetPowerColor()
+    local class = RAID_CLASS_COLORS[select(2, UnitClass('player'))]
+    local look = {
+        style = pending.style,
+        healthColor = pending.choices.healthColor,
+        font = pending.font or self.currentFont,
+        texture = pending.barTexture or self.currentTexture,
+        powerColor = { power.r, power.g, power.b, 1 },
+        pointColor = { class.r, class.g, class.b, 1 },
+    }
+    for key, value in pairs(override or {}) do
+        look[key] = value
+    end
+    return stage:BuildLook(look)
+end
+
+-- Every choice goes through here so it can be undone. group: which group the preview should show.
+wizard.Change = function(self, callback, group)
+    table.insert(self.history, CopyTable(self.pending))
+    if #self.history > MAX_HISTORY then
+        table.remove(self.history, 1)
+    end
+    callback(self.pending)
+    self.group = group or self.group
+    self:RefreshGuide(true)
+end
+
+wizard.Undo = function(self)
+    local previous = table.remove(self.history)
+    if previous then
+        self.pending = previous
+        self.cooldowns = nil
+        self:RefreshGuide(true)
+    end
+end
+
+wizard.RefreshStage = function(self, flash)
+    self.canvas:Render(layout:Build(self.pending.choices, self.context, self.group), self.context, self:GetLook(), flash)
+end
+
+wizard.RefreshToolbar = function(self)
+    for group, button in pairs(self.groupButtons) do
+        button:SetOptionData({ label = button.groupLabel, onClick = button.groupClick,
+            color = group == self.group and EXFrames.Theme.accentDark or nil })
+    end
+    local id = self.canvas.selected
+    self.hint:SetShown(id == nil)
+    self.sizeRange:SetShown(id ~= nil)
+    self.resetButton:SetShown(id ~= nil)
+    if id then
+        self.sizeRange:SetOptionData({ label = string.format(L['%s: size in %%'], layout:GetLabel(id)), min = 60,
+            max = 160, step = 5 })
+        self.sizeRange:SetState((self.pending.choices.scaled[id] or 1) * 100)
+        local choices = self.pending.choices
+        SetButtonEnabled(self.resetButton, choices.moved[id] ~= nil or choices.scaled[id] ~= nil)
+    end
+end
+
+wizard.RefreshGuide = function(self, flash)
+    self:UpdateContext()
+    self:RefreshStage(flash)
+    self:RefreshToolbar()
+    self:RefreshStep()
+    SetButtonEnabled(self.undoButton, #self.history > 0)
+end
+
+wizard.RefreshStep = function(self)
+    local page = self.stepPages[self.stepIndex]
+    self.scroll:UpdateScrollChild(nil, page:GetHeight())
+    page:Refresh()
+    self.scroll:UpdateScrollChild(nil, page:GetHeight())
+end
+
+wizard.CreateStage = function(self, parent)
+    local canvas = stage:CreateCanvas(parent, {
+        interactive = true,
+        shaped = true,
+        texts = true,
+        onSelect = function()
+            wizard:RefreshToolbar()
+        end,
+        onMove = function(id, x, y)
+            local fit = layout:GetFit(wizard.context)
+            wizard:Change(function(pending)
+                pending.choices.moved[id] = { x / fit, y / fit }
+            end)
+        end,
+    })
+    canvas:SetPoint('TOPLEFT')
+    self.canvas = canvas
+
+    local toolbar = CreateFrame('Frame', nil, parent)
+    toolbar:SetPoint('TOPLEFT', canvas, 'BOTTOMLEFT', 0, -GAP)
+    toolbar:SetSize(STAGE_WIDTH, TOOLBAR_HEIGHT)
+    self.groupButtons = {}
+    local previous
+    for _, entry in ipairs({ { 'solo', L['Solo'] }, { 'party', L['Party'] }, { 'raid', L['Raid'] } }) do
+        local group = entry[1]
+        local click = function()
+            wizard.group = group
+            wizard:RefreshStage()
+            wizard:RefreshToolbar()
+        end
+        local button = CreateButton(toolbar, entry[2], click, nil, 60)
+        button.groupLabel, button.groupClick = entry[2], click
+        if previous then
+            button:SetPoint('LEFT', previous, 'RIGHT', 4, 0)
+        else
+            button:SetPoint('LEFT')
+        end
+        previous = button
+        self.groupButtons[group] = button
+    end
+    self.hint = CreateText(toolbar, 11, EXFrames.Theme.textMuted)
+    self.hint:SetPoint('LEFT', previous, 'RIGHT', PAD, 0)
+    self.hint:SetPoint('RIGHT')
+    self.hint:SetText(L['Drag anything to move it, click it to resize.'])
+
+    self.resetButton = CreateButton(toolbar, L['Reset'], function()
+        local id = canvas.selected
+        wizard:Change(function(pending)
+            pending.choices.moved[id] = nil
+            pending.choices.scaled[id] = nil
+        end)
+    end, nil, 80)
+    self.resetButton:SetPoint('RIGHT')
+    local range = EXUI:GetModule('options-fields'):CreateRange()
+    range:SetParent(toolbar)
+    range:SetPoint('LEFT', previous, 'RIGHT', PAD, 0)
+    range:SetPoint('RIGHT', self.resetButton, 'LEFT', -PAD, 0)
+    range:SetOnChange(function(value)
+        local id = canvas.selected
+        wizard:Change(function(pending)
+            pending.choices.scaled[id] = tonumber(value) / 100
+        end)
+    end)
+    self.sizeRange = range
+
+    local tip = CreatePanel(parent)
+    tip:SetPoint('TOPLEFT', toolbar, 'BOTTOMLEFT', 0, -GAP)
+    tip:SetWidth(STAGE_WIDTH)
+    self.tipTitle = CreateText(tip, 12, EXFrames.Theme.accentLight)
+    self.tipTitle:SetPoint('TOPLEFT', CARD_INSET, -CARD_INSET)
+    self.tipText = CreateText(tip, 11)
+    self.tipText:SetPoint('TOPLEFT', self.tipTitle, 'BOTTOMLEFT', 0, -6)
+    self.tipText:SetWidth(STAGE_WIDTH - CARD_INSET * 2)
+    self.tip = tip
+end
+
+-- The preview has the shape of the screen, up to the room above the tip.
+wizard.SizeStage = function(self)
+    local width, height = self.context.width, self.context.height
+    local scale = math.min(STAGE_WIDTH / width, 400 / height)
+    self.canvas:SetSize(width * scale, height * scale)
+end
+
+------------------------------------------------------------
+-- Window and navigation
 
 wizard.Create = function(self)
     local window = EXFrames:GetFrame('window-frame'):Create({
@@ -681,6 +454,10 @@ wizard.Create = function(self)
     stepLabel:SetPoint('TOPLEFT')
     local title = CreateText(header, 18, EXFrames.Theme.white)
     title:SetPoint('TOPLEFT', stepLabel, 'BOTTOMLEFT', 0, -4)
+    local progress = CreateFrame('Frame', nil, header)
+    progress:SetPoint('RIGHT')
+    progress:SetSize(1, 24)
+    self.progress = progress
     self.stepLabel = stepLabel
     self.title = title
     self.header = header
@@ -695,8 +472,11 @@ wizard.Create = function(self)
     self.backButton:SetPoint('LEFT')
     self.nextButton = CreateButton(nav, L['Next'], function() wizard:Next() end, EXFrames.Theme.accentDark, 150)
     self.nextButton:SetPoint('RIGHT')
-    self.skipButton = CreateButton(nav, L['Skip Step'], function() wizard:SkipStep() end, nil, 110)
-    self.skipButton:SetPoint('RIGHT', self.nextButton, 'LEFT', -GAP, 0)
+    self.doneButton = CreateButton(nav, L['Finish with these choices'], function() wizard:GoToStep(#steps.LIST, 1) end,
+        nil, 110)
+    self.doneButton:SetPoint('RIGHT', self.nextButton, 'LEFT', -GAP, 0)
+    self.undoButton = CreateButton(nav, L['Undo'], function() wizard:Undo() end, nil, 110)
+    self.undoButton:SetPoint('LEFT', self.backButton, 'RIGHT', GAP, 0)
 
     local body = CreateFrame('Frame', nil, container)
     body:SetPoint('TOPLEFT', header, 'BOTTOMLEFT', 0, -PAD)
@@ -707,11 +487,24 @@ wizard.Create = function(self)
     self.container = container
 end
 
+wizard.CreateGuide = function(self)
+    local guide = CreateFrame('Frame', nil, self.body)
+    guide:SetAllPoints()
+    self.guide = guide
+    self:CreateStage(guide)
+    local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(guide)
+    scroll:SetPoint('TOPLEFT', STAGE_WIDTH + PAD, 0)
+    scroll:SetPoint('BOTTOMRIGHT')
+    self.scroll = scroll
+end
+
 wizard.GetPage = function(self, id)
     local page = self.pages[id]
     if not page then
         page = CreateFrame('Frame', nil, self.body)
-        page:SetAllPoints()
+        page:SetPoint('TOP')
+        page:SetPoint('BOTTOM')
+        page:SetWidth(PAGE_WIDTH)
         PAGES[id].build(page)
         self:CreatePageAnimations(page)
         self.pages[id] = page
@@ -719,66 +512,67 @@ wizard.GetPage = function(self, id)
     return page
 end
 
-wizard.UpdateSteps = function(self)
-    local pending = self.pending
-    if not pending or pending.mode ~= 'guided' then
-        self.steps = { 'finish' }
-    else
-        self.steps = { 'scale', 'features', 'styles', 'media' }
-        if pending.features.unitFrames then
-            table.insert(self.steps, 'unitFrames')
-        end
-        if onboarding:CanImportCooldownManager() then
-            table.insert(self.steps, 'cdm')
-        end
-        table.insert(self.steps, 'finish')
-    end
-    self:UpdateHeader()
-end
-
+-- One clickable mark per step
 wizard.UpdateDots = function(self, count, active)
     for index = #self.dots + 1, count do
-        local dot = self.header:CreateTexture(nil, 'OVERLAY')
-        dot:SetTexture(EXFrames.assets.textures.solidWhite)
-        dot:SetSize(DOT_SIZE, DOT_SIZE)
+        local dot = CreateFrame('Button', nil, self.progress)
+        dot:SetSize(DOT_SIZE + 10, 24)
+        local texture = dot:CreateTexture(nil, 'OVERLAY')
+        texture:SetTexture(EXFrames.assets.textures.solidWhite)
+        texture:SetSize(DOT_SIZE, DOT_SIZE)
+        texture:SetPoint('CENTER')
+        dot.texture = texture
+        dot:SetScript('OnClick', function()
+            if index ~= wizard.stepIndex then
+                wizard:GoToStep(index, index > wizard.stepIndex and 1 or -1)
+            end
+        end)
+        dot:SetScript('OnEnter', function()
+            GameTooltip:SetOwner(dot, 'ANCHOR_BOTTOM')
+            GameTooltip:SetText(steps.LIST[index].label())
+            GameTooltip:Show()
+        end)
+        dot:SetScript('OnLeave', function()
+            GameTooltip:Hide()
+        end)
         self.dots[index] = dot
     end
     for index, dot in ipairs(self.dots) do
-        dot:ClearAllPoints()
         dot:SetShown(index <= count)
         if index <= count then
-            dot:SetPoint('RIGHT', self.header, 'RIGHT', -(count - index) * (DOT_SIZE + 6), 0)
-            local color = EXFrames.Theme.border
+            dot:ClearAllPoints()
+            dot:SetPoint('RIGHT', self.progress, 'RIGHT', -(count - index) * (DOT_SIZE + 10), 0)
+            local color = EXFrames.Theme.gray
             if index == active then
                 color = EXFrames.Theme.accent
             elseif index < active then
                 color = EXFrames.Theme.accentDark
             end
-            dot:SetVertexColor(unpack(color))
+            dot.texture:SetVertexColor(unpack(color))
         end
     end
 end
 
 wizard.UpdateHeader = function(self)
-    if not self.window or not self.pageID then
-        return
-    end
     local onWelcome = self.pageID == 'welcome'
-    self.title:SetText(PAGES[self.pageID].title())
+    local guided = self.pageID == nil
     self.nav:SetShown(not onWelcome)
-    if onWelcome then
-        self.body:SetPoint('BOTTOM', self.container, 'BOTTOM', 0, PAD)
+    self.body:SetPoint('BOTTOM', onWelcome and self.container or self.nav, onWelcome and 'BOTTOM' or 'TOP', 0, PAD)
+    self.undoButton:SetShown(guided)
+    if not guided then
+        self.title:SetText(PAGES[self.pageID].title())
         self.stepLabel:SetText(L['FIRST TIME SETUP'])
         self:UpdateDots(0, 0)
+        self.doneButton:Hide()
+        SetButtonText(self.nextButton, L['Finish & Reload'])
         return
     end
-    self.body:SetPoint('BOTTOM', self.nav, 'TOP', 0, PAD)
-    local count = #self.steps
-    local isFinish = self.pageID == 'finish'
-    self.stepLabel:SetText(string.format(L['STEP %d OF %d'], self.stepIndex, count))
+    local step, count = steps.LIST[self.stepIndex], #steps.LIST
+    self.title:SetText(step.title())
+    self.stepLabel:SetText(string.format(L['STEP %d OF %d'], self.stepIndex, count) .. ': ' .. step.label())
     self:UpdateDots(count, self.stepIndex)
-    self.skipButton:SetShown(not isFinish)
-    SetButtonText(self.nextButton, isFinish and L['Finish & Reload'] or L['Next'])
+    self.doneButton:SetShown(self.stepIndex < count - 1)
+    SetButtonText(self.nextButton, self.stepIndex == count and L['Finish & Reload'] or L['Next'])
 end
 
 local function AddTranslation(group, order, xOff, duration)
@@ -819,72 +613,101 @@ wizard.CreatePageAnimations = function(self, page)
     page.slideOut = slideOut
 end
 
-wizard.ShowPage = function(self, id, direction)
-    local previous = self.pages[self.pageID]
-    for pageID, page in pairs(self.pages) do
-        if pageID ~= id and page:IsShown() then
-            page.slideIn:Stop()
-            if direction and page == previous then
-                page.slideOutMove:SetOffset(-direction * SLIDE_OFFSET, 0)
-                page.slideOut:Play()
-            else
-                page.slideOut:Stop()
-                page:SetAlpha(1)
-                page:Hide()
-            end
+-- Shows one page and slides out the one that was visible.
+wizard.SwitchTo = function(self, page, direction)
+    local previous = self.page
+    if previous and previous ~= page then
+        previous.slideIn:Stop()
+        if direction and previous:IsVisible() then
+            previous.slideOutMove:SetOffset(-direction * SLIDE_OFFSET, 0)
+            previous.slideOut:Play()
+        else
+            previous:Hide()
         end
     end
-    local page = self:GetPage(id)
-    self.pageID = id
+    self.page = page
     page.slideOut:Stop()
     page.slideIn:Stop()
     page:SetAlpha(1)
     page:Show()
-    PAGES[id].refresh(page)
-    self:UpdateHeader()
-    if direction then
+    if direction and previous ~= page then
         page.slideInStart:SetOffset(direction * SLIDE_OFFSET, 0)
         page.slideInMove:SetOffset(-direction * SLIDE_OFFSET, 0)
         page.slideIn:Play()
     end
 end
 
+wizard.ShowPage = function(self, id, direction)
+    self.pageID = id
+    self.stepIndex = 0
+    if self.guide then
+        self.guide:Hide()
+    end
+    local page = self:GetPage(id)
+    self:SwitchTo(page, direction)
+    PAGES[id].refresh(page)
+    self:UpdateHeader()
+end
+
 wizard.GoToStep = function(self, index, direction)
+    if not self.guide then
+        self:CreateGuide()
+    end
+    local page = self.stepPages[index]
+    if not page then
+        page = steps:CreatePage(self.scroll.child, index)
+        self:CreatePageAnimations(page)
+        self.stepPages[index] = page
+    end
+    if not self.guide:IsShown() or self.pageID then
+        self.guide:Show()
+    end
+    self.pageID = nil
     self.stepIndex = index
-    self:ShowPage(self.steps[index], direction)
+    local step = steps.LIST[index]
+    self.group = step.group or 'solo'
+    if step.id == 'layout' and self.pending.choices.layout == 'healer' then
+        self.group = 'party'
+    end
+    self.canvas.selected = nil
+    self:SwitchTo(page, direction)
+    self:UpdateHeader()
+    self:UpdateContext()
+    self:SizeStage()
+    self:RefreshGuide(false)
+    self.scroll:SetVerticalScroll(0)
+    self.tipTitle:SetText(step.tip())
+    self.tipText:SetText(step.tipText())
+    self.tip:SetHeight(CARD_INSET * 2 + 6 + self.tipTitle:GetStringHeight() + self.tipText:GetStringHeight())
 end
 
 wizard.StartMode = function(self, mode)
     self.pending = onboarding:NewPending(mode)
-    self:UpdateSteps()
+    self.history = {}
+    self.cooldowns = nil
+    if mode == 'minimal' then
+        self:ShowPage('finish', 1)
+        return
+    end
+    self.currentFont, self.currentTexture = steps:GetCurrentMedia()
     self:GoToStep(1, 1)
 end
 
 wizard.Next = function(self)
-    if self.pageID == 'finish' then
+    if self.pageID == 'finish' or self.stepIndex == #steps.LIST then
         self:Finish()
         return
     end
-    self:UpdateSteps()
-    self:GoToStep(math.min(self.stepIndex + 1, #self.steps), 1)
+    self:GoToStep(self.stepIndex + 1, 1)
 end
 
 wizard.Back = function(self)
     if self.stepIndex <= 1 then
         self.pending = nil
-        self.stepIndex = 0
         self:ShowPage('welcome', -1)
         return
     end
     self:GoToStep(self.stepIndex - 1, -1)
-end
-
-wizard.SkipStep = function(self)
-    local reset = PAGES[self.pageID].reset
-    if reset then
-        reset()
-    end
-    self:Next()
 end
 
 wizard.Finish = function(self)
@@ -892,7 +715,7 @@ wizard.Finish = function(self)
         EXUI.utils.printOut(L['You cannot finish the setup during combat.'])
         return
     end
-    onboarding:ApplyPending(self.pending)
+    onboarding:ApplyPending(self.pending, self.pending.choices and self.context)
     self.finished = true
     self.window:HideWindow()
     onboarding:Reload()
@@ -924,7 +747,7 @@ wizard.Show = function(self)
     end
     self.finished = false
     self.pending = nil
-    self.stepIndex = 0
+    self.window:SetScale(math.min(1, UIParent:GetWidth() * 0.96 / WINDOW_SIZE[1], UIParent:GetHeight() * 0.96 / WINDOW_SIZE[2]))
     self.window:ShowWindow()
     self:ShowPage('welcome')
 end

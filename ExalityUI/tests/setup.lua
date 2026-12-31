@@ -1,0 +1,402 @@
+local _, EXUI = ...
+
+local layout = EXUI:GetModule('onboarding-layout')
+local onboarding = EXUI:GetModule('onboarding')
+local wizard = EXUI:GetModule('onboarding-wizard')
+local steps = EXUI:GetModule('onboarding-steps')
+local data = EXUI:GetModule('data')
+
+local function Icons(count)
+    local icons = {}
+    for index = 1, count do
+        icons[index] = 136081
+    end
+    return icons
+end
+
+local function Context(width, height)
+    local everything = setmetatable({}, { __index = function() return true end })
+    return {
+        width = width,
+        height = height,
+        features = everything,
+        units = everything,
+        cooldowns = { essential = Icons(8), utility = Icons(7), buffs = Icons(4), bars = Icons(2) },
+        points = 5,
+        stance = true,
+        petBar = false,
+    }
+end
+
+-- Overlap depth of two pieces, 0 when they are apart
+local function Overlap(a, b)
+    local x = (a.width * a.scale + b.width * b.scale) / 2 - math.abs(a.x - b.x)
+    local y = (a.height * a.scale + b.height * b.scale) / 2 - math.abs(a.y - b.y)
+    return math.min(x, y)
+end
+
+local SCREENS = { { 1920, 1080 }, { 1728, 1080 }, { 3440, 1440 }, { 1024, 768 } }
+
+local function EachLayout(wide, callback)
+    for _, preset in pairs(layout.PRESETS) do
+        for _, frames in ipairs({ 'beside', 'below', 'wide', 'corner' }) do
+            for _, bars in ipairs({ 'stack', 'blocks', 'sides' }) do
+                for _, corner in ipairs({ 'TOPRIGHT', 'BOTTOMLEFT' }) do
+                    for _, group in ipairs({ 'left', 'center' }) do
+                        local choices = layout:NewChoices()
+                        for key, value in pairs(preset) do
+                            choices[key] = value
+                        end
+                        choices.frames, choices.bars, choices.corner, choices.group = frames, bars, corner, group
+                        -- A 4:3 screen has no room for frames next to a minimap with the chat on top.
+                        if wide or corner == 'TOPRIGHT' then
+                            callback(choices, string.format('%s %s %s %s %s', preset.layout, frames, bars, corner, group))
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+test('setup layouts stay on screen and do not overlap', function()
+    local problems, checked = {}, 0
+    for _, screen in ipairs(SCREENS) do
+        local context = Context(screen[1], screen[2])
+        EachLayout(screen[1] / screen[2] > 1.5, function(choices, name)
+            for _, group in ipairs({ 'solo', 'party', 'raid' }) do
+                checked = checked + 1
+                local pieces = layout:Build(choices, context, group)
+                for index, a in ipairs(pieces) do
+                    if math.abs(a.x) + a.width * a.scale / 2 > screen[1] / 2 + 1
+                        or math.abs(a.y) + a.height * a.scale / 2 > screen[2] / 2 + 1 then
+                        problems[#problems + 1] = string.format('%dx%d %s %s: %s off screen', screen[1], screen[2], name, group, a.id)
+                    end
+                    for other = index + 1, #pieces do
+                        local b = pieces[other]
+                        if Overlap(a, b) > 3 * a.scale then
+                            problems[#problems + 1] = string.format('%dx%d %s %s: %s / %s %d', screen[1], screen[2], name,
+                                group, a.id, b.id, Overlap(a, b))
+                        end
+                    end
+                end
+            end
+        end)
+    end
+    local list = {}
+    for index = 1, math.min(#problems, 60) do
+        list[index] = problems[math.ceil(index * #problems / math.min(#problems, 60))]
+    end
+    assert(#problems == 0, #problems .. ' of ' .. checked .. '\n' .. table.concat(list, '\n'))
+end)
+
+test('the same layout has the same proportions on every 16:9 screen', function()
+    local small = layout:Build(layout:NewChoices(), Context(1280, 720), 'party')
+    local large = layout:Build(layout:NewChoices(), Context(2560, 1440), 'party')
+    for index, piece in ipairs(small) do
+        assert(math.abs(piece.x * 2 - large[index].x) < 0.01 and math.abs(piece.scale * 2 - large[index].scale) < 0.01, piece.id)
+    end
+end)
+
+local function StartGuided()
+    onboarding.Reload = function() end
+    wizard:Show()
+    wizard:StartMode('guided')
+    Mecha.AdvanceTime(0.5)
+end
+
+local function CountFromSetup(entries)
+    local count = 0
+    for _, entry in pairs(entries) do
+        if type(entry) == 'table' and entry.fromSetup then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+test('every setup step shows and a choice can be undone', function()
+    data.data.onboardingDone = false
+    StartGuided()
+    for index = 1, #steps.LIST do
+        wizard:GoToStep(index, 1)
+        Mecha.AdvanceTime(0.4)
+        assert(wizard.stepPages[index]:GetHeight() > 60, steps.LIST[index].id .. ' is empty')
+    end
+    local before = wizard.pending.choices.minimap
+    wizard:Change(function(pending) pending.choices.minimap = 'circle' end)
+    assert(wizard.pending.choices.minimap == 'circle')
+    wizard:Undo()
+    assert(wizard.pending.choices.minimap == before)
+    wizard.window:HideWindow()
+end)
+
+test('class resource choices follow the specialization', function()
+    local apply = EXUI:GetModule('onboarding-apply')
+    local original = apply.GetClassResource
+    local resourceStep
+    for index, step in ipairs(steps.LIST) do
+        if step.id == 'resources' then
+            resourceStep = index
+        end
+    end
+    data.data.onboardingDone = false
+    StartGuided()
+    local summary = steps.LIST[resourceStep].summary
+    wizard:Change(function(pending) pending.choices.resource = 'points' end)
+    apply.GetClassResource = function() return { resource = 'Chi', count = 5, keys = 'chi' } end
+    local withResource = summary()
+    apply.GetClassResource = function() return nil end
+    local without = summary()
+    apply.GetClassResource = original
+    wizard.window:HideWindow()
+    assert(withResource == 'Bar and class resource' and without == 'Bar only', withResource .. ' ' .. without)
+end)
+
+test('a first setup saves into the current profile and can run again', function()
+    data.data.onboardingDone = false
+    local profile = data:GetCurrentProfile()
+    StartGuided()
+    assert(wizard.pending.saveTo == 'current')
+    wizard:Change(function(pending)
+        pending.choices.frames = 'wide'
+        pending.choices.group = 'center'
+        pending.choices.raid = 'rows'
+        pending.choices.scaled.player = 1.2
+        pending.choices.bars = 'sides'
+    end)
+    local target
+    for _, piece in ipairs(layout:Build(wizard.pending.choices, wizard.context, 'solo')) do
+        if piece.id == 'target' then
+            target = piece
+        end
+    end
+    wizard:Finish()
+    assert(data:GetCurrentProfile() == profile, 'moved to another profile')
+    assert(data.data.onboardingDone and data.data.openEditMode)
+
+    local uf = EXUI:GetModule('uf-core')
+    assert(math.abs(uf:GetValueForUnit('target', 'positionXOff') - target.x) <= 1)
+    assert(uf:GetValueForUnit('player', 'sizeWidth') > uf:GetValueForUnit('target', 'sizeWidth'))
+    assert(uf:GetValueForUnit('party', 'growDirection') == 'RIGHT')
+    assert(uf:GetValueForUnit('raid', 'groupDirection') == 'DOWN')
+    local bars = EXUI:GetModule('action-bars'):GetDB()
+    assert(bars.enable and bars.bars.bar3.enable and not bars.bars.bar4.enable)
+
+    local resources = CountFromSetup(data:GetDataByKey('resource-displays'))
+    local auras = CountFromSetup(EXUI:GetModule('aura-displays'):GetDB().displays)
+    local groups = CountFromSetup(EXUI:GetModule('cdm-data'):GetNodes())
+    local hasClassResource = EXUI:GetModule('onboarding-apply'):GetClassResource() ~= nil
+    assert(resources >= (hasClassResource and 2 or 1) and auras == 3 and groups == 1,
+        resources .. ' ' .. auras .. ' ' .. groups)
+
+    StartGuided()
+    wizard.pending.saveTo = 'current'
+    wizard:Finish()
+    assert(CountFromSetup(data:GetDataByKey('resource-displays')) == resources)
+    assert(CountFromSetup(EXUI:GetModule('aura-displays'):GetDB().displays) == auras)
+    assert(CountFromSetup(EXUI:GetModule('cdm-data'):GetNodes()) == groups)
+    assert(data:HasProfile(profile .. ' (before setup)'), 'no backup')
+end)
+
+test('later setups go to a new profile unless changed', function()
+    data.data.onboardingDone = true
+    local profile = data:GetCurrentProfile()
+    local uf = EXUI:GetModule('uf-core')
+    uf:UpdateValueForUnit('player', 'positionXOff', 123)
+    StartGuided()
+    assert(wizard.pending.saveTo == 'new')
+    local name = onboarding:GetNewProfileName()
+    wizard:Finish()
+    assert(data:GetCurrentProfile() == name and name ~= profile)
+    assert(uf:GetValueForUnit('player', 'positionXOff') ~= 123)
+    data:SetCurrentProfile(profile)
+    assert(uf:GetValueForUnit('player', 'positionXOff') == 123, 'the old profile changed')
+end)
+
+test('the micro menu lands where the preview shows it on a scaled screen', function()
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Change(function(pending)
+        pending.uiScale = 768 / 1440
+        pending.choices.scaled.menu = 1.2
+    end)
+    local menu
+    for _, piece in ipairs(layout:Build(wizard.pending.choices, wizard.context, 'solo')) do
+        if piece.id == 'menu' then
+            menu = piece
+        end
+    end
+    local x, y = layout:GetOffsets(menu, wizard.context, 'BOTTOMRIGHT')
+    wizard:Finish()
+    data:SetDataByKey('uiScale', nil)
+    local config = EXUI:GetModule('action-bars'):GetDB().microMenu
+    assert(config.scale > 1.3)
+    assert(math.abs(config.xOffset * config.scale - x) < 1 and math.abs(config.yOffset * config.scale - y) < 1)
+end)
+
+test('running setup keeps what belongs to other specializations and classes', function()
+    local cdm = EXUI:GetModule('cdm-data')
+    local core = EXUI:GetModule('resource-displays-core')
+    local scope = cdm:BuildScope('character', 99999)
+    local groupID, group = cdm:Create('group')
+    group.scope, group.fromSetup = scope, true
+    local displayID = core:CreateNewDisplay('Mana')
+    local display = core:GetDBByDisplayID(displayID)
+    display.fromSetup, display.hasLoadConditions, display.loadClasses = true, true, { 'Nobody' }
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Finish()
+    assert(not cdm:SupportsSpecScope() or cdm:GetNode(groupID), 'group of another specialization removed')
+    assert(data:GetDataByKey('resource-displays')[displayID], 'display of another class removed')
+end)
+
+test('a class with several resources gets one bar for each', function()
+    local core = EXUI:GetModule('resource-displays-core')
+    local cdm = EXUI:GetModule('cdm-data')
+    local apply = EXUI:GetModule('onboarding-apply')
+    local getResources, getClassSpecs = apply.GetPrimaryResources, cdm.GetClassSpecs
+    apply.GetPrimaryResources = function() return { 'Mana', 'Insanity' } end
+    cdm.GetClassSpecs = function() return { { id = 257, name = 'Holy' }, { id = 258, name = 'Shadow' } } end
+
+    local function Manual(resourceType)
+        local id = core:CreateNewDisplay(resourceType)
+        local display = core:GetDBByDisplayID(id)
+        display.enable, display.hasLoadConditions, display.loadSpecs = true, true, { 'Shadow' }
+        return display.ID
+    end
+    local insanity, fury = Manual('Insanity'), Manual('Fury')
+    data:SetDataByKey('brezzEnabled', false)
+    local ok, problem = pcall(function()
+        for run = 1, 2 do
+            data.data.onboardingDone = false
+            StartGuided()
+            wizard:Change(function(pending)
+                pending.choices.resource = 'bar'
+                pending.features.raidTools = true
+                pending.saveTo = 'current'
+            end)
+            wizard:Finish()
+            local found, count = {}, 0
+            for _, display in pairs(data:GetDataByKey('resource-displays')) do
+                if type(display) == 'table' and display.fromSetup
+                    and not tContains(display.loadClasses, 'Nobody') then
+                    found[display.resourceType] = display
+                    count = count + 1
+                end
+            end
+            assert(count == 2 and found.Mana and found.Insanity, 'run ' .. run .. ': ' .. count .. ' bars')
+            assert(found.Mana.barColor.b ~= found.Insanity.barColor.b or found.Mana.barColor.r ~= found.Insanity.barColor.r)
+        end
+    end)
+    apply.GetPrimaryResources, cdm.GetClassSpecs = getResources, getClassSpecs
+    assert(ok, problem)
+    assert(core:GetDBByDisplayID(insanity).enable == false, 'two Insanity bars in Shadow')
+    assert(core:GetDBByDisplayID(fury).enable, 'an unrelated display went off')
+    assert(data:GetDataByKey('brezzEnabled'))
+end)
+
+test('Blizzard frames are hidden without skins too', function()
+    local skins = EXUI:GetModule('skins')
+    data.data.onboardingDone = false
+    StartGuided()
+    wizard:Change(function(pending) pending.features.skins = false end)
+    wizard:Finish()
+    assert(skins:IsEnabled('BuffFrame') and not skins:IsEnabled('GameTooltip'))
+    local entry = EXUI:GetModule('onboarding-features'):Get('skins')
+    assert(entry.get() == false)
+    entry.set(true)
+    assert(entry.get() == true and skins:IsEnabled('GameTooltip'))
+end)
+
+test('minimal setup still finishes', function()
+    data.data.onboardingDone = false
+    onboarding.Reload = function() end
+    wizard:Show()
+    wizard:StartMode('minimal')
+    Mecha.AdvanceTime(0.5)
+    wizard:Finish()
+    assert(not EXUI:GetModule('action-bars').Data:GetValue('enable'))
+    assert(data:GetDataByKey('skinsEnabled'))
+end)
+
+test('party and raid members can grow to the right', function()
+    local uf = EXUI:GetModule('uf-core')
+    local party, raid = uf.headers.party, uf.headers.raid
+    uf:UpdateValueForUnit('party', 'growDirection', 'RIGHT')
+    uf:UpdateValueForUnit('raid', 'groupDirection', 'DOWN')
+    uf:UpdatePartyLayout(party)
+    uf:UpdateRaidLayout(raid)
+    assert(party:GetWidth() > party:GetHeight())
+    assert(uf:GetPartySecureHeader(party):GetAttribute('point') == 'LEFT')
+    local first, second = raid.groupHeaders[1], raid.groupHeaders[2]
+    local point, relativeTo, relativePoint = second:GetPoint(1)
+    assert(point == 'TOPLEFT' and relativeTo == first and relativePoint == 'BOTTOMLEFT')
+    uf:UpdateValueForUnit('party', 'growDirection', 'DOWN')
+    uf:UpdatePartyLayout(party)
+    assert(uf:GetPartySecureHeader(party):GetAttribute('point') == 'TOP' and party:GetWidth() < party:GetHeight())
+end)
+
+test('cooldowns copied from the Cooldown Manager become placed groups', function()
+    local catalog = EXUI:GetModule('cdm-catalog')
+    local apply = EXUI:GetModule('onboarding-apply')
+    local cdm = EXUI:GetModule('cdm-data')
+    local function Infos(count)
+        local list = {}
+        for index = 1, count do
+            list[index] = { cooldownID = index, flags = 0, isKnown = true }
+        end
+        return list
+    end
+    local lists = { essential = Infos(9), utility = Infos(4), buffs = Infos(2), bars = Infos(2) }
+    catalog.GetViewerLists = function() return lists end
+    catalog.BuildCooldownEntry = function(info)
+        return { name = 'Spell', icon = 136081, source = { type = 'spell', spellID = info.cooldownID } }
+    end
+    catalog.BuildAuraEntry = function(info)
+        return { name = 'Aura', icon = 136081, spellIDs = { info.cooldownID }, unit = 'player', filter = 'HELPFUL' }
+    end
+    apply.GetViewerLists = function() return lists end
+
+    data.data.onboardingDone = false
+    StartGuided()
+    assert(wizard.context.cooldowns.spells == nil)
+    local pieces = {}
+    for _, piece in ipairs(layout:Build(wizard.pending.choices, wizard.context, 'solo')) do
+        pieces[piece.id] = piece
+    end
+    wizard:Finish()
+    local found = {}
+    for id, node in pairs(cdm:GetNodes()) do
+        if node.fromSetup then
+            assert(cdm:GetParentID(node) == nil)
+            found[node.name] = { node = node, items = #cdm:GetChildren(id) }
+        elseif node.kind == 'group' then
+            assert(node.enable == false, 'another group stays on')
+        end
+    end
+    assert(found.Essential.items == 9 and found.Utility.items == 4)
+    assert(found['Tracked Buffs'].items == 2 and found['Tracked Bars'].items == 2)
+    local position = found.Essential.node.position
+    local essential = pieces.essential
+    assert(math.abs(position.YOff - (essential.y + essential.height * essential.scale / 2)) <= 1)
+end)
+
+test('Edit Mode opens once after a guided setup', function()
+    local editor = EXUI:GetModule('editor')
+    data.data.onboardingDone = true
+    data.data.openEditMode = true
+    data.isNewInstall = false
+    local entered
+    local register = EXUI.RegisterEventHandler
+    EXUI.RegisterEventHandler = function(_, event, _, callback)
+        entered = event == 'PLAYER_ENTERING_WORLD' and callback
+    end
+    onboarding:Init()
+    EXUI.RegisterEventHandler = register
+    entered()
+    Mecha.AdvanceTime(4)
+    assert(editor:IsEditorEnabled(), 'not opened')
+    assert(data.data.openEditMode == nil)
+    editor:DisableEditor()
+end)

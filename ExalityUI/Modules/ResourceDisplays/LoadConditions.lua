@@ -34,12 +34,17 @@ function loadConditions:ParseCSVList(text)
     return list
 end
 
+-- The class name loadClasses uses for the player.
+function loadConditions:GetPlayerClassName()
+    local _, classFile = UnitClass('player')
+    return CLASS_FILE_MAP[classFile]
+end
+
 function loadConditions:MatchesClass(loadClasses)
     if not loadClasses or #loadClasses == 0 then
         return true
     end
-    local _, classFile = UnitClass('player')
-    local className = CLASS_FILE_MAP[classFile]
+    local className = self:GetPlayerClassName()
     return className and tContains(loadClasses, className)
 end
 
@@ -47,11 +52,11 @@ function loadConditions:MatchesSpec(loadSpecs)
     if not loadSpecs or #loadSpecs == 0 then
         return true
     end
-    local specIndex = GetSpecialization()
+    local specIndex = C_SpecializationInfo.GetSpecialization()
     if not specIndex then
         return false
     end
-    local _, specName = GetSpecializationInfo(specIndex)
+    local _, specName = C_SpecializationInfo.GetSpecializationInfo(specIndex)
     return specName and tContains(loadSpecs, specName)
 end
 

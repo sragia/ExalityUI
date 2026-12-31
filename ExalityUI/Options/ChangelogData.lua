@@ -47,12 +47,15 @@ EXUI.GetChangelog = function()
                     title = 'First Time Setup',
                     new = true,
                     text = {
-                        'New installs start with a short setup: Minimal, Guided Setup, use an existing profile or skip. The guided setup walks through UI scale, features, style, fonts and bar textures, unit frames and the Cooldown Manager.',
+                        'New installs start with a short setup: Minimal, Guided Setup, use an existing profile or skip. The guided setup builds your UI step by step: pick what goes in the middle, how it looks and what should be on screen, and see every choice on a small preview of your screen.',
                     },
                     changes = {
                         { 'New', 'Open it again with /exui setup or the Setup link in options' },
                         { 'New', 'Revert to Blizzard UI in General turns ExalityUI back into the default look' },
-                        { 'New', 'Steps slide and fade in when moving forward or back' },
+                        { 'New', 'Choose the layout, shape, health color, unit and group frame placement, action bars, cooldowns, resources, auras, minimap, extras and windows. Drag or resize anything on the preview, and undo any choice' },
+                        { 'New', 'The layout follows your screen resolution and UI scale' },
+                        { 'New', 'Save to your current profile or a new one. Edit Mode can open right after the reload for fine-tuning' },
+                        { 'New', 'Unit Frames: party frames can grow to the right and raid groups can be shown as rows' },
                     },
                 },
                 {

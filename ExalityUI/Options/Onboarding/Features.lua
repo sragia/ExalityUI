@@ -90,6 +90,34 @@ local function profileKeyEntry(keys)
     }
 end
 
+-- Entries that are off by default hide Blizzard frames and are not skins.
+local function skinsEntry()
+    local skins = EXUI:GetModule('skins')
+    local function anySkin()
+        for _, entry in ipairs(skins.list) do
+            if entry.defaultEnabled ~= false and skins:IsEnabled(entry.key) then
+                return true
+            end
+        end
+        return false
+    end
+    return {
+        get = anySkin,
+        set = function(value)
+            data:SetDataByKey('skinsEnabled', value)
+            if value and not anySkin() then
+                local db = data:GetDataByKey('skins')
+                for _, entry in ipairs(skins.list) do
+                    if entry.defaultEnabled ~= false then
+                        db[entry.key] = true
+                    end
+                end
+                data:SetDataByKey('skins', db)
+            end
+        end,
+    }
+end
+
 local function define(id, label, description, category, entry)
     entry.id = id
     entry.label = label
@@ -158,8 +186,7 @@ local function buildList()
         define('xpBar', L['Experience Bar'], L['Experience and reputation bar.'], 'Interface', dataKeyEntry('xp-bar', 'enable')),
         define('notifications', L['Notifications'], L['Small alerts used by other features, like low durability.'],
             'Interface', dataKeyEntry('notifications', 'enable')),
-        define('skins', L['Skins'], L['Restyles Blizzard windows to match ExalityUI.'], 'Interface',
-            profileKeyEntry({ 'skinsEnabled' })),
+        define('skins', L['Skins'], L['Restyles Blizzard windows to match ExalityUI.'], 'Interface', skinsEntry()),
         define('replaceFonts', L['Replace Fonts'], L['Uses the ExalityUI font across the game.'], 'Interface',
             profileKeyEntry({ 'replaceFonts' })),
         define('characterFrame', L['Character Frame'], L['Replaces the character window.'], 'Windows',
