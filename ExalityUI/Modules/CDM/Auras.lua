@@ -174,16 +174,35 @@ local function placeInSlot(region, button, rect)
     end
 end
 
-local function applyIcon(button, content)
-    if content.icon == 'none' or (content.isBar and not content.iconRect) then
+-- The first Is Active rule with Icon Color wins, like rules on the item.
+local function ruleIconColor(content)
+    for _, entry in ipairs(content.effects or {}) do
+        if entry.effect.type == 'iconColor' then
+            return entry.effect.color
+        end
+    end
+    return nil
+end
+
+local function applyIcon(button, content, frame)
+    local ruleColor = ruleIconColor(content)
+    local tintOnly = content.icon == 'none'
+    if (tintOnly and not ruleColor) or (content.isBar and not content.iconRect) then
         return
     end
     local rect = content.iconRect
-    local texture = button:CreateTexture(nil, 'ARTWORK')
+    local parent = button
+    if tintOnly then
+        -- Right above the item's own icon, so its swipe, border and texts stay on top.
+        parent = CreateFrame('Frame', nil, button)
+        parent:SetAllPoints()
+        parent:SetFrameLevel(frame:GetFrameLevel() + 1)
+    end
+    local texture = parent:CreateTexture(nil, 'ARTWORK')
     placeInSlot(texture, button, rect)
     texture:SetTexCoord(EXUI.utils.getTexCoords(rect and rect.w or content.width, rect and rect.h or content.height,
         content.zoom))
-    local shape = { Mask = button:CreateMaskTexture(), masked = {}, isIcon = true }
+    local shape = { Mask = parent:CreateMaskTexture(), masked = {}, isIcon = true }
     placeInSlot(shape.Mask, button, rect)
     local shaped = ufShape:SelectStyle(shape, content.style)
     ufShape:SetMasked(shape, texture, shaped)
@@ -192,14 +211,7 @@ local function applyIcon(button, content)
     else
         texture:SetTexture(content.spellTexture)
     end
-    -- The first Is Active rule with Icon Color wins, like rules on the item.
-    local color = content.iconColor
-    for _, entry in ipairs(content.effects or {}) do
-        if entry.effect.type == 'iconColor' then
-            color = entry.effect.color
-            break
-        end
-    end
+    local color = ruleColor or content.iconColor
     texture:SetVertexColor(color.r, color.g, color.b, color.a)
 end
 
@@ -415,7 +427,7 @@ end
 
 -- The slot is locked right after this runs, so anchoring happens here too. Aura Row slots have no anchor;
 -- Blizzard's flow layout places them.
-local function initializeSlot(button, content, anchor)
+local function initializeSlot(button, content, frame, anchor)
     -- Blizzard's aura buttons show a tooltip on hover; ours pass the mouse through.
     button:EnableMouse(false)
     button:SetSize(content.width, content.height)
@@ -424,7 +436,7 @@ local function initializeSlot(button, content, anchor)
     end
     applyBackground(button, content)
     applyDurationBar(button, content)
-    applyIcon(button, content)
+    applyIcon(button, content, frame)
     applySwipe(button, content)
     applyItemBorder(button, content)
     applyEffects(button, content)
@@ -477,7 +489,7 @@ function auras:Sync(frame, anchor, watches)
     local function newContainer(unit)
         local container = CreateFrame('AuraContainer', nil, frame, 'CustomAuraContainerTemplate')
         container:SetAllPoints(anchor)
-        container:SetFrameLevel(frame:GetFrameLevel() + 12)
+        container:SetFrameLevel(frame:GetFrameLevel() + 13)
         container:SetUnit(unit)
         frame.AuraUnits[container] = unit
         table.insert(frame.AuraContainers, container)
@@ -490,7 +502,7 @@ function auras:Sync(frame, anchor, watches)
             sortMethod = newestFirst and AuraContainerSortMethod.AuraInstanceIDOnly or nil,
             sortDirection = newestFirst and AuraContainerSortDirection.Reverse or nil,
             initializeFrame = function(button)
-                initializeSlot(button, content, anchor)
+                initializeSlot(button, content, frame, anchor)
             end,
         })
     end
@@ -666,8 +678,8 @@ function auras:SyncPreview(frame)
             local spellID = watch.spellIDs[1]
             if spellID then
                 local button = createPreviewButton(frame, frame.previewAuraDuration, spellID)
-                button:SetFrameLevel(frame:GetFrameLevel() + 12)
-                initializeSlot(button, watch.content, frame.auraAnchor)
+                button:SetFrameLevel(frame:GetFrameLevel() + 13)
+                initializeSlot(button, watch.content, frame, frame.auraAnchor)
                 table.insert(frame.PreviewSlots, button)
             end
         end
@@ -765,7 +777,7 @@ function auras:SyncFlow(frame, flow)
                 elementHeight = content.height,
             },
             initializeFrame = function(button)
-                initializeSlot(button, content)
+                initializeSlot(button, content, frame)
             end,
         })
         if gated then

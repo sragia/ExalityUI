@@ -536,3 +536,74 @@ test('a spell without charges shows its use count and follows its changes', func
     assertEquals('', afterZero)
     assertEquals('0', noCharges)
 end)
+
+local function LinkedColorItem()
+    local defaults = EXUI:GetModule('cdm-defaults')
+    local itemID, node = data:Create('item')
+    node.source.type = 'spell'
+    node.source.spellID = 853
+    node.linkedAuras = { { id = 'linked', spellIDs = { 101643 }, icon = 'none' } }
+    node.conditions = { {
+        id = 'rule',
+        enable = true,
+        checks = { { key = 'aura', aura = 'linked', state = 'active' } },
+        effects = { { type = 'glow' }, { type = 'iconColor', color = { r = 0, g = 1, b = 0, a = 1 } } },
+    } }
+    defaults:MergeNode(node)
+    return itemID, node
+end
+
+test('a linked buff without an icon recolours the item icon under its swipe', function()
+    Reset()
+    local itemID = LinkedColorItem()
+    cdm:Rebuild()
+    local frame = cdm:GetFrame(itemID)
+    frame:Show()
+    frame.previewing = true
+    frame.previewAuraDuration = C_DurationUtil.CreateDuration()
+    EXUI:GetModule('cdm-auras'):SyncPreview(frame)
+    local tint
+    for _, child in ipairs({ frame.PreviewSlots[1]:GetChildren() }) do
+        if child:GetFrameLevel() == frame:GetFrameLevel() + 1 then
+            tint = child
+        end
+    end
+    assertNotNil(tint)
+    local texture
+    for _, region in ipairs({ tint:GetRegions() }) do
+        texture = region:GetObjectType() == 'Texture' and region or texture
+    end
+    local r, g, b = texture:GetVertexColor()
+    assertEquals('0 1 0', string.format('%d %d %d', r, g, b))
+    assertEquals(frame.Texture:GetTexture(), texture:GetTexture())
+    assertTrue(tint:GetFrameLevel() < frame.Cooldown:GetFrameLevel())
+    assertTrue(frame.Cooldown:GetFrameLevel() < frame.BorderFrame:GetFrameLevel())
+    frame.previewing = false
+    EXUI:GetModule('cdm-auras'):SyncPreview(frame)
+end)
+
+test('linked buff icon colors stay with the bridge where a tinted copy would be wrong', function()
+    Reset()
+    local conditions = EXUI:GetModule('cdm-conditions')
+    local _, node = LinkedColorItem()
+    local rule = node.conditions[1]
+    local function Channel()
+        return conditions:Support(node, rule, 'iconColor')
+    end
+    assertEquals('slot', Channel())
+
+    local other = { enable = true, checks = { { key = 'combat' } }, effects = { { type = 'iconColor', color = { r = 1, g = 0, b = 0, a = 1 } } } }
+    node.conditions = { rule, other }
+    assertEquals('slot', Channel())
+    node.conditions = { other, rule }
+    assertEquals('bridge', Channel())
+    other.enable = false
+    assertEquals('slot', Channel())
+    other.enable = true
+    other.effects = { { type = 'desaturate' } }
+    assertEquals('bridge', Channel())
+
+    node.conditions = { rule }
+    rule.effects[2].color.a = 0.5
+    assertEquals('bridge', Channel())
+end)
