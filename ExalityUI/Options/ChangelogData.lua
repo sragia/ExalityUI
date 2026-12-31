@@ -52,6 +52,7 @@ EXUI.GetChangelog = function()
                         'New installs start with a short setup: Minimal, Guided Setup, use an existing profile or skip. The guided setup builds your UI step by step: pick what goes in the middle, how it looks and what should be on screen, and see every choice on a small preview of your screen.',
                     },
                     changes = {
+                        { 'New', 'Ready-made UIs to start with: Clean, Everything in View and Classic Feel. Look at a screenshot or see it with your own character, in a party or in a raid, then use it as it is or adjust it step by step. Healers can put their group in the middle with one switch' },
                         { 'New', 'Open it again with /exui setup or the Setup link in options' },
                         { 'New', 'Revert to Blizzard UI in General turns ExalityUI back into the default look' },
                         { 'New', 'Choose the layout, shape, health color, unit and group frame placement, action bars, cooldowns, resources, auras, nameplates, minimap, chat and meters, info bars, extras and windows. Drag or resize anything on the preview, and undo any choice' },

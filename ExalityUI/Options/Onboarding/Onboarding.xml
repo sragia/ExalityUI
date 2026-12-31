@@ -2,6 +2,7 @@
 	<Script file="Preset.lua"/>
 	<Script file="Features.lua"/>
 	<Script file="Layout.lua"/>
+	<Script file="Presets.lua"/>
 	<Script file="Apply.lua"/>
 	<Script file="Stage.lua"/>
 	<Script file="Steps.lua"/>
