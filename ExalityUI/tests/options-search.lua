@@ -13,10 +13,20 @@ local function Open(name)
     Mecha.AdvanceTime(0.5)
 end
 
+-- The index is read a few milliseconds per frame, so a busy machine needs more frames.
+local function WaitForResults()
+    Mecha.AdvanceTime(1)
+    for _ = 1, 100 do
+        if search:IsReady() then break end
+        Mecha.AdvanceTime(0.2)
+    end
+    Mecha.AdvanceTime(0.2)
+end
+
 local function Search(text)
     panel:Focus()
     panel.box:SetText(text)
-    Mecha.AdvanceTime(1)
+    WaitForResults()
     return panel.found
 end
 
@@ -131,7 +141,7 @@ test('switching advanced options during a search reads the pages again', functio
     local entry = Search('container title')[1].entry
     assertEquals('field', entry.kind)
     main.modeToggle:Toggle()
-    Mecha.AdvanceTime(1)
+    WaitForResults()
     assertEquals('advanced', data:GetOptionsMode())
     entry = panel.found[1].entry
     assertEquals('place', entry.kind)
