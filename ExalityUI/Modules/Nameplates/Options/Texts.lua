@@ -1,8 +1,6 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
-local L = EXUI.L
-
 ---@class EXUINameplatesOptionsHelpers
 local helpers = EXUI:GetModule('np-options-helpers')
 
@@ -15,47 +13,25 @@ local npCore = EXUI:GetModule('np-core')
 ---@class EXUINameplatesOptionsTexts
 local texts = EXUI:GetModule('np-options-texts')
 
-local function tagField(prefix)
-    return {
-        type = 'edit-box',
-        label = 'Tag',
-        name = prefix .. 'Tag',
-        width = 92,
-        currentValue = function()
-            return npCore:GetValue(prefix .. 'Tag')
-        end,
-        onChange = function(value)
-            helpers.Set(prefix .. 'Tag', value)
-        end,
-    }
-end
-
-local function tagInfoButton()
-    return {
-        type = 'button',
-        icon = {
-            file = EXUI.const.textures.frame.icons.info,
-            width = 16,
-            height = 16,
-        },
-        onClick = function()
-            EXUI:GetModule('uf-options-tags-info'):Show()
-        end,
-        tooltip = { text = 'Available tags' },
-        color = { 3 / 255, 140 / 255, 252 / 255, 1 },
-        width = 8,
-        squareSize = 29,
-        align = 'bottom',
-    }
-end
-
 local function textSection(prefix, extra)
     local options = helpers.TextOptions(prefix)
-    EXUI.utils.append(options, extra)
-    table.insert(options, { type = 'title', label = 'Tag', width = 100, size = 18 })
-    table.insert(options, tagField(prefix))
-    table.insert(options, tagInfoButton())
-    return options
+    local content = EXUI:GetModule('text-choice-picker'):GetFields({
+        name = prefix .. 'Tag',
+        kind = prefix,
+        unit = 'nameplate',
+        get = function()
+            return npCore:GetValue(prefix .. 'Tag')
+        end,
+        set = function(value)
+            helpers.Set(prefix .. 'Tag', value)
+        end,
+        refresh = function()
+            EXUI:GetModule('np-options'):RefreshCurrentView()
+        end,
+    })
+    local fields = EXUI.utils.append({ table.remove(options, 1) }, content)
+    EXUI.utils.append(fields, options)
+    return EXUI.utils.append(fields, extra)
 end
 
 function texts:GetMenu()
@@ -90,23 +66,20 @@ function texts:GetMenu()
                 local options = {}
                 local list = ctCore:List()
                 local hasAny = false
-                for id, db in pairs(list) do
+                for id in pairs(list) do
                     hasAny = true
                     table.insert(options, {
-                        type = 'button',
-                        label = L['Edit %s']:format(db.tag or id),
-                        width = 75,
-                        color = { 219 / 255, 73 / 255, 0, 1 },
-                        onClick = function()
+                        type = 'custom-texts-list-item',
+                        width = 100,
+                        textID = id,
+                        getTag = function()
+                            return ctCore:GetValue(id, 'tag')
+                        end,
+                        onEdit = function()
                             EXUI:GetModule('np-custom-texts-editor'):Show(id)
                         end,
-                    })
-                    table.insert(options, {
-                        type = 'button',
-                        label = 'Delete',
-                        width = 25,
-                        color = { 171 / 255, 0, 20 / 255, 1 },
-                        onClick = function()
+                        onDelete = function()
+                            EXUI:GetModule('np-custom-texts-editor'):CloseText(id)
                             ctCore:Delete(id)
                             npCore:UpdateAllPlates()
                             EXUI:GetModule('np-options'):RefreshCurrentView()
@@ -120,18 +93,11 @@ function texts:GetMenu()
                         width = 100,
                     })
                 end
-                table.insert(options, {
-                    type = 'button',
-                    name = 'addCustomText',
-                    label = 'Add Custom Text',
-                    onClick = function()
-                        ctCore:Create()
-                        npCore:UpdateAllPlates()
-                        EXUI:GetModule('np-options'):RefreshCurrentView()
-                    end,
-                    width = 100,
-                    color = { 30 / 255, 120 / 255, 0, 1 },
-                })
+                table.insert(options, EXUI:GetModule('text-choice-picker'):GetAddButton('nameplate', function(tag)
+                    ctCore:Create(tag)
+                    npCore:UpdateAllPlates()
+                    EXUI:GetModule('np-options'):RefreshCurrentView()
+                end))
                 return options
             end,
         },

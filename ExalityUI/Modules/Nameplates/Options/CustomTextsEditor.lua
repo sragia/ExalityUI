@@ -32,7 +32,25 @@ editor.CreateWindow = function(self)
 end
 
 editor.GetOptions = function(self, id)
-    local fields = {
+    local fields = EXUI:GetModule('text-choice-picker'):GetFields({
+        name = 'tag',
+        unit = 'nameplate',
+        width = 100,
+        get = function() return ctCore:GetValue(id, 'tag') end,
+        set = function(value)
+            ctCore:UpdateValue(id, 'tag', value)
+            npCore:UpdateAllPlates()
+            EXUI:GetModule('custom-texts-list-item'):RefreshText(id)
+        end,
+        refresh = function()
+            C_Timer.After(0, function()
+                if self.window:IsShown() and self.currentID == id then
+                    self:Populate(id)
+                end
+            end)
+        end,
+    })
+    EXUI.utils.append(fields, {
         { type = 'title', width = 100, label = 'Font Style', size = 18 },
         {
             type = 'range',
@@ -90,7 +108,7 @@ editor.GetOptions = function(self, id)
             end,
             width = 50,
         },
-    }
+    })
     EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
         'font',
         function(key)
@@ -161,37 +179,6 @@ editor.GetOptions = function(self, id)
                 npCore:UpdateAllPlates()
             end,
         },
-        { type = 'title', width = 100, label = 'Tag', size = 18 },
-        {
-            type = 'edit-box',
-            label = 'Tag',
-            name = 'tag',
-            currentValue = function() return ctCore:GetValue(id, 'tag') end,
-            onChange = function(value)
-                if (not EXUI:GetModule('oUF-Tags'):IsValidTagString(value)) then
-                    return
-                end
-                ctCore:UpdateValue(id, 'tag', value)
-                npCore:UpdateAllPlates()
-            end,
-            width = 92,
-        },
-        {
-            type = 'button',
-            icon = {
-                file = EXUI.const.textures.frame.icons.info,
-                width = 16,
-                height = 16,
-            },
-            onClick = function()
-                EXUI:GetModule('uf-options-tags-info'):Show()
-            end,
-            tooltip = { text = 'Available tags' },
-            color = { 3 / 255, 140 / 255, 252 / 255, 1 },
-            width = 8,
-            squareSize = 29,
-            align = 'bottom',
-        },
     })
     return fields
 end
@@ -226,4 +213,10 @@ editor.Show = function(self, id)
     self.currentID = id
     self:Populate(id)
     self.window:ShowWindow()
+end
+
+editor.CloseText = function(self, id)
+    if self.currentID == id and self.window then
+        self.window:HideWindow()
+    end
 end

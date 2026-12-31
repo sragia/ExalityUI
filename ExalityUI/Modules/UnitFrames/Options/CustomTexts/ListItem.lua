@@ -4,11 +4,10 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
----@class EXUIUnitFramesCustomTexts
-local ctCore = EXUI:GetModule('uf-custom-texts')
+local L = EXUI.L
 
----@class EXUIUnitFramesCore
-local UFCore = EXUI:GetModule('uf-core')
+---@class EXUITextChoices
+local textChoices = EXUI:GetModule('text-choices')
 
 ---@class EXUIUnitFramesOptionsCustomTextsListItem
 local listItem = EXUI:GetModule('custom-texts-list-item')
@@ -36,6 +35,14 @@ local function ConfigureFrame(f)
     tagText:SetWidth(0)
     f.tagText = tagText
 
+    local example = f:CreateFontString(nil, 'OVERLAY')
+    example:SetFont(EXFrames.assets.font.default(), 12, 'OUTLINE')
+    example:SetPoint('LEFT', tagText, 'RIGHT', 10, 0)
+    example:SetJustifyH('LEFT')
+    example:SetWordWrap(false)
+    example:SetAlpha(0.6)
+    f.example = example
+
     f.dialog = EXFrames:GetFrame('dialog-frame'):Create({
         size = { 400, 80 },
         title = 'Delete Custom Text'
@@ -47,16 +54,14 @@ local function ConfigureFrame(f)
 
     local deleteButton = EXFrames:GetFrame('simple-button'):Create(f)
     deleteButton:SetOptionData({
-        label = 'Delete',
+        label = L['Delete'],
         onClick = function(self)
             self:GetParent().dialog:SetButtons({
                 {
                     text = 'Yes',
                     onClick = function()
-                        ctCore:Delete(self.customTexts.unit, self.customTexts.id)
-                        EXUI:GetModule('uf-options-core'):RefreshCurrentView()
                         self:GetParent().dialog:Hide()
-                        UFCore:UpdateFrameForUnit(self.customTexts.unit)
+                        self:GetParent().optionData.onDelete()
                     end,
                     color = EXUI.const.colors.red
                 },
@@ -80,26 +85,30 @@ local function ConfigureFrame(f)
 
     local editButton = EXFrames:GetFrame('simple-button'):Create(f)
     editButton:SetOptionData({
-        label = 'Edit',
+        label = L['Edit'],
         onClick = function(self)
-            EXUI:GetModule('custom-texts-editor'):Show(self.customTexts.unit, self.customTexts.id, self:GetParent())
+            self:GetParent().optionData.onEdit()
         end,
         color = { 219 / 255, 73 / 255, 0, 1 },
     })
     editButton:SetSize(70, 25)
     editButton:SetPoint('RIGHT', deleteButton, 'LEFT', -10, 0)
     f.EditButton = editButton
+    example:SetPoint('RIGHT', editButton, 'LEFT', -10, 0)
 
     f.RefreshTag = function(self)
-        local tag = ctCore:GetValue(self.optionData.customTexts.unit, self.optionData.customTexts.id, 'tag')
-        self.tagText:SetText(tag)
+        local tag = self.optionData.getTag()
+        self.tagText:SetText(textChoices:GetLabel(tag))
+        if (EXUI:GetModule('options-fields'):IsAdvancedMode()) then
+            self.example:SetText(tag)
+        else
+            self.example:SetText(textChoices:GetExample(tag))
+        end
     end
 
     f.SetOptionData = function(self, option)
         self.optionData = option
-        self.tagText:SetText(option.tag)
-        self.EditButton.customTexts = option.customTexts
-        self.DeleteButton.customTexts = option.customTexts
+        self:RefreshTag()
     end
 
     f.SetFrameWidth = function(self, width)
@@ -119,4 +128,13 @@ listItem.Create = function(self)
     end
     f:Show()
     return f
+end
+
+---Updates the row of a custom text. Rows are reused when the list is rebuilt, so they are looked up by the text's id.
+listItem.RefreshText = function(self, id)
+    for f in self.pool:EnumerateActive() do
+        if (f.optionData and f.optionData.textID == id) then
+            f:RefreshTag()
+        end
+    end
 end

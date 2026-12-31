@@ -27,10 +27,15 @@ local DEFAULTS = {
     ['frameLevel'] = 1,
 }
 
-customTexts.Create = function(self, unit)
+customTexts.Create = function(self, unit, tag)
     local id = EXUI.utils.generateRandomString(10)
     local db = UFCore:GetValueForUnit(unit, 'customTexts') or {}
-    db[id] = EXUI:GetModule('styles-typography'):ApplyGlobalTo(EXUI.utils.deepCloneTable(DEFAULTS))
+    local text = EXUI:GetModule('styles-typography'):ApplyGlobalTo(EXUI.utils.deepCloneTable(DEFAULTS))
+    text.tag = tag or text.tag
+    EXUI:GetModule('text-choices'):PlaceOnFreeSpot(text, function(key)
+        return UFCore:GetValueForUnit(unit, key)
+    end)
+    db[id] = text
     UFCore:UpdateValueForUnit(unit, 'customTexts', db)
 
     return id

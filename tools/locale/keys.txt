@@ -110,6 +110,7 @@ Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.
 Apply
 Apply Preset
 Arena
+Arena Specialization
 Arrangement
 Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.
 As Extension of Health
@@ -275,6 +276,7 @@ Class Colored Names
 Class Colors
 Class Icon
 Class Resource
+Class or Creature Type
 Classic
 Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
@@ -311,6 +313,7 @@ Conditions
 Consumables
 Container
 Container Title
+Content
 Cooldown Manager
 Cooldown Swipe
 Cooldown Text
@@ -374,6 +377,8 @@ Damage and healing
 Damage and healing meters built on the game's meter data.
 Dark
 Data Brokers
+Dead, Ghost or Offline
+Dead, Offline or Resting
 Death Counter
 Death Penalty
 Death Recap
@@ -430,7 +435,6 @@ Each window has its own switch in the options, so you can go back to the origina
 Eclipse Colors
 Edge
 Edit
-Edit %s
 Edit Box
 Edit Box Side
 Edit Mode
@@ -441,6 +445,7 @@ Effect Active is true while the spell's buff or totem is up, read from Blizzard'
 Effect Not Active
 Effects
 Elapsed Timer
+Elite, Rare or Boss
 Ember
 Emote
 Empowered Stage Color
@@ -589,6 +594,7 @@ Group Direction
 Group Finder
 Group Frames
 Group Layout
+Group Leader
 Group Quests By Quest Log Category
 Group Starts on New Row
 Group frames in the middle
@@ -616,12 +622,16 @@ Heal Absorb Texture
 Healer
 Healing Meter
 Health
+Health %
+Health % with Decimal
 Health Absorbs
 Health Bar
 Health Bars
 Health Colors (for Smooth Health Color)
 Health Curve
 Health Fill
+Health and Health %
+Health and Maximum
 Health bars
 Health bars for you, your target, your group and bosses.
 Health color
@@ -758,7 +768,12 @@ Left / Top
 Left to Right
 Legs
 Less clutter
+Level
 Level %d
+Level & Type
+Level and Name
+Level in Difficulty Color
+Level, + for Elites
 Light Stagger
 Light Threshold %
 Line Direction
@@ -830,6 +845,7 @@ Minimal map window with quest log. Replaces the Blizzard window, so other addons
 Minimap
 Minimap Button Appearance
 Misc Info
+Missing Health
 Mixed
 Mode
 Model
@@ -861,6 +877,7 @@ NPCs use Reaction Color. Border Color is used if neither is available.
 Name
 Name Max Width %
 Name Only
+Name in Class Color
 Nameplate
 Nameplates
 Names
@@ -878,6 +895,7 @@ Next Overlapping Frame
 Next to it, on the left
 Next to it, on the right
 Next to the frame
+Nickname
 No Cooldown Manager groups on this character
 No Icon
 No Proc
@@ -913,6 +931,7 @@ Ocean
 Off Hand
 Off-screen
 Officer
+Offline
 Offset above the unit frame overlay (border). Default 10 keeps auras above the border.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.
@@ -1025,8 +1044,12 @@ Position, strata and level come from the parent group.
 Positioned by Cooldown Manager group %s. Position, strata and level come from the group.
 Possess / Vehicle Pages
 Power
+Power %
+Power (Mana, Rage, Energy)
 Power Fill
+Power and Maximum
 Power bar
+Power in Its Color
 Press Ctrl+C to copy.
 Preview
 Proc
@@ -1054,6 +1077,7 @@ Quick answers, and every part of your UI in one list.
 Quick keybinds
 Raid
 Raid Encounters Only
+Raid Group Number
 Raid Tools
 Raid tools, the Mythic+ timer and notifications only show up when they are needed.
 Ranged
@@ -1105,6 +1129,7 @@ Resource Displays
 Resource Type
 Resources
 Rested Bar Color
+Resting
 Restyled nameplates with auras and cast bars.
 Restyled quest and objective tracker.
 Restyles Blizzard windows to match ExalityUI.
@@ -1325,6 +1350,7 @@ Start Minimal
 State
 Static
 Stats
+Status
 Status Bar Texture
 Straight edges should touch the canvas edges.
 Style
@@ -1473,6 +1499,7 @@ Unit frames are off, so there is nothing to choose here.
 Unit frames: %s
 Units
 Unknown command: %s
+Unknown or unfinished tag, not saved
 Up
 Update Every (sec)
 Update Interval
@@ -1534,6 +1561,7 @@ What else should be on screen?
 What goes in the lower corners?
 What goes in the middle?
 What kind of minimap?
+What should it show?
 When
 Where It Sits
 Where do your unit frames go?

@@ -58,8 +58,10 @@ Options/Frames/StylePreview.lua
 Options/Frames/PositionPicker.lua
 Options/Frames/TaskCard.lua
 Options/Frames/ModuleTile.lua
+Options/TextChoices.lua
 Options/Fields.lua
 Options/Home.lua
+Options/Frames/TextChoicePicker.lua
 Options/Onboarding/Onboarding.xml
 
 # Styles

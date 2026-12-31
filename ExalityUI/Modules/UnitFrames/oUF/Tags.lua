@@ -13,6 +13,7 @@ tags.DESCRIPTIONS = {
     ['powercolor'] = 'Power Color, can be used as modified before other tags',
     ['rare'] = 'Shows "Rare" if the unit is rare or rare elite',
     ['status'] = 'Status of the unit. E.g. Dead/Ghost/Offline',
+    ['status:short'] = 'Dead/Ghost/Offline, without the "zzz" while resting',
     ['level'] = 'Unit Level',
     ['runes'] = 'Active Rune Count',
     ['curpp'] = 'Current Power in %',
@@ -146,6 +147,19 @@ tags.TAGS = {
         events = 'UNIT_HEALTH UNIT_MAXHEALTH'
     },
     {
+        name = 'status:short',
+        method = function(unit)
+            if (UnitIsDead(unit)) then
+                return 'Dead'
+            elseif (UnitIsGhost(unit)) then
+                return 'Ghost'
+            elseif (not UnitIsConnected(unit)) then
+                return 'Offline'
+            end
+        end,
+        events = 'UNIT_HEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE'
+    },
+    {
         name = 'classcolor',
         method = function(unit)
             if not (UnitIsPlayer(unit) or UnitInPartyIsAI(unit)) then
@@ -230,7 +244,8 @@ tags.IsValidTagString = function(self, tagString)
             return false
         end
     end
-    return true
+    -- A bracket that is still open while typing
+    return not tagString:gsub('%[..-%]+', ''):find('[', 1, true)
 end
 
 tags.Init = function(self)
