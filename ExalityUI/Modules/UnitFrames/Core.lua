@@ -312,6 +312,10 @@ core.ApplyFrameStrata = function(self, frame, db, skipLevel)
 end
 
 core.ApplyContainerLayout = function(self, container, db, width, height)
+    -- Edit Mode hides the container of a unit that is turned off there.
+    if db.enable ~= false and not container:IsShown() then
+        container:Show()
+    end
     local editorModule = EXUI:GetModule('editor')
     if editorModule and editorModule.enabled and container.editor then
         EXUI:SetSize(container, width, height)
@@ -600,8 +604,8 @@ core.UpdateHeader = function(self, unit)
                     partyHeader:SetVisibility(partyHeader.originalVisibility)
                 end
             end
-            header:Show()
         end
+        header:Show()
     end
     header.isDisabled = false
 
@@ -960,6 +964,15 @@ core.UpdateValueForUnit = function(self, unit, key, value)
     UFDB[unit] = UFDB[unit] or {}
     UFDB[unit][key] = value
     data:SetDataByKey('UF', UFDB)
+end
+
+-- The unit whose settings a frame uses. While the frame is force shown its own unit is 'player'.
+core.GetSettingsUnit = function(self, frame)
+    if (frame.exuiUnitType) then
+        return frame.exuiUnitType
+    end
+    local unit = frame.isFake and frame.originalUnit or frame.__unit
+    return self.groupUnitMap[unit] or unit
 end
 
 core.GetValueForUnit = function(self, unit, key)

@@ -223,6 +223,7 @@ castBar.Update = function(self, frame)
     end
 
     frame:EnableElement('Castbar')
+    container:Show() -- Edit Mode hides it when the cast bar is turned off there
     if frame == core.frames.player then
         self:SetPlayerCastWatch(true)
         Castbar.ShouldShow = function(element, unit)
@@ -338,24 +339,23 @@ castBar.UpdateMover = function(self, baseFrame)
     end
 
     if (not editor:IsFrameRegistered(container) and not baseFrame.db.castbarAnchorToFrame) then
-        -- Previews show the player in every frame, so __unit is not always the frame's own unit.
-        local unit = baseFrame.isFake and baseFrame.originalUnit or baseFrame.__unit
-        local settingsUnit = core.groupUnitMap[unit] or unit
+        local unit = core:GetSettingsUnit(baseFrame)
 
-        editor:RegisterFrameForEditor(container, core:GetUnitLabel(settingsUnit) .. ': ' .. EXUI.L['Cast Bar'], function(frame)
+        editor:RegisterFrameForEditor(container, core:GetUnitLabel(unit) .. ': ' .. EXUI.L['Cast Bar'], function(frame)
             local point, _, relativePoint, xOfs, yOfs = frame:GetPoint(1)
-            core:UpdateValueForUnit(settingsUnit, 'castbarAnchorPointUIParent', point)
-            core:UpdateValueForUnit(settingsUnit, 'castbarRelativeAnchorPointUIParent', relativePoint)
-            core:UpdateValueForUnit(settingsUnit, 'castbarXOffUIParent', xOfs)
-            core:UpdateValueForUnit(settingsUnit, 'castbarYOffUIParent', yOfs)
-            core:UpdateFrameForUnit(settingsUnit)
+            core:UpdateValueForUnit(unit, 'castbarAnchorPointUIParent', point)
+            core:UpdateValueForUnit(unit, 'castbarRelativeAnchorPointUIParent', relativePoint)
+            core:UpdateValueForUnit(unit, 'castbarXOffUIParent', xOfs)
+            core:UpdateValueForUnit(unit, 'castbarYOffUIParent', yOfs)
+            core:UpdateFrameForUnit(unit)
         end, nil, nil, {
-            page = { module = 'Unit Frames', tab = settingsUnit, item = 'castbar' },
-            keySuffix = unit,
+            page = { module = 'Unit Frames', tab = unit, item = 'castbar' },
+            keySuffix = baseFrame.isFake and baseFrame.originalUnit or baseFrame.__unit,
+            sharedPosition = true,
             toggle = 'castbarEnable',
             size = { 'castbarWidth', 'castbarHeight' },
             isEnabled = function()
-                local db = core:GetDBForUnit(settingsUnit)
+                local db = core:GetDBForUnit(unit)
                 return db.enable ~= false and db.castbarEnable and true or false
             end,
         })

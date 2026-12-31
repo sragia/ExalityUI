@@ -8,11 +8,12 @@ local NUDGE_MERGE_TIME = 1
 local FIELD_MERGE_TIME = 2
 local EDGE_GAP = 4
 
--- History, positions and baseline are kept by entry key: modules can swap the frame of an entry.
+-- Kept by key: modules can swap the frame of an entry. Baseline is from the first visit, opened from the current one.
 editor.history = {}
 editor.redoStack = {}
 editor.positions = {}
 editor.baseline = {}
+editor.opened = {}
 
 editor.GetEntryKey = function(self, entry)
     local page = self:GetPage(entry)
@@ -20,6 +21,15 @@ editor.GetEntryKey = function(self, entry)
         return entry.frame
     end
     return table.concat({ page.module, page.tab or '', page.item or '', entry.meta.keySuffix or '' }, '/')
+end
+
+---Frames that share a saved position also share its history.
+editor.GetPositionKey = function(self, entry)
+    local page = entry.meta and entry.meta.sharedPosition and self:GetPage(entry)
+    if not page then
+        return self:GetEntryKey(entry)
+    end
+    return table.concat({ page.module, page.tab or '', page.item or '' }, '/')
 end
 
 editor.GetEntryByKey = function(self, key)
@@ -43,13 +53,21 @@ editor.StartHistory = function(self, keep)
         wipe(self.baseline)
     end
     wipe(self.positions)
+    wipe(self.opened)
 end
 
 editor.TrackPosition = function(self, entry)
-    local key = self:GetEntryKey(entry)
+    local key = self:GetPositionKey(entry)
     local position = self:GetFramePosition(entry.frame)
     self.positions[key] = position
     self.baseline[key] = self.baseline[key] or position
+    self.opened[key] = self.opened[key] or position
+end
+
+editor.HasPositionChanged = function(self, entry)
+    local position = self:GetFramePosition(entry.frame)
+    local opened = self.opened[self:GetPositionKey(entry)]
+    return position ~= nil and opened ~= nil and not isSamePosition(opened, position)
 end
 
 ---Every move ends here: the module saves the position and the history remembers it.
@@ -62,14 +80,14 @@ editor.SavePosition = function(self, frame, source)
     if not self.enabled or not entry then
         return
     end
-    local key = self:GetEntryKey(entry)
+    local key = self:GetPositionKey(entry)
     local before = self.positions[key]
     local after = self:GetFramePosition(frame)
     self.positions[key] = after
     if source == 'history' or not before or isSamePosition(before, after) then
         return
     end
-    self:PushHistory({ kind = 'move', key = key, source = source, before = before, after = after })
+    self:PushHistory({ kind = 'move', key = self:GetEntryKey(entry), source = source, before = before, after = after })
 end
 
 local function canMerge(last, change)
@@ -159,13 +177,13 @@ end
 
 editor.HasMoved = function(self, frame)
     local entry = self:GetEntry(frame)
-    local key = entry and self:GetEntryKey(entry)
+    local key = entry and self:GetPositionKey(entry)
     local baseline = key and self.baseline[key]
     return baseline ~= nil and not isSamePosition(baseline, self.positions[key])
 end
 
 editor.RestorePosition = function(self, frame)
-    local position = self.baseline[self:GetEntryKey(self:GetEntry(frame))]
+    local position = self.baseline[self:GetPositionKey(self:GetEntry(frame))]
     if position then
         self:ApplyPosition(frame, position.point, position.relativeTo, position.relativePoint, position.x, position.y,
             { skipMagnetism = true })

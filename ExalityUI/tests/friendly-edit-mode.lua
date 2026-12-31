@@ -45,7 +45,10 @@ local function turnOnEverything()
     ns:GetModule('cdm'):Rebuild()
     local auraDisplays = ns:GetModule('aura-displays')
     auraDisplays:RefreshDisplay(auraDisplays:CreateNewDisplay())
-    ns:GetModule('data-brokers').Displays:CreateNew()
+    local brokers = ns:GetModule('data-brokers')
+    local brokerID = brokers.Displays:CreateNew()
+    brokers.Data:UpdateValueForBroker(brokerID, 'brokerName', 'EXUI: Clock')
+    brokers.Displays:UpdateById(brokerID)
     Mecha.AdvanceTime(1)
 end
 turnOnEverything()
@@ -391,4 +394,186 @@ test('Snap uses the grid only while it is shown', function()
     editor:SetSnapEnabled(false)
     editor:DiscardChanges()
     close()
+end)
+
+local function activeKeys()
+    local keys = {}
+    for _, entry in ipairs(editor.frames) do
+        if entry.editorActive then
+            table.insert(keys, editor:GetEntryKey(entry))
+        end
+    end
+    return keys
+end
+
+-- Paths of all values that differ
+local function differences(before, after, path, found)
+    found = found or {}
+    for key in pairs(before) do
+        if after[key] == nil then
+            table.insert(found, path .. '.' .. tostring(key) .. ' is gone')
+        end
+    end
+    for key, value in pairs(after) do
+        local where = path .. '.' .. tostring(key)
+        if type(value) == 'table' and type(before[key]) == 'table' then
+            differences(before[key], value, where, found)
+        elseif value ~= before[key] then
+            table.insert(found, string.format('%s: %s -> %s', where, tostring(before[key]), tostring(value)))
+        end
+    end
+    return found
+end
+
+local function detachCastBar(unit, x, y)
+    ufCore:UpdateValueForUnit(unit, 'castbarEnable', true)
+    ufCore:UpdateValueForUnit(unit, 'castbarAnchorToFrame', false)
+    ufCore:UpdateValueForUnit(unit, 'castbarXOffUIParent', x)
+    ufCore:UpdateValueForUnit(unit, 'castbarYOffUIParent', y)
+    ufCore:UpdateFrameForUnit(unit)
+end
+
+test('Opening and closing changes nothing in the profile or on screen', function()
+    detachCastBar('player', 11.3, -22.6)
+    detachCastBar('target', 33.7, 44.1)
+    detachCastBar('boss', 55.2, 66.9)
+    Mecha.AdvanceTime(1)
+    local function capture()
+        local state = {}
+        for _, entry in ipairs(editor.frames) do
+            local frame = entry.frame
+            local left, bottom, width, height = frame:GetRect()
+            state[editor:GetEntryKey(entry)] = string.format('%s %.2f %.1f %.1f %.1f %.1f', tostring(frame:IsShown()),
+                frame:GetAlpha(), left or 0, bottom or 0, width or 0, height or 0)
+        end
+        return state
+    end
+    local profile, state = CopyTable(ns:GetModule('data').data), capture()
+    for _ = 1, 4 do
+        open()
+        close()
+    end
+    Mecha.AdvanceTime(1)
+    local found = differences(profile, ns:GetModule('data').data, 'profile')
+    differences(state, capture(), 'screen', found)
+    assert(#found == 0, table.concat(found, '\n'))
+end)
+
+test('What was turned off in Edit Mode comes back from the options', function()
+    open()
+    local keys = activeKeys()
+    close()
+    local problems = {}
+    for _, key in ipairs(keys) do
+        local frame = find(key).frame
+        local wasShown = frame:IsShown()
+        open()
+        local entry = find(key)
+        local page, toggle = editor:GetPage(entry), entry.meta.toggle
+        editor:ToggleFrame(entry.frame)
+        Mecha.AdvanceTime(0.5)
+        close()
+        editor:WriteFields(page, {}, { { toggle, true } })
+        Mecha.AdvanceTime(0.5)
+        entry = find(key)
+        if not entry or entry.frame:IsShown() ~= wasShown then
+            table.insert(problems, string.format('%s: shown %s -> %s', key, tostring(wasShown),
+                tostring(entry and entry.frame:IsShown())))
+        end
+    end
+    ns:GetModule('options-reload-dialog').dialog:HideDialog()
+    assert(#problems == 0, table.concat(problems, '\n'))
+end)
+
+test('A cast bar is visible again after it or its frame was turned off in Edit Mode', function()
+    detachCastBar('player', 0, -200)
+    for _, step in ipairs({
+        { 'Unit Frames/player/castbar/player', 'castbar', 'castbarEnable' },
+        { PLAYER, 'general', 'enable' },
+    }) do
+        open()
+        editor:ToggleFrame(find(step[1]).frame)
+        Mecha.AdvanceTime(0.5)
+        close()
+        editor:WriteFields({ module = 'Unit Frames', tab = 'player', item = step[2] }, {}, { { step[3], true } })
+        Mecha.AdvanceTime(0.5)
+        local castbar = ufCore.frames.player.Castbar
+        castbar:Show()
+        assert(castbar:IsVisible(), step[1])
+        castbar:Hide()
+    end
+end)
+
+test('Turning off a cooldown group and a damage meter ends both previews', function()
+    local cdm, meters = ns:GetModule('cdm'), ns:GetModule('damage-meters')
+    open()
+    assertTrue(cdm.previewAll)
+    assertTrue(meters.editorShowing)
+    for _, key in ipairs(activeKeys()) do
+        if key:match('^Cooldown Manager') or key:match('^Damage Meters') then
+            editor:ToggleFrame(find(key).frame)
+            Mecha.AdvanceTime(0.5)
+        end
+    end
+    close()
+    assertFalse(cdm.previewAll)
+    assertFalse(meters.editorShowing)
+    open()
+    editor:DiscardChanges()
+    close()
+end)
+
+test('Boss cast bars share one position in the history', function()
+    detachCastBar('boss', 100, 100)
+    open()
+    local first = find('Unit Frames/boss/castbar/boss1').frame
+    local second = find('Unit Frames/boss/castbar/boss2').frame
+    local function offset()
+        return ufCore:GetValueForUnit('boss', 'castbarXOffUIParent')
+    end
+    local start = offset()
+    editor:ApplyPosition(first, 'CENTER', UIParent, 'CENTER', 160, 100)
+    local afterFirst = offset()
+    editor:ApplyPosition(second, 'CENTER', UIParent, 'CENTER', 220, 100)
+    assert(editor:HasMoved(first) and editor:HasMoved(second))
+    editor:Undo()
+    assert(math.abs(offset() - afterFirst) < 1, 'went back to ' .. offset())
+    editor:Undo()
+    assert(math.abs(offset() - start) < 1, 'went back to ' .. offset())
+    close()
+end)
+
+test('A slider released on the same value is not a step', function()
+    open()
+    local frame = find(PLAYER).frame
+    editor:NudgeFrame(frame, 5, 0)
+    editor:Undo()
+    assertTrue(editor:CanRedo())
+    editor:SetSizeField(frame, 'sizeWidth', ufCore:GetValueForUnit('player', 'sizeWidth'))
+    assertTrue(editor:CanRedo())
+    assertFalse(editor:CanUndo())
+    local bar = find('Action Bars/layout/bar1/')
+    editor:SetSizeField(bar.frame, 'width', editor:GetSizeFields(bar)[1].value)
+    assert(ns:GetModule('action-bars'):GetDB().bars.bar1.useGlobalSize ~= false, 'left the global size')
+    close()
+end)
+
+test('Undo of a shared size keeps the own size of the bar', function()
+    local db = ns:GetModule('action-bars'):GetDB()
+    db.bars.bar1.width, db.bars.bar1.height, db.bars.bar1.zoom = 61, 62, 7
+    open()
+    editor:SetSizeField(find('Action Bars/layout/bar1/').frame, 'width', 50)
+    editor:DiscardChanges()
+    local bar = ns:GetModule('action-bars'):GetDB().bars.bar1
+    assert(bar.useGlobalSize ~= false)
+    assertEquals('61 62 7', table.concat({ bar.width, bar.height, bar.zoom }, ' '))
+    close()
+end)
+
+test('Extra Abilities keeps its translated name', function()
+    local frame = find('Action Bars/layout/extra/').frame
+    editor:UpdateFrameLabel(frame, 'Zusatz')
+    ns:GetModule('action-bars'):RefreshBar('extra')
+    assertEquals('Zusatz', frame.editor.labelText:GetText())
+    editor:UpdateFrameLabel(frame, ns:GetModule('action-bars'):GetBarLabel('extra'))
 end)

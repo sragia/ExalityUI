@@ -89,6 +89,7 @@ editor.gridShown = false
 editor.GRID_SIZE = 32
 editor.resumeKey = nil
 editor.lostKey = nil
+editor.deferredHides = {}
 
 local COMBAT_EVENT_ID = 'editor-combat'
 
@@ -655,7 +656,7 @@ end
 ---@param onShow fun(frame: Frame)|nil Edit Mode opened
 ---@param onHide fun(frame: Frame)|nil Edit Mode closed, or the frame was turned off in it
 ---@param meta table|nil see EditorSettings.lua, and isEnabled(frame), getDefaults(frame), resetPosition(frame),
----keySuffix (tells frames with the same page apart), sharedPreview (onHide ends the preview of other frames too)
+---keySuffix (tells frames with the same page apart), sharedPosition (those frames also share one saved position), sharedPreview (onHide ends the preview of other frames too)
 editor.RegisterFrameForEditor = function(self, frame, label, onChange, onShow, onHide, meta)
     table.insert(self.frames, {
         label = label,
@@ -709,7 +710,7 @@ editor.DeactivateEntry = function(self, entry, stillOpen)
     frame.editor:Hide()
     if entry.onHide then
         if stillOpen and entry.meta and entry.meta.sharedPreview then
-            self.deferredHide = entry
+            self.deferredHides[entry] = true
         else
             entry.onHide(frame)
         end
@@ -1167,10 +1168,14 @@ editor.EnableEditor = function(self)
     return true
 end
 
-editor.CommitAllFramePositions = function(self)
+---Modules apply a new position only once Edit Mode is closed. Frames that did not move are not written.
+editor.CommitFramePositions = function(self)
+    local committed = {}
     for _, entry in ipairs(self.frames) do
         local frame = entry.frame
-        if frame and frame.editor and frame.editor.onChange and frame:GetNumPoints() > 0 then
+        if frame and frame.editor and frame.editor.onChange and self:HasPositionChanged(entry)
+            and not committed[self:GetPositionKey(entry)] then
+            committed[self:GetPositionKey(entry)] = true
             frame.editor.onChange(frame)
         end
     end
@@ -1190,10 +1195,10 @@ editor.DisableEditor = function(self, skipReopen)
             self:DeactivateEntry(entry)
         end
     end
-    if self.deferredHide then
-        self.deferredHide.onHide(self.deferredHide.frame)
-        self.deferredHide = nil
+    for entry in pairs(self.deferredHides) do
+        entry.onHide(entry.frame)
     end
+    wipe(self.deferredHides)
 
     if self.keyboardCapture then
         self.keyboardCapture:ClearFocus()
@@ -1204,7 +1209,7 @@ editor.DisableEditor = function(self, skipReopen)
     self:RefreshSelection()
 
     self.enabled = false
-    self:CommitAllFramePositions()
+    self:CommitFramePositions()
 
     self:SyncUnitFrameEditVisibility(false)
 

@@ -126,14 +126,21 @@ editor.SetSizeField = function(self, frame, name, value)
     local page = self:GetPage(entry)
     local fields = getPageFields(page, spec)
     local change = { kind = 'field', key = self:GetEntryKey(entry), page = page, spec = spec, name = name }
-    if spec.shared and fields[spec.shared].field.currentValue() then
-        change.before = { { spec.shared, true } }
+    local usesShared = spec.shared and fields[spec.shared].field.currentValue()
+    local current = usesShared and spec.sharedValue(name) or fields[name].field.currentValue()
+    if math.abs(value - current) < 0.0001 then
+        return
+    end
+    if usesShared then
+        change.before = {}
         change.after = { { spec.shared, false } }
         for _, sharedName in ipairs(spec) do
+            table.insert(change.before, { sharedName, fields[sharedName].field.currentValue() })
             table.insert(change.after, { sharedName, sharedName == name and value or spec.sharedValue(sharedName) })
         end
+        table.insert(change.before, { spec.shared, true })
     else
-        change.before = { { name, fields[name].field.currentValue() } }
+        change.before = { { name, current } }
         change.after = { { name, value } }
     end
     self:ApplyFieldChange(change)

@@ -417,8 +417,6 @@ extraAbilities.Apply = function(self, db)
             self:ApplyLayout()
         end, actionBars:GetBarEditorMeta('extra'))
         self.editorRegistered = true
-    elseif frame.editor then
-        editor:UpdateFrameLabel(frame, config.name or 'Extra Abilities')
     end
 end
 
