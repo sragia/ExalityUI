@@ -347,8 +347,7 @@ core.Base = function(self, frame)
     frame.generalDB = self:GetDBForUnit('general')
 
     frame.IsElementPreviewEnabled = function(self, element)
-        local isFake = self.originalUnit == nil or self.isFake
-        return isFake and self.elementPreviews and self.elementPreviews[element]
+        return self.elementPreviews and self.elementPreviews[element]
     end
 
     self:AddTooltip(frame)

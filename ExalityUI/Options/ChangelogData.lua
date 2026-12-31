@@ -164,6 +164,7 @@ EXUI.GetChangelog = function()
                         { 'Fixed', 'Lua errors when entering battlegrounds with the dispel icon shown, which also kept the rest of the unit frames from updating' },
                         { 'Fixed', 'Lua errors from portraits with class colored borders or class icons in restricted content, like battlegrounds' },
                         { 'Fixed', 'Group role icons squashed in the party and raid preview' },
+                        { 'Fixed', 'Element previews of the Player frame not showing anymore after Edit Mode or the Home page had shown the frame' },
                         { 'Fixed', 'A deleted custom text showing up again behind a new one, also on nameplates' },
                     },
                 },
