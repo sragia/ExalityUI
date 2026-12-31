@@ -503,3 +503,23 @@ test('borders of items and their buffs end at the item, not below it', function(
     frame.previewing = false
     EXUI:GetModule('cdm-auras'):SyncPreview(frame)
 end)
+
+test('a spell reads its count again when only its uses change', function()
+    Reset()
+    local itemID, node = data:Create('item')
+    node.source.type = 'spell'
+    node.source.spellID = 853
+    cdm:Rebuild()
+    local frame = cdm:GetFrame(itemID)
+    assertTrue(frame:IsEventRegistered('SPELL_UPDATE_USES'))
+
+    local original = C_Spell.GetSpellDisplayCount
+    C_Spell.GetSpellDisplayCount = function() return '3' end
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 642)
+    local afterOther = frame.state.count
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 642, 853)
+    local afterOwn = frame.state.count
+    C_Spell.GetSpellDisplayCount = original
+    assertTrue(afterOther ~= '3')
+    assertEquals('3', afterOwn)
+end)

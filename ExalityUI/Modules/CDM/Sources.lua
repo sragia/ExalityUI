@@ -47,6 +47,7 @@ sources.EVENTS = {
     spell = {
         'SPELL_UPDATE_COOLDOWN',
         'SPELL_UPDATE_CHARGES',
+        'SPELL_UPDATE_USES',
         'SPELL_UPDATE_USABLE',
         'SPELLS_CHANGED',
         'SPELL_RANGE_CHECK_UPDATE',
