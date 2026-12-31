@@ -276,6 +276,13 @@ EXUI.GetChangelog = function()
             },
         },
         {
+            version = '0.9.17',
+            changes = {
+                { 'Skins',       'Fix Professions Book skin erroring after 12.1.7 update' },
+                { 'Action Bars', 'Fix secret value error when updating cooldown text on buttons with charges' },
+            }
+        },
+        {
             version = '0.9.16',
             changes = {
                 { 'Loot',            'Added custom loot roll frames. Shows how many and who picked Need, Greed, Transmog or Pass, and who is still deciding. Has anchor, grow direction and preview options. Enable it in Custom Windows > Loot' },
