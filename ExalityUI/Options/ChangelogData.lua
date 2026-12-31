@@ -44,6 +44,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', "Auras and spells needed by rules, self-debuff tracking, takeover or Effect Active are now added to Blizzard's Cooldown Manager automatically and prompt for a UI reload to apply" },
                         { 'Fixed',    'Tracked debuffs on yourself showing the icon and timer of another debuff you cast on yourself earlier' },
                         { 'Fixed',    'Gap of 1px between the icon and the bottom border, visible on buffs and debuffs' },
+                        { 'Fixed',    'Use counts of spells, such as the orbs on Expel Harm, not updating when only the count changes' },
                     },
                 },
                 {

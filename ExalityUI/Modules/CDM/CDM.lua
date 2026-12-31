@@ -703,6 +703,11 @@ function cdm:OnItemEvent(frame, event, ...)
             return
         end
         frame.state.procActive = event == 'SPELL_ACTIVATION_OVERLAY_GLOW_SHOW'
+    elseif event == 'SPELL_UPDATE_USES' then
+        local spellID, baseSpellID = ...
+        if not sources:MatchesSpell(frame.source, spellID) and not sources:MatchesSpell(frame.source, baseSpellID) then
+            return
+        end
     elseif event == 'SPELLS_CHANGED' or event == 'PLAYER_EQUIPMENT_CHANGED' then
         element:InvalidateTexture(frame)
     elseif event == 'ITEM_DATA_LOAD_RESULT' then
