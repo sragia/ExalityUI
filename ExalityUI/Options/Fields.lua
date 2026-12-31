@@ -1807,6 +1807,12 @@ optionsFields.GetField = function(self, field)
             local f = EXUI:GetModule('options-resource-color-curve'):Create()
             return f
         end,
+        ['task-card'] = function()
+            return EXUI:GetModule('options-task-card'):Create()
+        end,
+        ['module-tile'] = function()
+            return EXUI:GetModule('options-module-tile'):Create()
+        end,
         ['anchor-point'] = function()
             local f = EXFrames:GetFrame('anchor-point'):Create()
             return f

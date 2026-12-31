@@ -48,13 +48,17 @@ Options/CopyLinkDialog.lua
 Options/Share.lua
 Options/Controller.lua
 Options/NavIcons.lua
+Options/ModuleInfo.lua
 Options/Editor.lua
 Options/EditorOptionBar.lua
 Options/Main.lua
 Options/ModuleSelector.lua
 Options/Frames/ResourceColorCurve.lua
 Options/Frames/StylePreview.lua
+Options/Frames/TaskCard.lua
+Options/Frames/ModuleTile.lua
 Options/Fields.lua
+Options/Home.lua
 Options/Onboarding/Onboarding.xml
 
 # Styles

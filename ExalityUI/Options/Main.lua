@@ -15,6 +15,9 @@ local optionsModuleSelector = EXUI:GetModule('options-module-selector')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+---@class EXUIOptionsModuleInfo
+local moduleInfo = EXUI:GetModule('options-module-info')
+
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
@@ -66,6 +69,7 @@ local DISCORD_INVITE_URL = 'https://discord.gg/F8bhZUvQfz'
 local HEADER_ICON_SIZE = 18
 local MODE_TOGGLE_LABEL_GAP = 10
 local BACKING_ALPHA = 0.6
+local PAGE_HINT_GAP = 12
 
 local HEADER_BUTTON = {
     close = { 0.34, 0.08, 0.08, 1 },
@@ -158,7 +162,26 @@ end
 optionsMain.SetPageTitle = function(self, title)
     if self.window then
         self.window:SetTitle(title and L[title] or '')
+        self:UpdatePageHint()
     end
+end
+
+---Says in plain words what the open page is about, next to its title. Simple mode only.
+optionsMain.UpdatePageHint = function(self)
+    local window = self.window
+    local hint = window.exuiPageHint
+    if not hint then
+        hint = window.titleBar:CreateFontString(nil, 'OVERLAY')
+        hint:SetFont(EXFrames.assets.font.default(), 11, '')
+        hint:SetTextColor(unpack(EXFrames.Theme.textMuted))
+        hint:SetJustifyH('LEFT')
+        hint:SetWordWrap(false)
+        hint:SetPoint('LEFT', window.title, 'RIGHT', PAGE_HINT_GAP, 0)
+        hint:SetPoint('RIGHT', self.modeToggle, 'LEFT', -PAGE_HINT_GAP, 0)
+        window.exuiPageHint = hint
+    end
+    local isSimple = data:GetOptionsMode() == 'simple'
+    hint:SetText(isSimple and moduleInfo:GetDescription(optionsController:GetSelectedModuleName()) or '')
 end
 
 optionsMain.GetScale = function(self)
@@ -287,6 +310,7 @@ optionsMain.CreateModeToggle = function(self, window)
     toggle:SetFrameWidth(toggle.switch:GetWidth() + MODE_TOGGLE_LABEL_GAP + toggle.label:GetUnboundedStringWidth())
     toggle.onChange = function(value)
         data:SetOptionsMode(value and 'advanced' or 'simple')
+        self:UpdatePageHint()
         optionsFields:Refresh()
     end
     AddHeaderTooltip(toggle, L['Shows fine tuning settings like offsets, spacing and strata.'])

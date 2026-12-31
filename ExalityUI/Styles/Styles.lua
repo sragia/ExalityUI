@@ -169,15 +169,15 @@ styles.GetTargets = function(self)
     return list
 end
 
--- The style everything uses, or nil when it differs
+-- The style everything uses, or nil when it differs. Modules without a single style (nothing set up yet) don't count.
 styles.GetShared = function(self)
     local shared
     for _, target in ipairs(self:GetTargets()) do
         local id = target.get()
-        if shared and shared ~= id then
+        if id and shared and shared ~= id then
             return nil
         end
-        shared = id
+        shared = shared or id
     end
     return shared
 end
