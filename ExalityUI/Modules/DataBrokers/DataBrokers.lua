@@ -186,6 +186,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'anchor',
+            screen = { frame = function() return dataBrokers.Displays.frames[currItemId] end },
             currentValue = function()
                 return dataBrokers.Data:GetValueForBroker(currItemId, 'anchor')
             end,

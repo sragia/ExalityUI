@@ -259,6 +259,7 @@ function generalOptions:GetOptions(windowID)
                             label = 'Anchor Point',
                             name = 'anchorPoint',
                             flex = 1,
+                            screen = { frame = function() return meters.frames[windowID] end },
                             currentValue = function()
                                 return meters:GetValue(windowID, 'anchorPoint')
                             end,

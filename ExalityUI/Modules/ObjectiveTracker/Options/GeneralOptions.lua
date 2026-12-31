@@ -132,6 +132,7 @@ function generalOptions:GetOptions()
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'anchorPoint',
+            screen = { frame = function() return EXUI:GetModule('objective-tracker-display').frame end },
             depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('anchorPoint')

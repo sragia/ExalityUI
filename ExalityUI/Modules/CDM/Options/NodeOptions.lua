@@ -617,8 +617,10 @@ function nodeOptions:GetPositionFields(id)
         }
     end
     local fields = { section('Position') }
+    local anchor = B:Anchor(id, { path = 'position.anchorPoint', label = 'Anchor Point', width = 25 })
+    anchor.screen = { frame = function() return cdm().frames[id] end }
     append(fields, row({
-        B:Anchor(id, { path = 'position.anchorPoint', label = 'Anchor Point', width = 25 }),
+        anchor,
         B:Anchor(id, { path = 'position.relativePoint', label = 'Relative Anchor Point', width = 25 }),
         B:Range(id, { path = 'position.XOff', label = 'X Offset', width = 25 }, -2000, 2000, 1),
         B:Range(id, { path = 'position.YOff', label = 'Y Offset', width = 25 }, -2000, 2000, 1),

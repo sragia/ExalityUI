@@ -54,6 +54,7 @@ function generalOptions:GetOptions()
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'anchorPoint',
+            screen = { frame = function() return EXUI:GetModule('mythic-plus-timer-display').frame end },
             depends = function()
                 return selfModule.Data:GetValue('enable')
             end,

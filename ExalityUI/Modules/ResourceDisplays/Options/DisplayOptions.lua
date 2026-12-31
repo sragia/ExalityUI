@@ -149,6 +149,7 @@ function displayOptions:GetOptions(displayID)
                 type = 'anchor-point',
                 label = 'Anchor Point',
                 name = 'anchorPoint',
+                screen = { frame = function() return core.frames[displayID] end },
                 currentValue = function()
                     return core:GetValueForDisplay(displayID, 'anchorPoint')
                 end,

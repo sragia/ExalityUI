@@ -1414,6 +1414,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 label = 'Anchor Point',
                 name = 'anchorPoint',
                 depends = enabled,
+                screen = { frame = function() return Minimap end },
                 currentValue = function() return self.Data:GetValue('anchorPoint') end,
                 onChange = function(value)
                     self.Data:SetValue('anchorPoint', value)

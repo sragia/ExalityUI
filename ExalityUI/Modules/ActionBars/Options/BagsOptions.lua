@@ -57,6 +57,8 @@ bagsOptions.GetOptions = function(self, mod)
     }
 
     EXUI.utils.append(fields, barOptions:GetPositionFields(mod, db, db.bags, function()
+        return BagsBar
+    end, function()
         mod:RefreshMicroMenu()
     end))
 

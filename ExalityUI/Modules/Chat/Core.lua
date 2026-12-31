@@ -888,6 +888,11 @@ chat.GetOptions = function(self, currTabID)
             label = 'Anchor Point',
             name = 'anchorPoint',
             width = 50,
+            -- Tabs and the edit box sit outside the frame.
+            screen = {
+                frame = function() return EXUI:GetModule('chat-window').frame end,
+                margin = { TOP = 58, BOTTOM = 58 },
+            },
             depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('anchorPoint') or 'BOTTOMLEFT'

@@ -84,6 +84,8 @@ microMenuOptions.GetOptions = function(self, mod)
     }
 
     EXUI.utils.append(fields, barOptions:GetPositionFields(mod, db, db.microMenu, function()
+        return MicroMenuContainer
+    end, function()
         mod:RefreshMicroMenu()
     end))
 

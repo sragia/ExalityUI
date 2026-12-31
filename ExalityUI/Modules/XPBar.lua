@@ -285,6 +285,7 @@ xpBar.GetOptions = function(self)
             label = 'Anchor Point',
             name = 'anchorPoint',
             depends = enabled,
+            screen = { frame = function() return self.frame end, margin = 0 },
             currentValue = function()
                 return self.Data:GetValue('anchorPoint')
             end,

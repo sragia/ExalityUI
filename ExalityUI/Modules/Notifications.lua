@@ -214,6 +214,10 @@ notifications.GetOptions = function(self)
             label = 'Anchor Point',
             name = 'anchor',
             depends = enabled,
+            screen = {
+                frame = function() return self.anchor end,
+                margin = { RIGHT = 260, BOTTOM = 160 },
+            },
             currentValue = function()
                 return self.Data:GetValue('anchor')
             end,

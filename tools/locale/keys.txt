@@ -1,6 +1,10 @@
 %d displays
+%d down
+%d left
 %d of %d
+%d right
 %d settings changed. Reload UI to apply changes.
+%d up
 %s (before setup)
 %s (setup)
 %s already places this Resource Display, so this spot stays empty.
@@ -31,6 +35,9 @@ Abbreviated shortens large values (1.2M). Full writes the whole value with separ
 Above
 Above 0 fades instead of hiding, and the item keeps its spot in the group.
 Above Message
+Above, in the middle
+Above, on the left
+Above, on the right
 Achievements
 Action Bar %d
 Action Bars
@@ -129,6 +136,7 @@ Autocast Particles
 Autocast Scale
 Available tags
 Back
+Back to the Spot
 Backdrop Color
 Background
 Background Color
@@ -165,6 +173,9 @@ Battleground
 Before Groups
 Below
 Below Message
+Below, in the middle
+Below, on the left
+Below, on the right
 Beside Message
 Beside the middle
 Big Defensive
@@ -340,6 +351,7 @@ Custom Lines
 Custom Mods
 Custom Mythic+ timer with enemy forces, upgrade breakpoints, and boss tracking. Use Edit Mode to reposition when enabled.
 Custom Scale
+Custom Spot
 Custom Text
 Custom Texts
 Custom Unit
@@ -391,6 +403,7 @@ Distance
 Dont Load On Player
 Down
 Drag anything to move it, click it to resize.
+Drag it where you want it
 Drag things on this small screen, or later on the real one: type /exui and press Edit Mode.
 Draw a soft glow band around a cutout that matches your shape.
 Draw in white. Colors come from the border color settings.
@@ -636,6 +649,7 @@ Highlight Mouseover
 Highlight Target
 Highlights attackable units when their health drops below the threshold.
 Highlights the aura while refreshing it keeps the remaining duration (pandemic window).
+Hold to keep moving, hold Shift for bigger steps.
 Holy Power
 Honor
 Horizontal
@@ -685,6 +699,7 @@ Info Bars
 Info Texts
 Info texts are data brokers
 Initiative
+Inside: %s
 Instance
 Interaction
 Interface
@@ -808,7 +823,13 @@ More actions
 Mostly %s
 Mouseover
 Mouseover Border Color
+Move Down
 Move Here
+Move Left
+Move Right
+Move Up
+Move on Screen
+Moved: %s
 Music
 My Class
 Mythic+
@@ -832,6 +853,8 @@ New files need a full game restart. Changes to existing files only need a `/relo
 New items
 Next
 Next Overlapping Frame
+Next to it, on the left
+Next to it, on the right
 Next to the frame
 No Cooldown Manager groups on this character
 No Icon
@@ -876,7 +899,9 @@ On Cooldown
 On Cooldown Color
 On Hover
 On Mouseover
+On the edge: %s
 On your frame
+On, the cast bar moves together with the unit frame. Off, it can go anywhere on the screen.
 One at a time is fine
 One color
 One combined bag and bank window.
@@ -903,6 +928,7 @@ Open options
 Options Window Scale
 Options closed because you entered combat.
 Options: %s
+Or pick a spot on the small screen, and use the arrows for the last bit.
 Orbit Angle
 Orientation
 Other
@@ -956,6 +982,7 @@ Pixel Border
 Pixel Length
 Pixel Lines
 Pixel Thickness
+Place on Screen
 Placed in Cooldown Manager group %s, which is not loaded on this character, so the position here is used.
 Placement
 Play Sound
@@ -1311,6 +1338,9 @@ The game's Cooldown Manager has nothing for you yet, so these come from your act
 The glow image must be `512x96`. It uses the style's margins plus the band.
 The nameplate target glow sits outside the plate, so it needs its own image.
 The new profile is loaded right away. This reloads the UI.
+The part of the frame behind it that it is held to. The offsets move it from there.
+The part of the screen it is held to. The offsets move it from there.
+The part of this element that is held in place.
 The preset could not be read.
 The setup Exality plays with, added as a new profile.
 The shape itself: white where things stay visible, transparent where they get cut away.
@@ -1447,6 +1477,7 @@ What goes in the lower corners?
 What goes in the middle?
 What kind of minimap?
 When
+Where It Sits
 Where do your unit frames go?
 Where files go
 Where lines shorter than the longest one sit.

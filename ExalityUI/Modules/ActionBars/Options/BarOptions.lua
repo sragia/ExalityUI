@@ -19,7 +19,16 @@ local function isSingleWidgetBar(barId)
     return barId == 'extra' or barId == 'vehicleLeave'
 end
 
-barOptions.GetPositionFields = function(self, mod, db, scope, onRefresh, withStrata)
+local function getBarFrame(barId)
+    if barId == 'extra' then
+        return EXUI:GetModule('action-bars-extra-abilities').anchorFrame
+    elseif barId == 'vehicleLeave' then
+        return EXUI:GetModule('action-bars-leave-vehicle').frame
+    end
+    return EXUI:GetModule('action-bars-bar'):Get(barId)
+end
+
+barOptions.GetPositionFields = function(self, mod, db, scope, getFrame, onRefresh, withStrata)
     local function save(refresh)
         mod.Data:SetDB(db)
         if refresh and onRefresh then
@@ -42,6 +51,7 @@ barOptions.GetPositionFields = function(self, mod, db, scope, onRefresh, withStr
                             label = 'Anchor Point',
                             name = 'anchorPoint',
                             flex = 1,
+                            screen = { frame = getFrame },
                             currentValue = function() return scope.anchorPoint end,
                             onChange = function(v)
                                 scope.anchorPoint = v
@@ -263,6 +273,8 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
             })
         end
         appendFields(fields, self:GetPositionFields(mod, db, bar, function()
+            return getBarFrame(barId)
+        end, function()
             mod:RefreshBar(barId)
         end, not isSingleWidgetBar(barId)))
         if barId == 'bar1' then

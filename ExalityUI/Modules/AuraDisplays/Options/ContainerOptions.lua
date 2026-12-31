@@ -106,6 +106,7 @@ function containerOptions:GetOptions(displayID)
             label = 'Anchor Point',
             name = 'anchorPoint',
             width = 25,
+            screen = { frame = function() return EXUI:GetModule('aura-displays-display').frames[displayID] end },
             currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'anchorPoint') end,
             onChange = function(v)
                 auraDisplays:UpdateDisplayValue(displayID, 'anchorPoint', v); auraDisplays:RefreshDisplay(displayID)

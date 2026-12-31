@@ -100,6 +100,8 @@ EXUI.GetChangelog = function()
                         { 'New',      'Frame Strata and Frame Level options for unit frames, action bars, XP bar, notifications, data brokers, objective tracker, damage meters, raid tools, flight timer, bags and aura displays' },
                         { 'New',      'Text Shadow options everywhere a font outline can be picked' },
                         { 'New',      '/exui edit toggles Edit Mode and /exui help lists the commands. Right-clicking the minimap button toggles Edit Mode' },
+                        { 'New',      'With Advanced Options off, positions no longer need anchor points and offsets: pick a spot on a small picture and fine-tune it with arrows. Things that stand on their own get a Move on Screen button that opens Edit Mode with them selected' },
+                        { 'Improved', 'Anchor Point and Relative Anchor Point now have tooltips that explain what they do' },
                         { 'Improved', 'Options keep your place: switching items keeps the same tab, and switching Advanced Options keeps the page you are on' },
                         { 'Improved', 'Options line up in columns, and settings that appear or hide no longer stretch the ones next to them. Repeated text settings are grouped per text, and related settings share a row' },
                         { 'Improved', 'With Advanced Options off, per-text fonts, font outlines, shadows, border thickness, angles and similar fine tuning are hidden too, leaving sizes, colors, textures and positions. Fonts can still be changed everywhere at once in Styles > Fonts' },

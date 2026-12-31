@@ -852,6 +852,7 @@ raidToolsModule.GetToolOptions = function(self, toolID)
             {
                 type = 'anchor-point',
                 name = 'encounterTimerAnchor',
+                screen = { frame = function() return self.encounterTimerFrame end },
                 label = 'Anchor Point',
                 currentValue = function()
                     return data:GetDataByKey('encounterTimerAnchor')

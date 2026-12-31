@@ -29,13 +29,14 @@ castBar.GetOptions = function(self, unit)
     local function anchoredToScreen()
         return not get('castbarAnchorToFrame')
     end
-    local function anchor(name, label, depends, shareSlot)
+    local function anchor(name, label, depends, shareSlot, screen)
         return {
             type = 'anchor-point',
             label = label,
             name = name,
             depends = depends,
             shareSlot = shareSlot,
+            screen = screen,
             currentValue = function()
                 return get(name)
             end,
@@ -158,6 +159,7 @@ castBar.GetOptions = function(self, unit)
             type = 'toggle',
             name = 'castbarAnchorToFrame',
             label = 'Anchor to Frame',
+            tooltip = { text = 'On, the cast bar moves together with the unit frame. Off, it can go anywhere on the screen.' },
             currentValue = function()
                 return get('castbarAnchorToFrame')
             end,
@@ -172,7 +174,12 @@ castBar.GetOptions = function(self, unit)
             width = 50
         },
         anchor('castbarAnchorPoint', 'Anchor Point', anchoredToFrame),
-        anchor('castbarAnchorPointUIParent', 'Anchor Point', anchoredToScreen, true),
+        anchor('castbarAnchorPointUIParent', 'Anchor Point', anchoredToScreen, true, {
+            frame = function()
+                local frame = core.frames[unit] or core.frames[unit .. 1]
+                return frame and frame.Castbar and frame.Castbar.container
+            end,
+        }),
         anchor('castbarRelativeAnchorPoint', 'Relative Anchor Point', anchoredToFrame),
         anchor('castbarRelativeAnchorPointUIParent', 'Relative Anchor Point', anchoredToScreen, true),
         offset('castbarXOff', 'X Offset', anchoredToFrame),

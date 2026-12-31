@@ -7,6 +7,15 @@ local core = EXUI:GetModule('uf-core')
 ---@class EXUIUnitFramesOptionsSizeAndPosition
 local sizeAndPosition = EXUI:GetModule('uf-options-size-and-position')
 
+local CONTAINER_UNITS = { boss = true, arena = true }
+
+local function getUnitFrame(unit)
+    if CONTAINER_UNITS[unit] then
+        return EXUI:GetModule('uf-unit-' .. unit).container
+    end
+    return core.headers[unit] or core.frames[unit]
+end
+
 sizeAndPosition.GetOptions = function(self, unit, layoutFields)
     local strataFields = EXUI.utils.frameStrataFields(function(key)
         return core:GetValueForUnit(unit, key)
@@ -63,6 +72,8 @@ sizeAndPosition.GetOptions = function(self, unit, layoutFields)
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'positionAnchorPoint',
+            -- Room for cast bars and auras around the frame.
+            screen = { frame = function() return getUnitFrame(unit) end, margin = 40 },
             currentValue = function()
                 return core:GetValueForUnit(unit, 'positionAnchorPoint')
             end,

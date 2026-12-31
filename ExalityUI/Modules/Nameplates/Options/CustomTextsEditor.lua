@@ -201,7 +201,8 @@ editor.Populate = function(self, id)
         field:Destroy()
     end
     wipe(self.fields)
-    for _, option in ipairs(self:GetOptions(id)) do
+    local options = EXUI:GetModule('options-position-picker'):Apply(self:GetOptions(id), optionsFields:IsAdvancedMode())
+    for _, option in ipairs(options) do
         if optionsFields:ShouldMountOptionNode(option) then
             local field = optionsFields:GetField(option)
             optionsFields:CreateOrUpdateTooltip(field, option.tooltip)

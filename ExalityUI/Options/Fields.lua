@@ -1060,7 +1060,7 @@ end
 optionsFields.NormalizeOptions = function(self, fields)
     local expanded = self:ExpandOptions(fields)
     local grouped = self:ConvertTitleFieldsToGroups(expanded)
-    return self:AdaptToTree(grouped)
+    return self:AdaptToTree(EXUI:GetModule('options-position-picker'):Apply(grouped, self:IsAdvancedMode()))
 end
 
 optionsFields.ClearLayout = function(self)
@@ -1810,6 +1810,9 @@ optionsFields.GetField = function(self, field)
         ['anchor-point'] = function()
             local f = EXFrames:GetFrame('anchor-point'):Create()
             return f
+        end,
+        ['position-picker'] = function()
+            return EXUI:GetModule('options-position-picker'):Create()
         end,
         ['title'] = function()
             return EXFrames:GetFrame('title'):Create()

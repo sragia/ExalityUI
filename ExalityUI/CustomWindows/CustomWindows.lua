@@ -236,6 +236,17 @@ local function PositionOption(fieldType, label, name, key)
 end
 
 local function GetLootRollsOptions()
+    local anchorOption = PositionOption('anchor-point', 'Anchor Point', 'lootRollsAnchor', 'LootRollsAnchor')
+    anchorOption.screen = {
+        frame = function() return lootRolls.anchor end,
+        onPlace = function(point)
+            if (point:find('TOP') or point:find('BOTTOM')) then
+                customWindows.Data:SetValue('LootRollsGrowth', point:find('TOP') and 'down' or 'up')
+                lootRolls:Layout()
+                optionsFields:RefreshOptions()
+            end
+        end,
+    }
     return {
         {
             type = 'disclaimer',
@@ -312,7 +323,7 @@ local function GetLootRollsOptions()
             },
         }, IsEnabled('LootRollsEnabled')),
         Group('Position', 'lootRollsPosition', {
-            PositionOption('anchor-point', 'Anchor Point', 'lootRollsAnchor', 'LootRollsAnchor'),
+            anchorOption,
             PositionOption('anchor-point', 'Relative Anchor Point', 'lootRollsRelativeAnchor', 'LootRollsRelativeAnchor'),
             { type = 'spacer', width = 50 },
             PositionOption('range', 'X Offset', 'lootRollsXOff', 'LootRollsXOff'),

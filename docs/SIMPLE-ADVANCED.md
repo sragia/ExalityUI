@@ -18,6 +18,13 @@ becomes, so the whole group hides). CDM builder specs take it as `spec(..., { ad
   Dropdowns with `isFontDropdown = true` are hidden too: Styles > Fonts changes fonts everywhere, so per-element
   font faces are fine tuning. Font size and colour stay in Simple.
   Titles and fields without a `name` are never caught by the heuristic. Anchor points are never hidden.
+- An anchor point pair followed by its X/Y Offset (by label, see `Options/Frames/PositionPicker.lua`) becomes one
+  `position-picker` in Simple: a small picture with spots and arrows. Advanced keeps the four fields and explains the
+  two points. Anything counts as part of another frame unless the first anchor point has
+  `screen = { frame = function() return frame end }`: that is for frames that stand freely on the screen and are
+  registered with the editor. It adds the Move on Screen button. `margin` keeps a distance from the screen edges
+  (default 10), `onPlace(point)` runs after a spot is picked. Tables below list the offsets as hidden, because the
+  sliders are.
 - `depends` and `advanced` are independent: a field shows only when its `depends` returns true and it is not hidden
   by Simple mode.
 - To hide everything after a feature toggle while it is off, use `optionsFields:DependOn(fields, isOn)` (copies the
@@ -63,7 +70,7 @@ Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow
 Every top-level frame whose position offsets are hidden (bars, unit frames, cast bars, chat, minimap, tracker,
 meters, timers, notifications, brokers, aura displays, roll frames) is registered with `editor:RegisterFrameForEditor`,
 so in Simple mode it can still be placed by dragging it in the editor. Offsets of texts and icons inside a frame
-(unit frame texts, minimap clock, nameplate texts and so on) only keep their anchor points in Simple mode.
+(unit frame texts, minimap clock, nameplate texts and so on) are changed with the arrows of the position picker.
 
 ## Changed in this pass
 
