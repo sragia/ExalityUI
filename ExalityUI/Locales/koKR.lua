@@ -232,6 +232,7 @@ EXUI:RegisterLocale('koKR', {
     ['I heal: put my group in the middle'] = '치유 담당: 파티를 화면 가운데로',
     ['Added as a new profile. Your current profile stays as it is.'] = '새 프로필로 추가됩니다. 현재 프로필은 그대로 유지됩니다.',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = '주문, 색상, 자원은 직업에 맞춰지고 크기는 화면에 맞춰집니다.',
+    ['Your action bars stay visible while you are still learning spells.'] = '아직 주문을 배우는 동안에는 행동 단축바가 계속 보입니다.',
     ['Adjust it first'] = '먼저 조정하기',
     ['Use this UI'] = '이 UI 사용',
     ['Clean'] = '깔끔함',

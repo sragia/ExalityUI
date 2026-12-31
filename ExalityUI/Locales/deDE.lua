@@ -232,6 +232,7 @@ EXUI:RegisterLocale('deDE', {
     ['I heal: put my group in the middle'] = 'Ich heile: Gruppe in die Mitte',
     ['Added as a new profile. Your current profile stays as it is.'] = 'Wird als neues Profil hinzugefügt. Dein aktuelles Profil bleibt, wie es ist.',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = 'Zauber, Farben und Ressourcen richten sich nach deiner Klasse, Größen nach deinem Bildschirm.',
+    ['Your action bars stay visible while you are still learning spells.'] = 'Deine Aktionsleisten bleiben sichtbar, solange du noch Zauber lernst.',
     ['Adjust it first'] = 'Erst anpassen',
     ['Use this UI'] = 'Dieses verwenden',
     ['Clean'] = 'Aufgeräumt',

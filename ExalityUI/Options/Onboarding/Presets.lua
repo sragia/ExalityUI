@@ -120,3 +120,12 @@ presets.Apply = function(self, pending, id, healer)
     end
     pending.style = preset.style or pending.style
 end
+
+-- Without cooldowns from the game there may be nothing else on screen to show the spells.
+presets.KeepBars = function(self, pending, context)
+    if pending.choices.barVisibility == 'hover' and context.cooldowns.spells then
+        pending.choices.barVisibility = 'always'
+        return true
+    end
+    return false
+end

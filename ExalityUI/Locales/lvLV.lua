@@ -232,6 +232,7 @@ EXUI:RegisterLocale('lvLV', {
     ['I heal: put my group in the middle'] = 'Es dziedinu: novietot grupu vidū',
     ['Added as a new profile. Your current profile stays as it is.'] = 'Tiek pievienota kā jauns profils. Pašreizējais profils paliek, kā ir.',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = 'Burvestības, krāsas un resursi pielāgojas tavai klasei, izmēri – tavam ekrānam.',
+    ['Your action bars stay visible while you are still learning spells.'] = 'Darbību joslas paliek redzamas, kamēr vēl apgūsti burvestības.',
     ['Adjust it first'] = 'Vispirms pielāgot',
     ['Use this UI'] = 'Izmantot šo',
     ['Clean'] = 'Tīra',

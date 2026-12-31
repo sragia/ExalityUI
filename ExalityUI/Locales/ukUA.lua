@@ -232,6 +232,7 @@ EXUI:RegisterLocale('ukUA', {
     ['I heal: put my group in the middle'] = 'Я цілитель: група в центрі екрана',
     ['Added as a new profile. Your current profile stays as it is.'] = 'Додається як новий профіль. Поточний профіль лишиться без змін.',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = 'Закляття, кольори й ресурси залежать від вашого класу, розміри – від вашого екрана.',
+    ['Your action bars stay visible while you are still learning spells.'] = 'Панелі дій лишаються видимими, доки ви ще вивчаєте закляття.',
     ['Adjust it first'] = 'Спершу налаштувати',
     ['Use this UI'] = 'Використати',
     ['Clean'] = 'Чистий',

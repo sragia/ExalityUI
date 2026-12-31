@@ -377,6 +377,7 @@ end
 wizard.RefreshPresets = function(self)
     local frame = self.pages.presets
     local isOwn = self.presetID == OWN_PRESET
+    local keepsBars
     if isOwn then
         self.pending = nil
         self.presetView = 'picture'
@@ -385,6 +386,7 @@ wizard.RefreshPresets = function(self)
         self.cooldowns = nil
         presets:Apply(self.pending, self.presetID, self.presetHealer)
         self:UpdateContext()
+        keepsBars = presets:KeepBars(self.pending, self.context)
     end
     local view = self.presetView
     for id, button in pairs(frame.views) do
@@ -396,6 +398,9 @@ wizard.RefreshPresets = function(self)
         card:UpdateBorder()
     end
     frame.healer:SetShown(not isOwn)
+    frame.healer.suppressOnChange = true
+    frame.healer:SetValue('value', self.presetHealer)
+    frame.healer.suppressOnChange = nil
     frame.picture:SetShown(view == 'picture')
     frame.canvas:SetShown(view ~= 'picture')
     if view == 'picture' then
@@ -409,7 +414,8 @@ wizard.RefreshPresets = function(self)
     end
     frame.description:SetText(frame.cards[self.presetID].description)
     frame.note:SetText(isOwn and L['Added as a new profile. Your current profile stays as it is.']
-        or L['Spells, colors and resources follow your class. Sizes follow your screen.'])
+        or L['Spells, colors and resources follow your class. Sizes follow your screen.']
+        .. (keepsBars and ' ' .. L['Your action bars stay visible while you are still learning spells.'] or ''))
     SetButtonText(self.doneButton, L['Adjust it first'])
     self.doneButton:SetShown(not isOwn)
 end
@@ -813,6 +819,7 @@ wizard.ShowPage = function(self, id, direction)
 end
 
 wizard.GoToStep = function(self, index, direction)
+    self.presetStep = nil
     if not self.guide then
         self:CreateGuide()
     end
@@ -844,19 +851,22 @@ wizard.GoToStep = function(self, index, direction)
     self.tip:SetHeight(CARD_INSET * 2 + 6 + self.tipTitle:GetStringHeight() + self.tipText:GetStringHeight())
 end
 
--- step: where the guided setup continues with the answers of the preset
+-- step: where the guided setup continues with the answers of the preset. Back leads to the presets again until
+-- something was changed.
 wizard.UsePreset = function(self, step)
     if self.presetID == OWN_PRESET then
         onboarding:ApplyPreset()
         return
     end
     self.history = {}
-    self.presetStep = step
+    self.fromPresets = true
     self:GoToStep(step, 1)
+    self.presetStep = step
 end
 
 wizard.StartMode = function(self, mode)
     self.presetStep = nil
+    self.fromPresets = false
     self.pending = onboarding:NewPending(mode)
     self.history = {}
     self.cooldowns = nil
@@ -880,7 +890,8 @@ wizard.Next = function(self)
 end
 
 wizard.Back = function(self)
-    if not self.pageID and self.stepIndex == self.presetStep then
+    if not self.pageID and (self.stepIndex == self.presetStep and #self.history == 0
+        or self.stepIndex == 1 and self.fromPresets) then
         self:ShowPage('presets', -1)
         return
     end
@@ -930,6 +941,8 @@ wizard.Show = function(self)
     self.finished = false
     self.pending = nil
     self.presetStep = nil
+    self.fromPresets = false
+    self.presetHealer = false
     self.presetID = presets:List()[1].id
     self.presetView = 'picture'
     self.window:SetScale(math.min(1, UIParent:GetWidth() * 0.96 / WINDOW_SIZE[1], UIParent:GetHeight() * 0.96 / WINDOW_SIZE[2]))

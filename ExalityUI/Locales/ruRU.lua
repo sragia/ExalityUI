@@ -232,6 +232,7 @@ EXUI:RegisterLocale('ruRU', {
     ['I heal: put my group in the middle'] = 'Я лекарь: группа в центре экрана',
     ['Added as a new profile. Your current profile stays as it is.'] = 'Добавляется как новый профиль. Текущий профиль останется без изменений.',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = 'Заклинания, цвета и ресурсы зависят от вашего класса, размеры – от вашего экрана.',
+    ['Your action bars stay visible while you are still learning spells.'] = 'Панели команд остаются видимыми, пока вы ещё изучаете заклинания.',
     ['Adjust it first'] = 'Сначала настроить',
     ['Use this UI'] = 'Использовать',
     ['Clean'] = 'Чистый',

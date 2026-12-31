@@ -62,10 +62,11 @@ test('every preset has its pictures and can be finished', function()
         assert(wizard.pages.presets.picture:IsShown())
         wizard:Next()
         assert(wizard.stepIndex == #steps.LIST, 'not on the last step')
+        local expected = wizard.context.cooldowns.spells and 'always' or preset.choices.barVisibility or 'always'
         wizard:Finish()
         assert(data.data.onboardingDone)
         local bars = EXUI:GetModule('action-bars'):GetDB().bars
-        assert(bars.bar1.visibility == (preset.choices.barVisibility or 'always'))
+        assert(bars.bar1.visibility == expected)
         local bags = EXUI:GetModule('onboarding-features'):Get('bags')
         assert(bags.get() == (preset.off == nil), preset.id .. ' bags')
     end
@@ -94,4 +95,29 @@ test('healers get their group in the middle with every preset', function()
         end
         wizard.window:HideWindow()
     end
+end)
+
+test('changes made after picking a preset survive Back', function()
+    Open('clean', false)
+    wizard:Next()
+    wizard:GoToStep(3, -1)
+    wizard:Change(function(pending) pending.choices.minimapSize = 300 end)
+    wizard:GoToStep(#steps.LIST, 1)
+    wizard:Back()
+    assert(wizard.stepIndex == #steps.LIST - 1 and wizard.pending.choices.minimapSize == 300)
+    wizard:GoToStep(1, -1)
+    wizard:Back()
+    assert(wizard.pageID == 'presets')
+    wizard.window:HideWindow()
+end)
+
+test('action bars stay visible for characters without cooldown data', function()
+    local apply = EXUI:GetModule('onboarding-apply')
+    local original = apply.GetViewerLists
+    apply.GetViewerLists = function() return nil end
+    Open('clean', false)
+    local visibility = wizard.pending.choices.barVisibility
+    apply.GetViewerLists = original
+    wizard.window:HideWindow()
+    assert(visibility == 'always', visibility)
 end)

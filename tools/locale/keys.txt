@@ -1508,6 +1508,7 @@ You cannot open the setup during combat.
 You cannot revert during combat.
 Your Buffs
 Your Debuffs on Target
+Your action bars stay visible while you are still learning spells.
 Your bars in the middle, always in view
 Your buffs and debuffs
 Your cast bar

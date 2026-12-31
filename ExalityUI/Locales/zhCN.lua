@@ -232,6 +232,7 @@ EXUI:RegisterLocale('zhCN', {
     ['I heal: put my group in the middle'] = '我是治疗：把队伍放在中间',
     ['Added as a new profile. Your current profile stays as it is.'] = '作为新配置文件添加。当前配置文件保持不变。',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = '法术、颜色和资源会随职业变化，大小会随屏幕变化。',
+    ['Your action bars stay visible while you are still learning spells.'] = '在你仍在学习法术时，动作条会保持显示。',
     ['Adjust it first'] = '先调整',
     ['Use this UI'] = '使用这套界面',
     ['Clean'] = '简洁',

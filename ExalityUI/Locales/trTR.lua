@@ -232,6 +232,7 @@ EXUI:RegisterLocale('trTR', {
     ['I heal: put my group in the middle'] = 'Şifacıyım: grubumu ortaya koy',
     ['Added as a new profile. Your current profile stays as it is.'] = 'Yeni bir profil olarak eklenir. Mevcut profilin olduğu gibi kalır.',
     ['Spells, colors and resources follow your class. Sizes follow your screen.'] = 'Büyüler, renkler ve kaynaklar sınıfına, boyutlar ekranına uyar.',
+    ['Your action bars stay visible while you are still learning spells.'] = 'Hâlâ büyü öğrenirken eylem çubukların görünür kalır.',
     ['Adjust it first'] = 'Önce ayarla',
     ['Use this UI'] = 'Bu arayüzü kullan',
     ['Clean'] = 'Sade',
