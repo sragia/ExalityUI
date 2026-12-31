@@ -21,10 +21,15 @@ local DEFAULTS = {
     maxWidth = 100,
 }
 
-customTexts.Create = function(self)
+customTexts.Create = function(self, tag)
     local id = EXUI.utils.generateRandomString(10)
     local db = npCore:GetValue('customTexts') or {}
-    db[id] = EXUI:GetModule('styles-typography'):ApplyGlobalTo(EXUI.utils.deepCloneTable(DEFAULTS))
+    local text = EXUI:GetModule('styles-typography'):ApplyGlobalTo(EXUI.utils.deepCloneTable(DEFAULTS))
+    text.tag = tag or text.tag
+    EXUI:GetModule('text-choices'):PlaceOnFreeSpot(text, function(key)
+        return npCore:GetValue(key)
+    end)
+    db[id] = text
     npCore:SetValue('customTexts', db)
     return id
 end

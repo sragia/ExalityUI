@@ -54,7 +54,9 @@ Options/Main.lua
 Options/ModuleSelector.lua
 Options/Frames/ResourceColorCurve.lua
 Options/Frames/StylePreview.lua
+Options/TextChoices.lua
 Options/Fields.lua
+Options/Frames/TextChoicePicker.lua
 Options/Onboarding/Onboarding.xml
 
 # Styles

@@ -30,11 +30,18 @@ customTexts.GetOptions = function(self, unit)
         if (db) then
             table.insert(options, {
                 type = 'custom-texts-list-item',
-                customTexts = {
-                    unit = unit,
-                    id = id
-                },
-                tag = db.tag,
+                getTag = function()
+                    return ctCore:GetValue(unit, id, 'tag')
+                end,
+                onEdit = function(listItem)
+                    EXUI:GetModule('custom-texts-editor'):Show(unit, id, listItem)
+                end,
+                onDelete = function()
+                    EXUI:GetModule('custom-texts-editor'):CloseText(id)
+                    ctCore:Delete(unit, id)
+                    optionsCore:RefreshCurrentView()
+                    UFCore:UpdateFrameForUnit(unit)
+                end,
                 width = 100
             })
         end
@@ -48,17 +55,11 @@ customTexts.GetOptions = function(self, unit)
         })
     end
 
-    table.insert(options, {
-        type = 'button',
-        label = 'Add Custom Text',
-        onClick = function()
-            ctCore:Create(unit)
-            optionsCore:RefreshCurrentView()
-            UFCore:UpdateFrameForUnit(unit)
-        end,
-        width = 100,
-        color = { 30 / 255, 120 / 255, 0, 1 }
-    })
+    table.insert(options, EXUI:GetModule('text-choice-picker'):GetAddButton(unit, function(tag)
+        ctCore:Create(unit, tag)
+        optionsCore:RefreshCurrentView()
+        UFCore:UpdateFrameForUnit(unit)
+    end))
 
     return options
 end

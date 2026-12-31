@@ -18,6 +18,9 @@ local npCore = EXUI:GetModule('np-core')
 ---@class EXUINameplatesPreview
 local preview = EXUI:GetModule('np-preview')
 
+---@class EXUITextChoices
+local textChoices = EXUI:GetModule('text-choices')
+
 preview.frame = nil
 preview.host = nil
 preview.parent = nil
@@ -292,13 +295,16 @@ preview.Refresh = function(self)
     end
 
     if db.nameEnable then
-        frame.Name:SetText('Preview Dummy')
+        frame.Name:SetText(textChoices:GetExample(db.nameTag))
     end
     if db.healthpercEnable then
-        frame.HealthPerc:SetText('65%')
+        frame.HealthPerc:SetText(textChoices:GetExample(db.healthpercTag))
     end
     if db.healthEnable then
-        frame.HealthText:SetText('65k')
+        frame.HealthText:SetText(textChoices:GetExample(db.healthTag))
+    end
+    for id, container in pairs(frame.CustomTexts) do
+        container.Text:SetText(textChoices:GetExample(db.customTexts[id].tag))
     end
 
     local driver = EXUI:GetModule('np-driver')

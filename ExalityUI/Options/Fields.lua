@@ -58,6 +58,7 @@ local BOTTOM_ALIGN_FIELD_TYPES = {
     ['icon-input'] = true,
     editbox = true,
     ['anchor-point'] = true,
+    ['text-choice'] = true,
 }
 
 local DISPLAY_TEXT_KEYS = { 'label', 'text', 'buttonText', 'description' }
@@ -1810,6 +1811,9 @@ optionsFields.GetField = function(self, field)
         ['anchor-point'] = function()
             local f = EXFrames:GetFrame('anchor-point'):Create()
             return f
+        end,
+        ['text-choice'] = function()
+            return EXUI:GetModule('text-choice-picker'):Create()
         end,
         ['title'] = function()
             return EXFrames:GetFrame('title'):Create()

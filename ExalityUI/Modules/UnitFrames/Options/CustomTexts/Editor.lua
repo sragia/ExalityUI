@@ -32,47 +32,27 @@ editor.CreateWindow = function(self)
 end
 
 editor.GetOptions = function(self, unit, id)
-    local fields = {
-        {
-            type = 'title',
-            width = 100,
-            label = 'Tag',
-            size = 18
-        },
-        {
-            type = 'edit-box',
-            label = 'Tag',
-            name = 'tag',
-            currentValue = function()
-                return ctCore:GetValue(unit, id, 'tag')
-            end,
-            onChange = function(value)
-                if (not EXUI:GetModule('oUF-Tags'):IsValidTagString(value)) then
-                    return
+    local fields = EXUI:GetModule('text-choice-picker'):GetFields({
+        name = 'tag',
+        unit = unit,
+        width = 100,
+        get = function()
+            return ctCore:GetValue(unit, id, 'tag')
+        end,
+        set = function(value)
+            ctCore:UpdateValue(unit, id, 'tag', value)
+            UFCore:UpdateFrameForUnit(unit)
+            self.currentListItem:RefreshTag()
+        end,
+        refresh = function()
+            C_Timer.After(0, function()
+                if self.window:IsShown() and self.currentID == id then
+                    self:Populate(unit, id)
                 end
-                ctCore:UpdateValue(unit, id, 'tag', value)
-                UFCore:UpdateFrameForUnit(unit)
-                self.currentListItem:RefreshTag()
-            end,
-            width = 75
-        },
-        {
-            type = 'button',
-            name = 'tagInfo',
-            icon = {
-                file = EXUI.const.textures.frame.icons.info,
-                width = 16,
-                height = 16,
-            },
-            onClick = function()
-                EXUI:GetModule('uf-options-tags-info'):Show()
-            end,
-            tooltip = {
-                text = 'Available tags'
-            },
-            color = { 3 / 255, 140 / 255, 252 / 255, 1 },
-            width = 12
-        },
+            end)
+        end,
+    })
+    EXUI.utils.append(fields, {
         {
             type = 'title',
             width = 100,
@@ -146,7 +126,7 @@ editor.GetOptions = function(self, unit, id)
             end,
             width = 50
         },
-    }
+    })
 
     for _, field in ipairs(EXUI.utils.fontShadowFields(
         'font',
@@ -350,4 +330,10 @@ editor.Show = function(self, unit, id, listItem)
             self:UpdateScroll()
         end
     end)
+end
+
+editor.CloseText = function(self, id)
+    if (self.currentID == id and self.window) then
+        self.window:HideWindow()
+    end
 end

@@ -103,6 +103,8 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Options keep your place: switching items keeps the same tab, and switching Advanced Options keeps the page you are on' },
                         { 'Improved', 'Options line up in columns, and settings that appear or hide no longer stretch the ones next to them. Repeated text settings are grouped per text, and related settings share a row' },
                         { 'Improved', 'With Advanced Options off, per-text fonts, font outlines, shadows, border thickness, angles and similar fine tuning are hidden too, leaving sizes, colors, textures and positions. Fonts can still be changed everywhere at once in Styles > Fonts' },
+                        { 'New',      'Unit Frames and Nameplates: "What should it show?" picks the content of a text from a list of plain names, like Health and Health % or Level and Name, each with an example. No tag codes needed. With Advanced Options on, the pick fills the Tag box, which stays editable' },
+                        { 'Improved', 'Add Custom Text asks what the text should show and puts it on a free spot of the unit frame or nameplate. Custom texts are listed by name, and the nameplate preview shows them too' },
                         { 'Improved', 'Group headers use an arrow instead of an eye and smoothly slide open and closed' },
                         { 'Improved', 'Settings of a turned off element or feature are hidden until it is turned on' },
                         { 'Improved', 'Turned off modules are marked with a crossed out eye in the sidebar, and their pages show a button to turn them on' },
