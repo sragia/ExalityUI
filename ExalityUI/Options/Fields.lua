@@ -12,6 +12,9 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIOptionsPlainWords
 local plainWords = EXUI:GetModule('options-plain-words')
 
+---@class EXUIOptionsHistory
+local history = EXUI:GetModule('options-history')
+
 ---@class ExalityFramesTooltipInput
 local tooltip = EXFrames:GetFrame('tooltip')
 
@@ -625,17 +628,12 @@ optionsFields.ResolveOptionIDs = function(self, module)
     end
 end
 
----@param tabID string|nil the first one when left out, same for itemID
-optionsFields.OpenPage = function(self, moduleName, tabID, itemID)
-    self._moduleKey = moduleName
-    self.currTabID = tabID
-    self.currItemID = itemID
-    self.lastInnerTabID = nil
-    optionsController:SetSelectedModule(moduleName)
-end
-
 optionsFields.Refresh = function(self)
     if not self.host then
+        return
+    end
+    if self._heldRefresh then
+        self._heldRefresh = 'page'
         return
     end
     self._refreshingFields = false
@@ -702,6 +700,31 @@ optionsFields.Refresh = function(self)
     end
     self._buildingChrome = false
     self:RefreshFields()
+end
+
+--- Runs fn, which may change many settings, and rebuilds the page once afterwards.
+optionsFields.HoldRefresh = function(self, fn)
+    self._heldRefresh = 'fields'
+    xpcall(fn, CallErrorHandler)
+    local held = self._heldRefresh
+    self._heldRefresh = nil
+    if held == 'page' then
+        self:Refresh()
+    else
+        self:RefreshOptions()
+    end
+end
+
+--- Scrolls a field into view.
+optionsFields.ShowField = function(self, field)
+    local scroll = self:GetActiveScrollFrame()
+    if not scroll or not field or not field:IsVisible() then
+        return
+    end
+    local top, bottom = field:GetTop(), field:GetBottom()
+    if top and (top > scroll:GetTop() or bottom < scroll:GetBottom()) then
+        scroll:SmoothScrollTo(scroll:GetVerticalScroll() + scroll:GetTop() - top - scroll:GetHeight() / 3)
+    end
 end
 
 optionsFields.RefreshOptions = function(self)
@@ -1372,14 +1395,17 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
             local fieldFrame = self:AcquireField(node, cachedFields, parentLayout, mountPath)
             if fieldFrame then
                 self:CreateOrUpdateTooltip(fieldFrame, node.tooltip or plainWords:GetTooltip(node.label))
+                local display = self:LocalizeOption(node)
+                history:Attach(fieldFrame, display, node)
                 if fieldFrame.SetOptionData then
                     fieldFrame.suppressOnChange = true
-                    fieldFrame:SetOptionData(self:LocalizeOption(node))
+                    fieldFrame:SetOptionData(display)
                     fieldFrame.suppressOnChange = false
                 end
                 fieldFrame:Show()
                 table.insert(builtFields, fieldFrame)
                 parentLayout:Add(fieldFrame, self:FieldLayoutSpec(node))
+                history:UpdateMark(node)
             end
         end
     end
@@ -1553,7 +1579,7 @@ optionsFields.CreateOrUpdateTooltip = function(self, field, tooltipInfo)
 end
 
 optionsFields.RefreshFields = function(self)
-    if self._refreshingFields then
+    if self._refreshingFields or self._heldRefresh then
         return
     end
     self._refreshingFields = true
@@ -1645,8 +1671,10 @@ optionsFields._RefreshFields = function(self)
         end
     end
 
+    local defaults = history:GetPageDefaults(currentModule)
     local rawFields = self:GetPageOptions(currentModule)
     local tree = self:NormalizeOptions(rawFields)
+    history:BeginPage(currentModule, tree, defaults)
     local width = self:GetContentWidth()
     if self.container and self.container.SetWidth then
         self.container:SetWidth(width)
@@ -1666,6 +1694,7 @@ optionsFields._RefreshFields = function(self)
     end
 
     self.fields = newFields
+    history:Notify()
 
     for _, oldField in ipairs(oldFields) do
         local keep = false

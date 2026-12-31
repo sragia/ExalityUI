@@ -30,6 +30,7 @@ portraitOptions.GetOptions = function(self, unit)
             type = 'toggle',
             label = 'Enable',
             name = 'portraitEnable',
+            isFeatureToggle = true,
             currentValue = function()
                 return GetValue(unit, 'portraitEnable')
             end,

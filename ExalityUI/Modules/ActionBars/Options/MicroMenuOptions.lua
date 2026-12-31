@@ -31,6 +31,7 @@ microMenuOptions.GetOptions = function(self, mod)
             type = 'toggle',
             label = 'Enable',
             name = 'micro_enable',
+            isFeatureToggle = true,
             width = 100,
             currentValue = function() return db.microMenu.enable end,
             onChange = function(v)

@@ -18,6 +18,9 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIOptionsCatalog
 local catalog = EXUI:GetModule('options-catalog')
 
+---@class EXUIOptionsHistory
+local history = EXUI:GetModule('options-history')
+
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
@@ -50,6 +53,8 @@ local ASSETS = {
     iconProfiles = [[Interface/Addons/ExalityUI/Options/Assets/icon-profiles.png]],
     iconEditMode = [[Interface/Addons/ExalityUI/Options/Assets/icon-editmode.png]],
     iconChevron = [[Interface/Addons/ExalityUI/Options/Assets/icon-chevron-right.png]],
+    iconUndo = [[Interface/Addons/ExalityUI/Options/Assets/icon-undo.png]],
+    iconRedo = [[Interface/Addons/ExalityUI/Options/Assets/icon-redo.png]],
 }
 
 local LAYOUT = {
@@ -73,6 +78,9 @@ local HEADER_ICON_SIZE = 18
 local MODE_TOGGLE_LABEL_GAP = 10
 local BACKING_ALPHA = 0.6
 local PAGE_HINT_GAP = 12
+local HISTORY_BUTTON_SIZE = 28
+local HISTORY_ICON_SIZE = 16
+local HISTORY_GAP = 16
 
 local HEADER_BUTTON = {
     close = { 0.34, 0.08, 0.08, 1 },
@@ -109,9 +117,17 @@ optionsMain.ApplyHeaderButtonChrome = function(self, window)
     end)
 end
 
+---@param text string|function a function is asked for the text on every hover
 local function AddHeaderTooltip(button, text)
-    local tooltip = EXFrames:GetFrame('tooltip'):Get({ text = text }, button)
+    local isDynamic = type(text) == 'function'
+    local tooltip = EXFrames:GetFrame('tooltip'):Get({ text = isDynamic and '' or text }, button)
+    button.UpdateTooltip = isDynamic and function()
+        tooltip:SetText(text())
+    end or nil
     button:HookScript('OnEnter', function()
+        if isDynamic then
+            tooltip:SetText(text())
+        end
         tooltip:ShowTooltip()
     end)
     button:HookScript('OnLeave', function()
@@ -164,6 +180,7 @@ optionsMain.UpdateNavToggleLayout = function(self)
 end
 
 optionsMain.SetPageTitle = function(self, moduleName)
+    self.pageName = moduleName
     if self.window then
         self.window:SetTitle(moduleName and optionsController:GetDisplayName(moduleName) or '')
         self:UpdatePageHint()
@@ -181,11 +198,11 @@ optionsMain.UpdatePageHint = function(self)
         hint:SetJustifyH('LEFT')
         hint:SetWordWrap(false)
         hint:SetPoint('LEFT', window.title, 'RIGHT', PAGE_HINT_GAP, 0)
-        hint:SetPoint('RIGHT', self.modeToggle, 'LEFT', -PAGE_HINT_GAP, 0)
         window.exuiPageHint = hint
     end
+    hint:SetPoint('RIGHT', self.backButton:IsShown() and self.backButton or self.resetPageButton, 'LEFT', -PAGE_HINT_GAP, 0)
     local isSimple = data:GetOptionsMode() == 'simple'
-    hint:SetText(isSimple and catalog:GetTooltip(optionsController:GetSelectedModuleName()) or '')
+    hint:SetText(isSimple and catalog:GetTooltip(self.pageName) or '')
 end
 
 optionsMain.GetScale = function(self)
@@ -346,9 +363,83 @@ optionsMain.CreateBackButton = function(self, window)
         end,
     })
     button:SetSize(button.text:GetUnboundedStringWidth() + 36, 24)
-    button:SetPoint('RIGHT', self.modeToggle, 'LEFT', -16, 0)
+    button:SetPoint('RIGHT', self.resetPageButton, 'LEFT', -HISTORY_GAP / 2, 0)
     button:Hide()
     self.backButton = button
+end
+
+local function CreateHistoryButton(parent, icon, onClick, getText)
+    local button = CreateFrame('Button', nil, parent)
+    button:SetSize(HISTORY_BUTTON_SIZE, HISTORY_BUTTON_SIZE)
+    -- Disabled buttons explain themselves too
+    button:SetMotionScriptsWhileDisabled(true)
+    button.icon = button:CreateTexture(nil, 'ARTWORK')
+    button.icon:SetTexture(icon)
+    button.icon:SetSize(HISTORY_ICON_SIZE, HISTORY_ICON_SIZE)
+    button.icon:SetPoint('CENTER')
+    button.UpdateColor = function(self)
+        local isEnabled = self:IsEnabled()
+        self.icon:SetVertexColor(unpack(isEnabled and self:IsMouseOver() and EXFrames.Theme.accentLight or EXFrames.Theme.white))
+        self.icon:SetAlpha(isEnabled and 1 or 0.3)
+    end
+    button:SetScript('OnEnter', button.UpdateColor)
+    button:SetScript('OnLeave', button.UpdateColor)
+    button:SetScript('OnClick', onClick)
+    AddHeaderTooltip(button, getText)
+    return button
+end
+
+optionsMain.CreateHistoryButtons = function(self, window)
+    local redo = CreateHistoryButton(window.titleBar, ASSETS.iconRedo, function()
+        history:Redo()
+    end, function()
+        return history:GetRedoText()
+    end)
+    redo:SetPoint('RIGHT', self.modeToggle, 'LEFT', -HISTORY_GAP, 0)
+    local undo = CreateHistoryButton(window.titleBar, ASSETS.iconUndo, function()
+        history:Undo()
+    end, function()
+        return history:GetUndoText()
+    end)
+    undo:SetPoint('RIGHT', redo, 'LEFT')
+
+    local resetPage = CreateFrame('Button', nil, window.titleBar)
+    resetPage:SetPoint('RIGHT', undo, 'LEFT', -HISTORY_GAP / 2, 0)
+    resetPage.text = resetPage:CreateFontString(nil, 'OVERLAY')
+    resetPage.text:SetFont(EXFrames.assets.font.default(), 11, 'OUTLINE')
+    resetPage.text:SetPoint('CENTER')
+    resetPage.text:SetTextColor(unpack(EXFrames.Theme.white))
+    resetPage:SetScript('OnEnter', function(button)
+        button.text:SetTextColor(unpack(EXFrames.Theme.accentLight))
+    end)
+    resetPage:SetScript('OnLeave', function(button)
+        button.text:SetTextColor(unpack(EXFrames.Theme.white))
+    end)
+    resetPage:SetScript('OnClick', function()
+        history:ConfirmResetPage()
+    end)
+    AddHeaderTooltip(resetPage, L['Puts the marked settings on this page back to their default. You see the list first.'])
+
+    self.undoButton, self.redoButton, self.resetPageButton = undo, redo, resetPage
+    history.onUpdate = function()
+        self:UpdateHistoryButtons()
+    end
+    self:UpdateHistoryButtons()
+end
+
+optionsMain.UpdateHistoryButtons = function(self)
+    self.undoButton:SetEnabled(history:CanUndo())
+    self.redoButton:SetEnabled(history:CanRedo())
+    self.undoButton:UpdateColor()
+    self.redoButton:UpdateColor()
+    self.undoButton:UpdateTooltip()
+    self.redoButton:UpdateTooltip()
+
+    local count = #history:GetChangedEntries()
+    local button = self.resetPageButton
+    button:SetShown(count > 0)
+    button.text:SetText(string.format(L['Reset this page (%d)'], count))
+    button:SetSize(count > 0 and button.text:GetUnboundedStringWidth() + 8 or 1, HISTORY_BUTTON_SIZE)
 end
 
 ---The background art is slightly see-through. A second copy behind it keeps the game world from competing with the text.
@@ -536,6 +627,7 @@ optionsMain.CreateWindow = function(self)
         end,
     })
     self:CreateModeToggle(window)
+    self:CreateHistoryButtons(window)
     self:CreateBackButton(window)
     self:AddBacking(window)
 
@@ -588,9 +680,9 @@ optionsMain.Show = function(self)
     if not self.window then
         self.window = self:CreateWindow()
     end
+    self.backButton:SetShown(editor.resumeKey ~= nil)
     self:SetPageTitle(optionsController:GetSelectedModuleName())
     self:SyncModeToggle()
-    self.backButton:SetShown(editor.resumeKey ~= nil)
     self.window:ShowWindow()
     optionsFields:RefreshFields()
     C_Timer.After(0, function()

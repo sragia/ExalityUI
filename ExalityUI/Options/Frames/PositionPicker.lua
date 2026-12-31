@@ -149,6 +149,31 @@ local function explain(field, text)
     return hasTooltip(field) and field or copyNode(field, { tooltip = { text = text } })
 end
 
+--------------------------------------------------------------------------------
+-- Reading and writing the position
+--------------------------------------------------------------------------------
+
+local function clamp(value, min, max)
+    return math.min(math.max(value, min), max)
+end
+
+local function readPosition(parts)
+    local point = parts.point.currentValue() or 'CENTER'
+    return point, parts.relativePoint.currentValue() or point, parts.x.currentValue() or 0, parts.y.currentValue() or 0
+end
+
+local function write(field, value)
+    if field.currentValue() ~= value then
+        field.onChange(value)
+    end
+end
+
+-- An offset that is already outside of the slider's range can only come back, one step at a time.
+local function nudgedOffset(field, change)
+    local current = field.currentValue() or 0
+    return clamp(current + change, math.min(field.min or -math.huge, current), math.max(field.max or math.huge, current))
+end
+
 --- Swaps every anchor point pair with offsets for one position field in Simple mode, explains the pair in Advanced mode.
 --- The first field of something that stands freely on the screen has
 --- `screen = { frame = function() end, margin = number or { LEFT, RIGHT, TOP, BOTTOM }, onPlace = function(point) end }`,
@@ -186,40 +211,22 @@ positionPicker.Apply = function(self, nodes, isAdvanced)
                     advanced = point.advanced or false,
                     screen = point.screen,
                     parts = group,
+                    -- The whole position is one value, so that it is one step to undo.
+                    currentValue = function()
+                        local anchor, relativePoint, x, y = readPosition(group)
+                        return { point = anchor, relativePoint = relativePoint, x = x, y = y }
+                    end,
+                    onChange = function(value)
+                        write(group.point, value.point)
+                        write(group.relativePoint, value.relativePoint)
+                        write(group.x, value.x)
+                        write(group.y, value.y)
+                    end,
                 }
             end
         end
     end
     return replaceNodes(nodes, replacements)
-end
-
---------------------------------------------------------------------------------
--- Reading and writing the position
---------------------------------------------------------------------------------
-
-local function clamp(value, min, max)
-    return math.min(math.max(value, min), max)
-end
-
-local function readPosition(parts)
-    local point = parts.point.currentValue() or 'CENTER'
-    return point, parts.relativePoint.currentValue() or point, parts.x.currentValue() or 0, parts.y.currentValue() or 0
-end
-
-local function write(field, value)
-    if field.currentValue() ~= value then
-        field.onChange(value)
-    end
-end
-
-local function writeOffset(field, value)
-    write(field, clamp(value, field.min or value, field.max or value))
-end
-
--- An offset that is already outside of the slider's range can only come back, one step at a time.
-local function nudgeOffset(field, change)
-    local current = field.currentValue() or 0
-    write(field, clamp(current + change, math.min(field.min or -math.huge, current), math.max(field.max or math.huge, current)))
 end
 
 local function describeSpot(point, relativePoint)
@@ -539,10 +546,12 @@ local function configure(f)
         if screen then
             x, y = self:GetScreenOffsets(point)
         end
-        write(parts.point, point)
-        write(parts.relativePoint, relativePoint)
-        writeOffset(parts.x, x)
-        writeOffset(parts.y, y)
+        option.onChange({
+            point = point,
+            relativePoint = relativePoint,
+            x = clamp(x, parts.x.min or x, parts.x.max or x),
+            y = clamp(y, parts.y.min or y, parts.y.max or y),
+        })
         self:Refresh()
         if screen and screen.onPlace then
             screen.onPlace(point)
@@ -550,14 +559,12 @@ local function configure(f)
     end
 
     f.Nudge = function(self, x, y)
-        local parts = self.optionData.parts
+        local option = self.optionData
         local step = IsShiftKeyDown() and 10 or 1
-        if x ~= 0 then
-            nudgeOffset(parts.x, x * step)
-        end
-        if y ~= 0 then
-            nudgeOffset(parts.y, y * step)
-        end
+        local value = option.currentValue()
+        value.x = nudgedOffset(option.parts.x, x * step)
+        value.y = nudgedOffset(option.parts.y, y * step)
+        option.onChange(value)
         self:Refresh()
     end
 

@@ -1,3 +1,5 @@
+"%s" no longer exists, so there is nothing to change back.
+"%s" was changed in another way in the meantime, so it was left as it is.
 %d displays
 %d down
 %d left
@@ -286,7 +288,9 @@ Change
 Change Color
 Change the Look
 Change the bar color with how full the resource is, using the color points below.
+Changed from the default
 Changed your mind?
+Changed. Default: %s
 Changelog
 Channel
 Channel Tags
@@ -316,6 +320,7 @@ Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
 Click anything on your screen to change it, or drag it to move it. Escape closes Edit Mode.
 Click the title of a meter to switch between damage, healing, interrupts and others, or add more windows on the Damage Meters page.
+Click to put it back
 Click to use this profile for %s.
 Clickable Area
 Clock
@@ -1041,6 +1046,8 @@ Nothing set up yet.
 Nothing to change, your current settings stay as they are.
 Nothing to change.
 Nothing to export.
+Nothing to redo
+Nothing to undo
 Notification Icons
 Notifications
 Number Style
@@ -1048,6 +1055,7 @@ Number of bars
 Objective Line
 Objective Tracker
 Ocean
+Off
 Off Hand
 Off-screen
 Officer
@@ -1056,6 +1064,7 @@ Offline Text
 Offset above the unit frame overlay (border). Default 10 keeps auras above the border.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.
+On
 On Assign
 On Cooldown
 On Cooldown Color
@@ -1200,6 +1209,7 @@ Pulse
 Pulse Interval
 Put back where it was
 Put your images in `World of Warcraft\\_retail_\\Interface\\Styles\\`.
+Puts the marked settings on this page back to their default. You see the list first.
 Quest
 Quest Category
 Quest Category Title
@@ -1228,6 +1238,7 @@ Reagents
 Recharging a Charge
 Recipes
 Redo
+Redo: %s
 Refill
 Refresh Reminder
 Relative Anchor Point
@@ -1262,6 +1273,8 @@ Replaces this item's rules with copies from the chosen item.
 Reputation
 Requires a UI reload. While disabled, nameplates do nothing at runtime.
 Reset
+Reset of %d settings
+Reset this page (%d)
 Reset to Default
 Resizes the whole interface, including this window.
 Resource Bar
@@ -1597,6 +1610,7 @@ There is nothing to add for this specialization.
 These changes are saved when you press Finish, then the UI reloads.
 These options only control how Notifications will look, or if they are enabled at all. Actual notifications come from other settings that you can enable.
 These replace the settings under General, for this frame only.
+These settings on this page go back to their default (%d):
 Thick Outline
 Thickness
 Thickness of the edge and corner textures, in pixels.
@@ -1666,6 +1680,7 @@ Under your frame
 Underline Color
 Underline Thickness
 Undo
+Undo: %s
 Unfriendly
 Unit
 Unit Frame
@@ -1790,6 +1805,7 @@ XP Bar Fill
 Y Offset
 Yell
 You are at the highest level, where the bar hides. It can show the reputation you watch instead.
+You can undo this.
 You cannot enter Edit Mode during combat.
 You cannot enter keybind mode during combat.
 You cannot finish the setup during combat.
@@ -1810,6 +1826,7 @@ Your clicks go to the game behind the window.
 Zone Text
 Zoom
 Zoom %
+and %d more
 backup, export, import
 buff, debuff, dot
 dps, hps

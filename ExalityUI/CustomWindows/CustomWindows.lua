@@ -102,6 +102,7 @@ local function EnableToggle(label, name, key, window, strict)
         label = label,
         name = name,
         type = 'toggle',
+        isFeatureToggle = true,
         onChange = function(value)
             customWindows.Data:SetValue(key, value)
             if (value) then

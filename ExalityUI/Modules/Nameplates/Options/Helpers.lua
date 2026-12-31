@@ -105,6 +105,12 @@ helpers.Toggle = function(label, key, width)
     }
 end
 
+helpers.FeatureToggle = function(key, width)
+    local field = helpers.Toggle('Enable', key, width)
+    field.isFeatureToggle = true
+    return field
+end
+
 -- First field of an element page; the rest of the page only shows while it is on.
 helpers.ElementToggle = function(key, label)
     local field = helpers.Toggle(label or 'Enable', key)

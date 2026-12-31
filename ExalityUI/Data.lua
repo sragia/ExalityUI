@@ -260,6 +260,28 @@ data.FillDefaults = function(self)
     end
 end
 
+--- The current profile as a new one would start, for telling what the player changed.
+data.BuildDefaultProfile = function(self)
+    local profile = { showMinimap = true }
+    self:ReadFromProfile(profile, function()
+        self:FillDefaults()
+        for _, id in ipairs({ 'np-core', 'action-bars' }) do
+            EXUI:GetModule(id):EnsureDB()
+        end
+        EXUI:GetModule('np-cvars'):SetDefaults(EXUI:GetModule('np-core'):GetDB())
+    end)
+    return profile
+end
+
+--- Everything fn reads comes from `profile` instead of the current one.
+data.ReadFromProfile = function(self, profile, fn)
+    local name = self.currentProfile
+    local current = self.data.profiles[name]
+    self.data.profiles[name] = profile
+    xpcall(fn, CallErrorHandler)
+    self.data.profiles[name] = current
+end
+
 data.UpdateDefaults = function(self, defaults)
     self:RegisterDefaults(defaults, function()
         self:FillMissing(self:GetData(), defaults)

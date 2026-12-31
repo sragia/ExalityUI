@@ -21,6 +21,7 @@ absorbs.GetOptions = function(self, unit)
             type = 'toggle',
             label = 'Enable',
             name = 'damageAbsorbEnable',
+            isFeatureToggle = true,
             onChange = function(value)
                 core:UpdateValueForUnit(unit, 'damageAbsorbEnable', value)
                 core:UpdateFrameForUnit(unit)
@@ -81,6 +82,7 @@ absorbs.GetOptions = function(self, unit)
             type = 'toggle',
             label = 'Enable',
             name = 'healAbsorbEnable',
+            isFeatureToggle = true,
             onChange = function(value)
                 core:UpdateValueForUnit(unit, 'healAbsorbEnable', value)
                 core:UpdateFrameForUnit(unit)

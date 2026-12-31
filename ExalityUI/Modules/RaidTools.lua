@@ -226,6 +226,7 @@ raidToolsModule.GetToolOptions = function(self, toolID)
             {
                 type = 'toggle',
                 name = 'brezzEnabled',
+                isFeatureToggle = true,
                 label = 'Enable',
                 onChange = function(value)
                     data:SetDataByKey('brezzEnabled', value)
@@ -382,6 +383,7 @@ raidToolsModule.GetToolOptions = function(self, toolID)
             {
                 type = 'toggle',
                 name = 'readyCheckEnabled',
+                isFeatureToggle = true,
                 label = 'Enable',
                 onChange = function(value)
                     data:SetDataByKey('readyCheckEnabled', value)
@@ -535,6 +537,7 @@ raidToolsModule.GetToolOptions = function(self, toolID)
             {
                 type = 'toggle',
                 name = 'pullTimerEnabled',
+                isFeatureToggle = true,
                 label = 'Enable',
                 onChange = function(value)
                     data:SetDataByKey('pullTimerEnabled', value)
@@ -704,6 +707,7 @@ raidToolsModule.GetToolOptions = function(self, toolID)
             {
                 type = 'toggle',
                 name = 'encounterTimerEnabled',
+                isFeatureToggle = true,
                 label = 'Enable',
                 onChange = function(value)
                     data:SetDataByKey('encounterTimerEnabled', value)
