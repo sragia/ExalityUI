@@ -187,14 +187,18 @@ optionsMain.SetScale = function(self, scale)
     self:ApplyScale(scale)
 end
 
-optionsMain.SetNavCompact = function(self, compact, animate)
+---@param isTemporary? boolean Leaves the saved preference alone
+optionsMain.SetNavCompact = function(self, compact, animate, isTemporary)
     if self.isNavCompact == compact then
         return
     end
     self.isNavCompact = compact
 
-    ExalityUICharData.optionsNavCompact = compact
-    data:Save()
+    if not isTemporary then
+        searchPanel.compactAfter = nil
+        ExalityUICharData.optionsNavCompact = compact
+        data:Save()
+    end
 
     local fromWidth = compact and LAYOUT.expanded.nav or LAYOUT.compact.nav
     local toWidth = compact and LAYOUT.compact.nav or LAYOUT.expanded.nav
@@ -292,7 +296,7 @@ optionsMain.CreateModeToggle = function(self, window)
     toggle.onChange = function(value)
         data:SetOptionsMode(value and 'advanced' or 'simple')
         optionsFields:Refresh()
-        searchPanel:Update()
+        searchPanel:Rebuild()
     end
     AddHeaderTooltip(toggle, L['Shows fine tuning settings like offsets, spacing and strata.'])
     self.modeToggle = toggle
@@ -499,6 +503,13 @@ optionsMain.CreateWindow = function(self)
         optionsMain:Show()
         optionsController:SetSelectedModule(optionsController:GetSelectedModuleName())
     end
+
+    window:HookScript('OnHide', function()
+        local selected = optionsController:GetSelectedModule()
+        if not window:IsShown() and selected and selected.module.OnOptionsClosed then
+            selected.module:OnOptionsClosed()
+        end
+    end)
 
     self:RegisterEscapeClose(window, 'ExalityUIOptionsEscape')
     self:RegisterCombatClose(window)

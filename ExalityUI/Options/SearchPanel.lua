@@ -141,7 +141,7 @@ searchPanel.CreateBox = function(self, sidebar)
     box:SetScript('OnEditFocusGained', function()
         holder:SetPanelBorderColor(unpack(theme.accent))
         box:HighlightText()
-        self:Begin()
+        self:Update()
     end)
     box:SetScript('OnEditFocusLost', function()
         holder:SetPanelBorderColor(unpack(theme.border))
@@ -186,7 +186,7 @@ end
 searchPanel.Focus = function(self)
     if self.isCompact then
         self.compactAfter = true
-        EXUI:GetModule('options-main'):SetNavCompact(false, true)
+        EXUI:GetModule('options-main'):SetNavCompact(false, true, true)
     end
     self.box:SetFocus()
 end
@@ -401,7 +401,7 @@ end
 ----------------
 -- Search session
 
-searchPanel.Begin = function(self)
+local function StartIndex(self)
     search:Start()
     self.driver:SetScript('OnUpdate', function(driver)
         if search:Continue() then
@@ -409,37 +409,61 @@ searchPanel.Begin = function(self)
             self:Update()
         end
     end)
-    self:Update()
+end
+
+-- The page can be changed once it shows again, so the index does not outlive the results.
+local function StopIndex(self)
+    self.driver:SetScript('OnUpdate', nil)
+    search:Stop()
+end
+
+local function CancelUpdate(self)
+    if self.updateTimer then
+        self.updateTimer:Cancel()
+        self.updateTimer = nil
+    end
 end
 
 searchPanel.QueueUpdate = function(self)
-    if self.updateTimer then
-        self.updateTimer:Cancel()
+    if strtrim(self.box:GetText()) == '' then
+        self:Update()
+        return
     end
+    CancelUpdate(self)
     self.updateTimer = C_Timer.NewTimer(UPDATE_DELAY, function()
         self:Update()
     end)
 end
 
 searchPanel.Update = function(self)
-    if self.updateTimer then
-        self.updateTimer:Cancel()
-        self.updateTimer = nil
-    end
-    if not search.entries then
+    CancelUpdate(self)
+    if strtrim(self.box:GetText()) == '' then
+        StopIndex(self)
+        self:HideResults()
         return
     end
-    if strtrim(self.box:GetText()) == '' then
-        self:HideResults()
-    else
+    if not search.entries then
+        if not self.box:HasFocus() then
+            return
+        end
+        StartIndex(self)
+    end
+    self:ShowResults()
+end
+
+--- Pages can offer other settings after switching between simple and advanced options.
+searchPanel.Rebuild = function(self)
+    if search.entries then
+        StopIndex(self)
+        StartIndex(self)
         self:ShowResults()
     end
 end
 
 --- Shows the page again and drops the index. The text stays for the next search unless clearText is set.
 searchPanel.Close = function(self, clearText)
-    self.driver:SetScript('OnUpdate', nil)
-    search:Stop()
+    CancelUpdate(self)
+    StopIndex(self)
     self:HideResults()
     if clearText then
         self.box:SetText('')
@@ -449,7 +473,7 @@ searchPanel.Close = function(self, clearText)
     end
     if self.compactAfter then
         self.compactAfter = nil
-        EXUI:GetModule('options-main'):SetNavCompact(true, self.window:IsShown())
+        EXUI:GetModule('options-main'):SetNavCompact(true, self.window:IsShown(), true)
     end
 end
 
@@ -536,7 +560,7 @@ local function CreateKeyHandler(window)
         local isHandled = true
         if key == 'ESCAPE' and searchPanel.results:IsShown() then
             searchPanel:Close(true)
-        elseif key == 'F' and IsControlKeyDown() then
+        elseif key == 'F' and IsControlKeyDown() and not IsShiftKeyDown() and not IsAltKeyDown() then
             searchPanel:Focus()
         else
             isHandled = false

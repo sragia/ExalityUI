@@ -415,23 +415,33 @@ search.IsReady = function(self)
     return self.entries ~= nil and self.steps == nil
 end
 
--- Modules remember the page they were last asked for, so the open page is asked for again after reading others.
-local function RestoreOpenPage(tabID, itemID)
-    optionsFields.modeOverride = nil
-    optionsFields.currTabID = tabID
-    optionsFields.currItemID = itemID
-    local selected = optionsController:GetSelectedModule()
-    if selected then
-        selected.module:GetOptions(tabID, itemID)
+-- Where modules remember the page they were last asked for.
+local PAGE_KEYS = { 'currTabID', 'currItemID', 'currTabId', 'currItemId', 'currItem', 'currGroupID', 'modeOverride' }
+
+local function SavePage(source)
+    local saved = {}
+    for _, owner in ipairs({ optionsFields, source, EXUI:GetModule('np-options') }) do
+        local values = {}
+        for _, key in ipairs(PAGE_KEYS) do
+            values[key] = owner[key]
+        end
+        saved[owner] = values
+    end
+    return saved
+end
+
+local function RestorePage(saved)
+    for owner, values in pairs(saved) do
+        for _, key in ipairs(PAGE_KEYS) do
+            owner[key] = values[key]
+        end
     end
 end
 
 local function RunStep(step)
-    local groupID = step.source.currGroupID
     optionsFields.currTabID = step.tabID
     optionsFields.currItemID = step.itemID
     step.run(step)
-    step.source.currGroupID = groupID
 end
 
 --- Reads pages for a few milliseconds. Call it every frame until it returns true.
@@ -439,15 +449,15 @@ search.Continue = function(self)
     if not self.steps then
         return true
     end
-    local tabID, itemID = optionsFields.currTabID, optionsFields.currItemID
     local stopAt = debugprofilestop() + FRAME_BUDGET_MS
     local ok, err = true, nil
     while ok and self.steps[self.nextStep] and debugprofilestop() < stopAt do
         local step = self.steps[self.nextStep]
         self.nextStep = self.nextStep + 1
+        local saved = SavePage(step.source)
         ok, err = pcall(RunStep, step)
+        RestorePage(saved)
     end
-    RestoreOpenPage(tabID, itemID)
     if not self.steps[self.nextStep] then
         self.steps = nil
     end

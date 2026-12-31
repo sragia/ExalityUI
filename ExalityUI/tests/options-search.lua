@@ -53,6 +53,107 @@ test('nothing is read until a search starts, and the index goes away with it', f
     assertTrue(main.window.container:IsShown())
 end)
 
+test('reading pages changes no module field', function()
+    Open('Unit Frames')
+    local function Snapshot()
+        local snapshot = {}
+        for name, entry in pairs(controller:GetAllModules()) do
+            snapshot[name] = { entry.module }
+        end
+        snapshot['np-options'] = { EXUI:GetModule('np-options') }
+        for _, state in pairs(snapshot) do
+            state[2] = {}
+            for key, value in pairs(state[1]) do
+                state[2][key] = value
+            end
+        end
+        return snapshot
+    end
+    local before = Snapshot()
+    search:Start()
+    while not search:Continue() do end
+    search:Stop()
+    local changed = {}
+    for name, state in pairs(Snapshot()) do
+        for _, pair in ipairs({ { state[2], before[name][2] }, { before[name][2], state[2] } }) do
+            for key, value in pairs(pair[1]) do
+                if pair[2][key] ~= value then
+                    table.insert(changed, name .. '.' .. tostring(key))
+                end
+            end
+        end
+    end
+    assertEquals('', table.concat(changed, ', '))
+end)
+
+test('a hidden damage meter window only shows while its options are open', function()
+    local meters = EXUI:GetModule('damage-meters')
+    if controller:IsModuleOff(meters) then
+        meters:GetModuleToggle().onChange(true)
+    end
+    local windowID
+    for _, item in ipairs(meters:GetSplitViewItems()) do
+        if item.ID and item.ID ~= meters.GENERAL_ITEM_ID then
+            windowID = windowID or item.ID
+        end
+    end
+    local db = meters:GetWindowDB(windowID)
+    local visibility = db.visibility
+    db.visibility = 'hidden'
+    local function IsShown()
+        return EXUI:GetModule('damage-meters-window'):ShouldShow({ ID = windowID }, db)
+    end
+
+    Open('General')
+    Search('bar height')
+    assertFalse(IsShown())
+    panel:Close(true)
+    meters:UpdateAll()
+    assertFalse(IsShown())
+
+    Open('Damage Meters')
+    fields:SetItemID(windowID)
+    Mecha.AdvanceTime(0.2)
+    assertTrue(IsShown())
+    main.window:HideWindow()
+    Mecha.AdvanceTime(1)
+    assertFalse(IsShown())
+    db.visibility = visibility
+end)
+
+test('switching advanced options during a search reads the pages again', function()
+    local tracker = EXUI:GetModule('objective-tracker')
+    if controller:IsModuleOff(tracker) then
+        tracker:GetModuleToggle().onChange(true)
+    end
+    data:SetOptionsMode('simple')
+    Open('General')
+    local entry = Search('container title')[1].entry
+    assertEquals('field', entry.kind)
+    main.modeToggle:Toggle()
+    Mecha.AdvanceTime(1)
+    assertEquals('advanced', data:GetOptionsMode())
+    entry = panel.found[1].entry
+    assertEquals('place', entry.kind)
+    panel:Open(entry)
+    Mecha.AdvanceTime(0.3)
+    assertEquals('Container Title', HighlightedOption().label)
+    main.modeToggle:Toggle()
+    panel:Close(true)
+end)
+
+test('clearing the text drops the index, typing builds a new one', function()
+    Open('General')
+    Search('bags')
+    panel.box:SetText('')
+    Mecha.AdvanceTime(0.1)
+    assertNil(search.entries)
+    assertTrue(panel.box:HasFocus())
+    Search('bags')
+    assertTrue(search:IsReady())
+    panel:Close(true)
+end)
+
 test('reading pages leaves the open page alone', function()
     Open('Nameplates')
     local options = EXUI:GetModule('np-options')
@@ -251,6 +352,10 @@ end)
 
 test('ctrl+f starts a search, escape clears the results without the cursor in the box', function()
     Open('General')
+    for _, key in ipairs({ 'CTRL-SHIFT-F', 'ALT-CTRL-F' }) do
+        Mecha.PressKey(key)
+        assertFalse(panel.box:HasFocus())
+    end
     Mecha.PressKey('CTRL-F')
     assertTrue(panel.box:HasFocus())
     Search('bags')
@@ -271,6 +376,7 @@ test('compact sidebar expands for the search and folds again', function()
     panel.holder:Click()
     Mecha.AdvanceTime(0.5)
     assertFalse(main.isNavCompact)
+    assertTrue(ExalityUICharData.optionsNavCompact)
     assertTrue(panel.box:HasFocus())
     Search('minimap')
     panel:OpenFirst()
