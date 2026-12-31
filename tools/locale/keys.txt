@@ -62,6 +62,7 @@ Add Tab
 Add Text
 Add to Cooldown Manager Group
 Add to Group
+Added as a new profile. Your current profile stays as it is.
 Added missing spells to Blizzard's Cooldown Manager. Reload UI for them to take effect.
 Additive
 Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
@@ -69,6 +70,7 @@ Addon Compartment
 Addon buttons are collected in a drawer. The clock, coordinates and zone text each have their own settings.
 Adds a dark gradient along the bottom of the screen, behind the interface.
 Adds copies of the chosen item's rules below this item's existing rules.
+Adjust it first
 Advanced
 Advanced Options
 Adventure
@@ -109,7 +111,6 @@ Anything you leave off stays as the game's own version.
 Appearance
 Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.
 Apply
-Apply Preset
 Arena
 Arena Specialization
 Arrangement
@@ -172,6 +173,7 @@ Bar only
 Bars
 Bars above enemies' heads.
 Bars for mana, energy, combo points and similar.
+Bars, health and meters always on screen, with buttons in the middle where you look. Good if you like to see it all.
 Battle Res
 Battle res counter, ready check and pull timer.
 Battle resurrections, ready check and pull timer.
@@ -280,6 +282,8 @@ Class Icon
 Class Resource
 Class or Creature Type
 Classic
+Classic Feel
+Clean
 Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
 Click the title of a meter to switch between damage, healing, interrupts and others, or add more windows on the Damage Meters page.
@@ -302,7 +306,6 @@ Combat
 Combat or Target
 Combo Points
 Combo points, runes, holy power and others are picked for you. Colors can change at a value you choose.
-Coming soon
 Comma separated list of player names.
 Comma separated list of players to load the display on.
 Comma separated list of players to load the group on.
@@ -378,6 +381,7 @@ Damage Meters
 Damage and healing
 Damage and healing meters built on the game's meter data.
 Dark
+Dark, quiet and out of the way. Your cooldowns sit under your character and the action bars only show when you point at them.
 Data Brokers
 Dead, Ghost or Offline
 Dead, Offline or Resting
@@ -483,6 +487,8 @@ Every class and specialization fills these places with its own cooldowns. Trinke
 Everyone
 Everything
 Everything can move
+Everything in View
+Everything where the game has always had it, just tidier. Bags, talents and other windows stay the game's own.
 Exality's Preset
 ExalityUI Setup
 Examples and sharing
@@ -691,6 +697,7 @@ How many groups sit next to each other before the next ones start a new line.
 How should it look?
 How should nameplates look?
 I can dispel
+I heal: put my group in the middle
 I'll figure it out myself. Keeps skins and fonts, turns everything else off and shows every option.
 Icon
 Icon Alpha When Missing
@@ -1026,6 +1033,7 @@ Personal
 Pet
 Pet Bar
 Pet Info
+Pick a finished UI
 Pick a font or texture first.
 Pick from Cooldown Manager
 Pick how you want to start. Everything can be changed later from /exui, and this setup can be opened again with /exui setup.
@@ -1093,6 +1101,7 @@ Rank
 Ready
 Ready Check
 Ready Glow
+Ready-Made UI
 Reagents
 Recharging a Charge
 Recipes
@@ -1177,6 +1186,7 @@ Scales quest, node, and point-of-interest icons drawn on the minimap. Addon butt
 Scenario
 Scope
 Screen Position
+Screenshot
 Search
 Search settings
 Secondary
@@ -1247,6 +1257,7 @@ Show Icon Shadow
 Show Item Counts In Tooltip
 Show Less
 Show Max Timer
+Show Me
 Show Over Damage Absorb Indicator
 Show Over Heal Absorb Indicator
 Show Pandemic Glow
@@ -1342,6 +1353,7 @@ Spell IDs or Names (comma separated)
 Spell Name
 Spells to track
 Spells you pick
+Spells, colors and resources follow your class. Sizes follow your screen.
 Split Ahead Color
 Split Behind Color
 Splits
@@ -1433,6 +1445,7 @@ The part of the frame behind it that it is held to. The offsets move it from the
 The part of the screen it is held to. The offsets move it from there.
 The part of this element that is held in place.
 The preset could not be read.
+The quickest way to start. Look at a few finished UIs, pick one and play. Works for every class.
 The setup Exality plays with, added as a new profile.
 The shape itself: white where things stay visible, transparent where they get cut away.
 The size that looks sharpest on your screen.
@@ -1546,6 +1559,7 @@ Use Window Name
 Use the corner size `+ 1`, and keep left + right and top + bottom smaller than the canvas.
 Use these Health and Power fills instead of the ones in General > Colors. Their gradient colors stay in General > Colors.
 Use these instead of the Cast Bar colors in General > Colors.
+Use this UI
 Used around targeted nameplates. The glow sits outside the plate, so it needs its own art with a cutout matching your shape. Leave empty to use the default glow.
 Used in Custom mode and whenever no other color applies.
 Used when the class of the interrupter is unknown.
@@ -1628,9 +1642,11 @@ You cannot open the setup during combat.
 You cannot revert during combat.
 Your Buffs
 Your Debuffs on Target
+Your action bars stay visible while you are still learning spells.
 Your bars in the middle, always in view
 Your buffs and debuffs
 Your cast bar
+Your character
 Your choices are saved when you press Finish, then the UI reloads. Open this setup again any time with /exui setup.
 Your choices go into the profile you already use.
 Your experience and reputation progress.

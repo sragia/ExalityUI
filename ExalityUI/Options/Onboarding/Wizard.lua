@@ -24,8 +24,8 @@ local layout = EXUI:GetModule('onboarding-layout')
 ---@class EXUIOnboardingSteps
 local steps = EXUI:GetModule('onboarding-steps')
 
----@class EXUIOnboardingPreset
-local preset = EXUI:GetModule('onboarding-preset')
+---@class EXUIOnboardingPresets
+local presets = EXUI:GetModule('onboarding-presets')
 
 ---@class EXUIOnboardingWizard
 local wizard = EXUI:GetModule('onboarding-wizard')
@@ -46,6 +46,8 @@ local DOT_SIZE = 8
 local SLIDE_OFFSET = 40
 local SLIDE_IN_DURATION = 0.22
 local SLIDE_OUT_DURATION = 0.12
+local PRESET_THUMB_WIDTH = 176
+local OWN_PRESET = 'exality'
 
 wizard.window = nil
 wizard.pages = {}
@@ -177,13 +179,13 @@ PAGES.welcome = {
             return panel
         end
 
+        card(L['Ready-Made UI'], L['The quickest way to start. Look at a few finished UIs, pick one and play. Works for every class.'],
+            L['Show Me'], function() wizard:ShowPage('presets', 1) end, EXFrames.Theme.accentDark)
+        card(L['Guided Setup'], L['Build your UI step by step. Pick how things look and where they go, and see it on a small screen as you choose.'],
+            L['Start Guided'], function() wizard:StartMode('guided') end)
         card(L['Minimal'],
             L['I\'ll figure it out myself. Keeps skins and fonts, turns everything else off and shows every option.'],
             L['Start Minimal'], function() wizard:StartMode('minimal') end)
-        card(L['Guided Setup'], L['Build your UI step by step. Pick how things look and where they go, and see it on a small screen as you choose.'],
-            L['Start Guided'], function() wizard:StartMode('guided') end, EXFrames.Theme.accentDark)
-        frame.presetCard = card(L['Exality\'s Preset'], L['The setup Exality plays with, added as a new profile.'],
-            L['Apply Preset'], function() onboarding:ApplyPreset() end)
         frame.profileCard = card(L['Use Existing Profile'], L['Switch to a profile you already have.'], L['Use Profile'],
             function() onboarding:UseProfile(frame.profileDropdown.value) end)
         card(L['Skip'], L['Keep the defaults and close. Run /exui setup any time.'], L['Skip Setup'],
@@ -204,11 +206,6 @@ PAGES.welcome = {
         end
     end,
     refresh = function(frame)
-        local hasPreset = preset:IsAvailable()
-        SetButtonEnabled(frame.presetCard.button, hasPreset)
-        SetButtonText(frame.presetCard.button, hasPreset and L['Apply Preset'] or L['Coming soon'])
-        frame.presetCard:Layout()
-
         local others = onboarding:GetOtherProfiles()
         local first = next(others)
         SetDropdown(frame.profileDropdown, others, first)
@@ -217,6 +214,82 @@ PAGES.welcome = {
         frame.profileCard.text:SetText(first and L['Switch to a profile you already have.']
             or L['No other profiles yet.'])
         frame.profileCard:Layout()
+    end,
+}
+
+-- A picture on the left, the presets on the right. The picture is a screenshot, or the preview with the player's own
+-- character and screen.
+PAGES.presets = {
+    title = function() return L['Pick a finished UI'] end,
+    wide = true,
+    build = function(frame)
+        local canvas = stage:CreateCanvas(frame, { shaped = true, texts = true })
+        frame.canvas = canvas
+        local picture = frame:CreateTexture(nil, 'ARTWORK')
+        picture:SetPoint('TOPLEFT')
+        picture:SetSize(STAGE_WIDTH, STAGE_WIDTH * presets.PICTURE_ASPECT)
+        canvas:SetPoint('CENTER', picture)
+        frame.picture = picture
+
+        frame.views = {}
+        local views = CreateFrame('Frame', nil, frame)
+        views:SetPoint('TOPLEFT', picture, 'BOTTOMLEFT', 0, -GAP)
+        views:SetSize(STAGE_WIDTH, NAV_HEIGHT)
+        local previous
+        for _, entry in ipairs({ { 'picture', L['Screenshot'] }, { 'solo', L['Your character'] }, { 'party', L['Party'] },
+            { 'raid', L['Raid'] } }) do
+            local button = CreateButton(views, entry[2], function()
+                wizard.presetView = entry[1]
+                wizard:RefreshPresets()
+            end, nil, 60)
+            button:SetPoint('LEFT', previous or views, previous and 'RIGHT' or 'LEFT', previous and 4 or 0, 0)
+            button.label = entry[2]
+            frame.views[entry[1]] = button
+            previous = button
+        end
+
+        local description = CreateText(frame, 12)
+        description:SetPoint('TOPLEFT', views, 'BOTTOMLEFT', 0, -GAP - 2)
+        description:SetWidth(STAGE_WIDTH)
+        frame.description = description
+        local note = CreateText(frame, 11, EXFrames.Theme.textMuted)
+        note:SetPoint('TOPLEFT', description, 'BOTTOMLEFT', 0, -6)
+        note:SetWidth(STAGE_WIDTH)
+        frame.note = note
+
+        frame.cards = {}
+        local anchor
+        local function add(id, name, text)
+            local card = wizard:CreatePresetCard(frame, id, name, text)
+            card:SetPoint('RIGHT')
+            if anchor then
+                card:SetPoint('TOPLEFT', anchor, 'BOTTOMLEFT', 0, -GAP)
+            else
+                card:SetPoint('TOPLEFT', picture, 'TOPRIGHT', PAD, 0)
+            end
+            anchor = card
+            frame.cards[id] = card
+        end
+        for _, entry in ipairs(presets:List()) do
+            add(entry.id, entry.name(), entry.description())
+        end
+        if presets:HasOwn() then
+            add(OWN_PRESET, L['Exality\'s Preset'], L['The setup Exality plays with, added as a new profile.'])
+        end
+
+        local healer = EXFrames:GetFrame('toggle'):Create({ text = L['I heal: put my group in the middle'], value = false },
+            frame)
+        healer:SetPoint('TOPLEFT', anchor, 'BOTTOMLEFT', 0, -PAD)
+        healer:SetFrameWidth(healer.switch:GetWidth() + GAP + healer.label:GetUnboundedStringWidth())
+        healer.onChange = function(value)
+            wizard.presetHealer = value
+            wizard.presetView = value and wizard.presetView == 'picture' and 'party' or wizard.presetView
+            wizard:RefreshPresets()
+        end
+        frame.healer = healer
+    end,
+    refresh = function()
+        wizard:RefreshPresets()
     end,
 }
 
@@ -265,6 +338,86 @@ end
 wizard.GetAutoScale = function(self)
     local _, screenHeight = GetPhysicalScreenSize()
     return 768 / screenHeight * (screenHeight >= 2160 and 2 or 1)
+end
+
+wizard.CreatePresetCard = function(self, parent, id, name, text)
+    local card = CreatePanel(parent)
+    card:SetHeight(PRESET_THUMB_WIDTH * presets.PICTURE_ASPECT + GAP * 2)
+    card:EnableMouse(true)
+    local thumb = card:CreateTexture(nil, 'ARTWORK')
+    thumb:SetTexture(presets:GetPicture(id))
+    thumb:SetSize(PRESET_THUMB_WIDTH, PRESET_THUMB_WIDTH * presets.PICTURE_ASPECT)
+    thumb:SetPoint('LEFT', GAP, 0)
+    local title = CreateText(card, 14, EXFrames.Theme.white)
+    title:SetPoint('LEFT', thumb, 'RIGHT', PAD, 0)
+    title:SetPoint('RIGHT', -GAP, 0)
+    title:SetText(name)
+    card.description = text
+    card.UpdateBorder = function()
+        local selected = wizard.presetID == id
+        stage:SetOutline(card, selected and EXFrames.Theme.accent or card.hovered and EXFrames.Theme.gray or nil)
+    end
+    card:SetScript('OnEnter', function()
+        card.hovered = true
+        card:UpdateBorder()
+    end)
+    card:SetScript('OnLeave', function()
+        card.hovered = false
+        card:UpdateBorder()
+    end)
+    card:SetScript('OnMouseUp', function(_, button)
+        if button == 'LeftButton' and card:IsMouseOver() then
+            wizard.presetID = id
+            wizard:RefreshPresets()
+        end
+    end)
+    return card
+end
+
+wizard.RefreshPresets = function(self)
+    local frame = self.pages.presets
+    local isOwn = self.presetID == OWN_PRESET
+    local keepsBars
+    if isOwn then
+        self.pending = nil
+        self.presetView = 'picture'
+    else
+        self.pending = onboarding:NewPending('guided')
+        self.cooldowns = nil
+        presets:Apply(self.pending, self.presetID, self.presetHealer)
+        self:UpdateContext()
+        keepsBars = presets:KeepBars(self.pending, self.context)
+    end
+    local view = self.presetView
+    for id, button in pairs(frame.views) do
+        button:SetOptionData({ label = button.label, onClick = button.optionData.onClick,
+            color = id == view and EXFrames.Theme.accentDark or nil })
+        button:SetShown(not isOwn or id == 'picture')
+    end
+    for _, card in pairs(frame.cards) do
+        card:UpdateBorder()
+    end
+    frame.healer:SetShown(not isOwn)
+    frame.healer.suppressOnChange = true
+    frame.healer:SetValue('value', self.presetHealer)
+    frame.healer.suppressOnChange = nil
+    frame.picture:SetShown(view == 'picture')
+    frame.canvas:SetShown(view ~= 'picture')
+    if view == 'picture' then
+        frame.picture:SetTexture(presets:GetPicture(self.presetID))
+    else
+        local context = self.context
+        local height = STAGE_WIDTH * presets.PICTURE_ASPECT
+        local scale = math.min(STAGE_WIDTH / context.width, height / context.height)
+        frame.canvas:SetSize(context.width * scale, context.height * scale)
+        frame.canvas:Render(layout:Build(self.pending.choices, context, view), context, self:GetLook())
+    end
+    frame.description:SetText(frame.cards[self.presetID].description)
+    frame.note:SetText(isOwn and L['Added as a new profile. Your current profile stays as it is.']
+        or L['Spells, colors and resources follow your class. Sizes follow your screen.']
+        .. (keepsBars and ' ' .. L['Your action bars stay visible while you are still learning spells.'] or ''))
+    SetButtonText(self.doneButton, L['Adjust it first'])
+    self.doneButton:SetShown(not isOwn)
 end
 
 wizard.UpdateContext = function(self)
@@ -478,8 +631,13 @@ wizard.Create = function(self)
     self.backButton:SetPoint('LEFT')
     self.nextButton = CreateButton(nav, L['Next'], function() wizard:Next() end, EXFrames.Theme.accentDark, 150)
     self.nextButton:SetPoint('RIGHT')
-    self.doneButton = CreateButton(nav, L['Finish with these choices'], function() wizard:GoToStep(#steps.LIST, 1) end,
-        nil, 110)
+    self.doneButton = CreateButton(nav, L['Finish with these choices'], function()
+        if wizard.pageID == 'presets' then
+            wizard:UsePreset(1)
+        else
+            wizard:GoToStep(#steps.LIST, 1)
+        end
+    end, nil, 110)
     self.doneButton:SetPoint('RIGHT', self.nextButton, 'LEFT', -GAP, 0)
     self.undoButton = CreateButton(nav, L['Undo'], function() wizard:Undo() end, nil, 110)
     self.undoButton:SetPoint('LEFT', self.backButton, 'RIGHT', GAP, 0)
@@ -510,7 +668,11 @@ wizard.GetPage = function(self, id)
         page = CreateFrame('Frame', nil, self.body)
         page:SetPoint('TOP')
         page:SetPoint('BOTTOM')
-        page:SetWidth(PAGE_WIDTH)
+        if PAGES[id].wide then
+            page:SetAllPoints()
+        else
+            page:SetWidth(PAGE_WIDTH)
+        end
         PAGES[id].build(page)
         self:CreatePageAnimations(page)
         self.pages[id] = page
@@ -569,14 +731,15 @@ wizard.UpdateHeader = function(self)
         self.title:SetText(PAGES[self.pageID].title())
         self.stepLabel:SetText(L['FIRST TIME SETUP'])
         self:UpdateDots(0, 0)
-        self.doneButton:Hide()
-        SetButtonText(self.nextButton, L['Finish & Reload'])
+        self.doneButton:SetShown(self.pageID == 'presets' and self.presetID ~= OWN_PRESET)
+        SetButtonText(self.nextButton, self.pageID == 'presets' and L['Use this UI'] or L['Finish & Reload'])
         return
     end
     local step, count = steps.LIST[self.stepIndex], #steps.LIST
     self.title:SetText(step.title())
     self.stepLabel:SetText(string.format(L['STEP %d OF %d'], self.stepIndex, count) .. ': ' .. step.label())
     self:UpdateDots(count, self.stepIndex)
+    SetButtonText(self.doneButton, L['Finish with these choices'])
     self.doneButton:SetShown(self.stepIndex < count - 1)
     SetButtonText(self.nextButton, self.stepIndex == count and L['Finish & Reload'] or L['Next'])
 end
@@ -656,6 +819,7 @@ wizard.ShowPage = function(self, id, direction)
 end
 
 wizard.GoToStep = function(self, index, direction)
+    self.presetStep = nil
     if not self.guide then
         self:CreateGuide()
     end
@@ -687,7 +851,22 @@ wizard.GoToStep = function(self, index, direction)
     self.tip:SetHeight(CARD_INSET * 2 + 6 + self.tipTitle:GetStringHeight() + self.tipText:GetStringHeight())
 end
 
+-- step: where the guided setup continues with the answers of the preset. Back leads to the presets again until
+-- something was changed.
+wizard.UsePreset = function(self, step)
+    if self.presetID == OWN_PRESET then
+        onboarding:ApplyPreset()
+        return
+    end
+    self.history = {}
+    self.fromPresets = true
+    self:GoToStep(step, 1)
+    self.presetStep = step
+end
+
 wizard.StartMode = function(self, mode)
+    self.presetStep = nil
+    self.fromPresets = false
     self.pending = onboarding:NewPending(mode)
     self.history = {}
     self.cooldowns = nil
@@ -699,6 +878,10 @@ wizard.StartMode = function(self, mode)
 end
 
 wizard.Next = function(self)
+    if self.pageID == 'presets' then
+        self:UsePreset(#steps.LIST)
+        return
+    end
     if self.pageID == 'finish' or self.stepIndex == #steps.LIST then
         self:Finish()
         return
@@ -707,6 +890,11 @@ wizard.Next = function(self)
 end
 
 wizard.Back = function(self)
+    if not self.pageID and (self.stepIndex == self.presetStep and #self.history == 0
+        or self.stepIndex == 1 and self.fromPresets) then
+        self:ShowPage('presets', -1)
+        return
+    end
     if self.stepIndex <= 1 then
         self.pending = nil
         self:ShowPage('welcome', -1)
@@ -752,6 +940,11 @@ wizard.Show = function(self)
     end
     self.finished = false
     self.pending = nil
+    self.presetStep = nil
+    self.fromPresets = false
+    self.presetHealer = false
+    self.presetID = presets:List()[1].id
+    self.presetView = 'picture'
     self.window:SetScale(math.min(1, UIParent:GetWidth() * 0.96 / WINDOW_SIZE[1], UIParent:GetHeight() * 0.96 / WINDOW_SIZE[2]))
     self.window:ShowWindow()
     self:ShowPage('welcome')
