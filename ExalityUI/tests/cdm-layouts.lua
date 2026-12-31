@@ -465,3 +465,41 @@ test('old Cooldowns move over as items for everyone', function()
     cdm:Rebuild()
     assertNotNil(cdm:GetFrame('old'))
 end)
+
+local function LowestEdge(frame)
+    local lowest = math.huge
+    for _, region in ipairs({ frame:GetRegions() }) do
+        if region:IsObjectType('Texture') and region:IsShown() and region:GetBottom() then
+            lowest = math.min(lowest, region:GetBottom())
+        end
+    end
+    for _, child in ipairs({ frame:GetChildren() }) do
+        if child:IsShown() then
+            lowest = math.min(lowest, LowestEdge(child))
+        end
+    end
+    return lowest
+end
+
+test('borders of items and their buffs end at the item, not below it', function()
+    Reset()
+    local itemID, node = data:Create('item')
+    node.source.type = 'aura'
+    node.source.spellIDs = { 853 }
+    node.source.unit = 'player'
+    node.source.filter = 'HELPFUL'
+    node.visibility.auraState = 'active'
+    cdm:Rebuild()
+    local frame = cdm:GetFrame(itemID)
+    frame:Show()
+    assertTrue(math.abs(frame.PPBorder.Bottom:GetBottom() - frame:GetBottom()) < 0.01)
+
+    frame.previewing = true
+    frame.previewAuraDuration = C_DurationUtil.CreateDuration()
+    EXUI:GetModule('cdm-auras'):SyncPreview(frame)
+    local slot = frame.PreviewSlots[1]
+    assertNotNil(slot)
+    assertTrue(math.abs(LowestEdge(slot) - frame:GetBottom()) < 0.01)
+    frame.previewing = false
+    EXUI:GetModule('cdm-auras'):SyncPreview(frame)
+end)
