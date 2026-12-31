@@ -140,6 +140,8 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'New groups use the ExalityUI logo as their icon instead of a question mark. Icon fields also accept a texture path' },
                         { 'Improved', 'Dropdown lists close when clicking anywhere outside of them' },
                         { 'Fixed',    'Frames moved in Edit Mode shifting up or down after closing it' },
+                        { 'Fixed',    'Ready Check and Pull Timer ignoring the Relative Anchor Point set in Edit Mode' },
+                        { 'Fixed',    'A deleted info text (Data Broker) showing up again behind a new one' },
                         { 'Fixed',    'Dropdown lists not matching the dropdown width and text size when the options window is scaled' },
                         { 'Fixed',    'Reload, confirmation and keybind dialogs showing behind ExalityUI windows' },
                         { 'Fixed',    'Leftover tab labels flashing in while opening or closing the options window' },

@@ -463,16 +463,15 @@ dataBrokers.Displays = {
                 self.editor:SetParent(nil)
                 self.editor = nil
             end
+            dataBrokers.Displays.frames[self.ID] = nil
             self.ID = nil
             self.broker = nil
             dataBrokers.Displays.pool:Release(self)
             EXUI:GetModule('data-broker-usage'):RequestRefresh()
         end
 
-        local text = frame:CreateFontString(nil, 'OVERLAY')
-        text:SetPoint('CENTER')
-        text:SetWidth(0)
-        frame.Text = text
+        frame.Text = frame.Text or frame:CreateFontString(nil, 'OVERLAY')
+        frame.Text:SetVertexColor(1, 1, 1, 1)
 
         frame:EnableMouse(true)
         frame:Show()

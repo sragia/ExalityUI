@@ -658,3 +658,45 @@ test('An item that does not load is asked for once by the loot roll preview', fu
     Item.CreateFromItemID = create
     assertEquals(1, asked)
 end)
+
+test('Ready check and pull timer keep the relative point set in Edit Mode', function()
+    local raidTools = ns:GetModule('raid-tools-module')
+    local data = ns:GetModule('data')
+    raidTools.showStatus = true
+    for prefix, refresh in pairs({ readyCheck = 'CreateOrRefreshReadyCheck', pullTimer = 'CreateOrRefreshPullTimer' }) do
+        raidTools[refresh](raidTools)
+        local frame = raidTools[prefix .. 'Frame']
+        open()
+        editor:ApplyPosition(frame, 'TOPLEFT', UIParent, 'CENTER', 30, 40)
+        local left, top = frame:GetLeft(), frame:GetTop()
+        editor:GetEntry(frame).meta.refresh(frame)
+        assertNear(left, frame:GetLeft(), prefix)
+        close()
+        assertEquals('CENTER', data:GetDataByKey(prefix .. 'RelativePoint'))
+        assertEquals(1, frame:GetNumPoints())
+        assertNear(left, frame:GetLeft(), prefix)
+        assertNear(top, frame:GetTop(), prefix)
+    end
+end)
+
+test('A new info text does not show the text of a deleted one', function()
+    local brokers = ns:GetModule('data-brokers')
+    local displays = brokers.Displays
+    displays:DeleteById(displays:CreateNew()) -- one without a data source
+    local function Create()
+        local id = displays:CreateNew()
+        brokers.Data:UpdateValueForBroker(id, 'brokerName', 'EXUI: Clock')
+        displays:UpdateById(id)
+        return id
+    end
+    local id = Create()
+    local frame, text = displays.frames[id], displays.frames[id].Text
+    text:SetText('OLD')
+    displays:DeleteById(id)
+    assertNil(displays.frames[id])
+    local new = Create()
+    assertEquals(frame, displays.frames[new])
+    assertEquals(text, displays.frames[new].Text)
+    assertNotEquals('OLD', text:GetText())
+    displays:DeleteById(new)
+end)

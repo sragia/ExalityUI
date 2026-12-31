@@ -72,6 +72,12 @@ local function ApplyToolStrata(frame, prefix)
     EXUI.utils.applyFrameStrata(frame, GetStoredValue(prefix .. 'FrameStrata'), GetStoredValue(prefix .. 'FrameLevel'))
 end
 
+local function ApplyToolPosition(frame, prefix)
+    frame:ClearAllPoints()
+    EXUI:SetPoint(frame, data:GetDataByKey(prefix .. 'Anchor'), UIParent, data:GetDataByKey(prefix .. 'RelativePoint'),
+        data:GetDataByKey(prefix .. 'XOff'), data:GetDataByKey(prefix .. 'YOff'))
+end
+
 local function GetStrataFields(prefix, refresh)
     return EXUI.utils.frameStrataFields(GetStoredValue, function(key, value)
         data:SetDataByKey(key, value)
@@ -1241,8 +1247,7 @@ raidToolsModule.CreateReadyCheck = function(self)
     end)
 
     local editorOnShow = function(frame)
-        frame:SetPoint(data:GetDataByKey('readyCheckAnchor'), data:GetDataByKey('readyCheckXOff'),
-            data:GetDataByKey('readyCheckYOff'))
+        ApplyToolPosition(frame, 'readyCheck')
         frame:SetSize(data:GetDataByKey('readyCheckWidth'), data:GetDataByKey('readyCheckHeight'))
         frame:Show()
     end
@@ -1277,15 +1282,7 @@ raidToolsModule.CreateOrRefreshReadyCheck = function(self)
         return;
     end
     self.readyCheckFrame:Show()
-    self.readyCheckFrame:ClearAllPoints()
-    EXUI:SetPoint(
-        self.readyCheckFrame,
-        data:GetDataByKey('readyCheckAnchor'),
-        UIParent,
-        data:GetDataByKey('readyCheckAnchor'),
-        data:GetDataByKey('readyCheckXOff'),
-        data:GetDataByKey('readyCheckYOff')
-    )
+    ApplyToolPosition(self.readyCheckFrame, 'readyCheck')
     EXUI:SetSize(self.readyCheckFrame, data:GetDataByKey('readyCheckWidth'), data:GetDataByKey('readyCheckHeight'))
     ApplyToolStrata(self.readyCheckFrame, 'readyCheck')
     local readyBg = data:GetDataByKey('readyCheckBackgroundColor')
@@ -1345,8 +1342,7 @@ raidToolsModule.CreatePullTimer = function(self)
 
     local editorOnShow = function(frame)
         frame:Show()
-        frame:SetPoint(data:GetDataByKey('pullTimerAnchor'), data:GetDataByKey('pullTimerXOff'),
-            data:GetDataByKey('pullTimerYOff'))
+        ApplyToolPosition(frame, 'pullTimer')
         frame:SetSize(data:GetDataByKey('pullTimerWidth'), data:GetDataByKey('pullTimerHeight'))
     end
 
@@ -1380,15 +1376,7 @@ raidToolsModule.CreateOrRefreshPullTimer = function(self)
         return;
     end
     self.pullTimerFrame:Show()
-    self.pullTimerFrame:ClearAllPoints()
-    EXUI:SetPoint(
-        self.pullTimerFrame,
-        data:GetDataByKey('pullTimerAnchor'),
-        UIParent,
-        data:GetDataByKey('pullTimerAnchor'),
-        data:GetDataByKey('pullTimerXOff'),
-        data:GetDataByKey('pullTimerYOff')
-    )
+    ApplyToolPosition(self.pullTimerFrame, 'pullTimer')
     EXUI:SetSize(self.pullTimerFrame, data:GetDataByKey('pullTimerWidth'), data:GetDataByKey('pullTimerHeight'))
     ApplyToolStrata(self.pullTimerFrame, 'pullTimer')
     local pullBg = data:GetDataByKey('pullTimerBackgroundColor')
