@@ -397,17 +397,17 @@ function prefill:RunAutoFill()
         return
     end
     local sources = { current = readSource(true), default = readSource(false) }
-    if not sources.current then
+    if not sources.current and not sources.default then
         return
     end
     local key = data:GetContentKey()
     local made = 0
     for _, groupID in ipairs(pending) do
         local given = data:GetGivenHere(groupID)
+        local source = sources[data:GetNode(groupID).fillDefault and 'default' or 'current']
         if not given and #data:GetContentsHere(groupID) > 0 then
             data:SetFilledHere(groupID)
-        else
-            local source = data:GetNode(groupID).fillDefault and sources.default or sources.current
+        elseif source then
             local count = fillGroup(groupID, source, given)
             made = made + count
             nothingFor[groupID .. key] = count == 0 and not self:IsLevelling() or nil

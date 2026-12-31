@@ -22,7 +22,11 @@ local levelling = false
 prefill.IsLevelling = function() return levelling end
 
 local viewerLists, actionSpells = nil, {}
-catalog.GetViewerLists = function()
+local defaultLists
+catalog.GetViewerLists = function(_, current)
+    if defaultLists and not current then
+        return defaultLists, nil, false
+    end
     if viewerLists == 'loading' then
         return nil, 'Loading', true
     end
@@ -238,6 +242,28 @@ test('a levelling character gets new spells and removed ones stay away', functio
     Mecha.AdvanceTime(1.5)
     assertTrue(data:IsFilledHere(groupID))
     assertFalse(prefill.waiting)
+end)
+
+test('groups made from the defaults stay with them', function()
+    Reset()
+    levelling = true
+    defaultLists, viewerLists = Lists(Infos(1, 2)), 'loading'
+    local mainID = prefill:CreateGroups(false)
+    local groupID
+    for _, child in ipairs(data:GetChildren(mainID)) do
+        groupID = child.node.fill == 'essential' and child.id or groupID
+    end
+    defaultLists = Lists(Infos(1, 2, 3))
+    cdm:Rebuild()
+    prefill:SetWaiting(true)
+    Mecha.AdvanceTime(1.5)
+    assertEquals('Spell 1 Spell 2 Spell 3', Names(data:GetContents(groupID)))
+    viewerLists = Lists(Infos(9))
+    prefill:SetWaiting(true)
+    Mecha.AdvanceTime(1.5)
+    assertEquals(3, #data:GetContents(groupID))
+    assertEquals(3, prefill:FillGroup(groupID))
+    defaultLists, levelling = nil, false
 end)
 
 test('nothing waits without groups to fill', function()
