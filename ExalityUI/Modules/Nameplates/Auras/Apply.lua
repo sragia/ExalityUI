@@ -28,8 +28,11 @@ local apply = EXUI:GetModule('np-auras-apply')
 apply.pendingFrames = {}
 apply.sigCache = {}
 apply.containerGraveyard = {}
+-- Nameplates have to be covered by every display; few displays can afford more.
+apply.PREWARM_PLATES = 25
 apply.PREWARM_MIN = 40
-apply.PREWARM_PER_FRAME = 2
+apply.PREWARM_PER_FRAME = 1
+apply.plateFrames = setmetatable({}, { __mode = 'k' })
 
 function apply:Init()
     if self.eventHandler then
@@ -167,6 +170,18 @@ function apply:CountPooledContainers(hardSig)
     local count = 0
     for _, container in ipairs(self.containerGraveyard) do
         if container._exuiHardSig == hardSig then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+-- Nameplates keep their containers, so only the ones without need some from the pool.
+function apply:CountPlateContainers(displayID, hardSig)
+    local count = 0
+    for frame in pairs(self.plateFrames) do
+        local container = frame.NPAuraContainers and frame.NPAuraContainers[displayID]
+        if container and container._exuiHardSig == hardSig then
             count = count + 1
         end
     end
@@ -493,11 +508,6 @@ function apply:PrewarmStep()
         return
     end
 
-    local targetCount = self.PREWARM_MIN
-    if C_NamePlate and C_NamePlate.GetNamePlates then
-        targetCount = math.max(targetCount, #C_NamePlate.GetNamePlates() + 10)
-    end
-
     local displays = npAuras:GetDisplays()
     local displayCount = 0
     for _, display in pairs(displays) do
@@ -509,7 +519,8 @@ function apply:PrewarmStep()
         return
     end
 
-    local perDisplay = math.max(1, math.ceil(targetCount / displayCount))
+    local perDisplay = math.max(self.PREWARM_PLATES, math.ceil(self.PREWARM_MIN / displayCount),
+        #C_NamePlate.GetNamePlates() + 10)
     local poolHolder = self:GetPoolHolder()
     local templateFrame = self.prewarmFrame
     if not templateFrame then
@@ -522,7 +533,8 @@ function apply:PrewarmStep()
     for displayID, display in pairs(displays) do
         if npAuras:IsDisplayEnabled(display) and npAuras:DisplayHasLoadableGroup(display) then
             local hardSig = self:GetHardSignature(displayID, display)
-            while self:CountPooledContainers(hardSig) < perDisplay do
+            local needed = perDisplay - self:CountPlateContainers(displayID, hardSig)
+            while self:CountPooledContainers(hardSig) < needed do
                 if budget <= 0 then
                     self.prewarmQueued = true
                     C_Timer.After(0, function()
@@ -833,6 +845,7 @@ function apply:UpdateFrame(frame)
     end
 
     frame.NPAuraContainers = frame.NPAuraContainers or {}
+    self.plateFrames[frame] = true
     local encounterID = loadConditions:GetActiveEncounter()
     if encounterID then
         self:EnsureEncounterContainers(frame, encounterID)

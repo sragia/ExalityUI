@@ -690,8 +690,35 @@ function cdm:SyncSlot(frame, skipLayout)
     end
 end
 
+-- A cast sends many events in one frame, so items only refresh once, right before the frame is drawn.
+local queuedItems, refreshingItems = {}, {}
+local itemRefresher = CreateFrame('Frame')
+itemRefresher:Hide()
+
+function cdm:QueueItemRefresh(frame)
+    queuedItems[frame] = true
+    itemRefresher:Show()
+end
+
+function cdm:RefreshQueuedItems()
+    itemRefresher:Hide()
+    queuedItems, refreshingItems = refreshingItems, queuedItems
+    for frame in pairs(refreshingItems) do
+        if self.frames[frame.nodeID] == frame and frame.source then
+            self:RefreshItem(frame)
+        end
+    end
+    wipe(refreshingItems)
+end
+
+itemRefresher:SetScript('OnUpdate', function()
+    cdm:RefreshQueuedItems()
+end)
+
 function cdm:OnItemEvent(frame, event, ...)
-    if event == 'SPELL_RANGE_CHECK_UPDATE' then
+    if event == 'SPELL_UPDATE_COOLDOWN' then
+        sources:ReadGCD(frame.state, frame.source)
+    elseif event == 'SPELL_RANGE_CHECK_UPDATE' then
         local spellID, isInRange, checksRange = ...
         if not sources:MatchesSpell(frame.source, spellID) then
             return
@@ -717,7 +744,7 @@ function cdm:OnItemEvent(frame, event, ...)
         end
         element:InvalidateTexture(frame)
     end
-    self:RefreshItem(frame, nil, event == 'SPELL_UPDATE_COOLDOWN')
+    self:QueueItemRefresh(frame)
 end
 
 function cdm:RefreshRanges()
@@ -733,8 +760,8 @@ function cdm:RefreshRanges()
     end
 end
 
-function cdm:RefreshItem(frame, skipLayout, trustGCD)
-    element:Refresh(frame, trustGCD)
+function cdm:RefreshItem(frame, skipLayout)
+    element:Refresh(frame)
     self:UpdateFrameVisibility(frame, skipLayout)
 end
 

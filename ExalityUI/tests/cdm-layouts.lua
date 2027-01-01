@@ -567,14 +567,18 @@ test('a spell without charges shows its use count and follows its changes', func
         return maxCharges and { currentCharges = 0, maxCharges = maxCharges, isActive = true } or nil
     end
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 642)
+    cdm:RefreshQueuedItems()
     local afterOther = frame.state.count
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 642, 853)
+    cdm:RefreshQueuedItems()
     local afterOwn = frame.state.count
     uses = 0
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_USES', 853)
+    cdm:RefreshQueuedItems()
     local afterZero = frame.state.count
     maxCharges = 2
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    cdm:RefreshQueuedItems()
     local noCharges = frame.state.count
     C_Spell.GetSpellCastCount, C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges = castCount, displayCount, charges
     assertTrue(afterOther ~= '3')
@@ -602,9 +606,11 @@ test('the options preview shows real charges for spells that have them', functio
     local sample = frame.state.count
     maxCharges = 3
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    cdm:RefreshQueuedItems()
     local full = frame.state.count
     current = 1
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    cdm:RefreshQueuedItems()
     local afterCasts = frame.state.count
     element:SetPreview(frame, false)
     C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges = displayCount, charges
@@ -629,9 +635,11 @@ test('a replaced spell shows the charges of its replacement', function()
         return { currentCharges = maxCharges, maxCharges = maxCharges, isActive = false }
     end
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    cdm:RefreshQueuedItems()
     local full = frame.state.count
     current = 2
     cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    cdm:RefreshQueuedItems()
     local afterCast = frame.state.count
     C_Spell.GetOverrideSpell, C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges = override, displayCount, charges
     assertEquals('3', full)
