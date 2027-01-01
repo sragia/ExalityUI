@@ -537,6 +537,36 @@ test('a spell without charges shows its use count and follows its changes', func
     assertEquals('0', noCharges)
 end)
 
+test('the options preview shows real charges for spells that have them', function()
+    Reset()
+    local itemID, node = data:Create('item')
+    node.source.type = 'spell'
+    node.source.spellID = 853
+    cdm:Rebuild()
+    local frame = cdm:GetFrame(itemID)
+    local element = EXUI:GetModule('cdm-element')
+
+    local displayCount, charges = C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges
+    local current, maxCharges = 3, nil
+    C_Spell.GetSpellDisplayCount = function() return tostring(current) end
+    C_Spell.GetSpellCharges = function()
+        return maxCharges and { currentCharges = current, maxCharges = maxCharges, isActive = current < maxCharges } or nil
+    end
+    element:SetPreview(frame, true)
+    local sample = frame.state.count
+    maxCharges = 3
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    local full = frame.state.count
+    current = 1
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    local afterCasts = frame.state.count
+    element:SetPreview(frame, false)
+    C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges = displayCount, charges
+    assertEquals('2', sample)
+    assertEquals('3', full)
+    assertEquals('1', afterCasts)
+end)
+
 local function LinkedColorItem()
     local defaults = EXUI:GetModule('cdm-defaults')
     local itemID, node = data:Create('item')
