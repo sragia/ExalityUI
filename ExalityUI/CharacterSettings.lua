@@ -18,6 +18,8 @@ characterSettings.enabled = false
 -- Goes up when the shared profile changes
 characterSettings.revision = 0
 
+local LOGIN_EVENT_ID = 'character-settings'
+
 -- A position only makes sense as a whole, so keys with the same start belong together
 local POSITION_ENDINGS = {
     'relativeanchorpoint', 'relativepoint', 'anchorpoint', 'anchorframe', 'anchorto', 'relativeto',
@@ -145,6 +147,90 @@ local function apply(target, patch)
     return inverse
 end
 
+-- Entries can name the entry of the same table they belong to (Cooldown Manager groups)
+local function parentOf(entry)
+    return type(entry) == 'table' and type(entry.parentID) == 'string' and entry.parentID or nil
+end
+
+---`patch` without what belongs to something that only this character has.
+local function withoutOwnParents(target, patch)
+    local result
+    local function exists(id)
+        local added = patch.v and patch.v[id]
+        if added == nil then
+            return target[id] ~= nil
+        end
+        local parentID = parentOf(added)
+        return not parentID or exists(parentID)
+    end
+    for key, value in pairs(patch.v or {}) do
+        local parentID = parentOf(value)
+        if not parentID or exists(parentID) then
+            result = put(result, 'v', key, value)
+        end
+    end
+    if patch.r then
+        result = result or {}
+        result.r = patch.r
+    end
+    for key, inner in pairs(patch.c or {}) do
+        local parentID = parentOf(inner.v)
+        if parentID and not exists(parentID) then
+            inner = { v = CopyTable(inner.v, true), r = inner.r, c = inner.c }
+            inner.v.parentID = nil
+        end
+        inner = type(target[key]) == 'table' and withoutOwnParents(target[key], inner) or nil
+        if inner then
+            result = put(result, 'c', key, inner)
+        end
+    end
+    return result
+end
+
+-- What was inside something that the profile or the character deleted is gone as well
+local function dropOrphans(live, shared, patch)
+    local dropped
+    repeat
+        dropped = false
+        for key, value in pairs(live) do
+            local parentID = parentOf(value)
+            if parentID and live[parentID] == nil then
+                local original = type(shared) == 'table' and parentOf(shared[key])
+                if original ~= parentID or shared[parentID] ~= nil then
+                    live[key] = nil
+                    dropped = true
+                end
+            end
+        end
+    until not dropped
+    for key, inner in pairs(patch.c or {}) do
+        if type(live[key]) == 'table' then
+            dropOrphans(live[key], type(shared) == 'table' and shared[key] or nil, inner)
+        end
+    end
+end
+
+---The part of `patch` that touches the same settings as `moved`.
+local function within(patch, moved)
+    local result
+    for _, kind in ipairs({ 'v', 'r' }) do
+        for key, value in pairs(patch[kind] or {}) do
+            if (moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key]) or (moved.c and moved.c[key]) then
+                result = put(result, kind, key, value)
+            end
+        end
+    end
+    for key, inner in pairs(patch.c or {}) do
+        if not ((moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key])) then
+            inner = moved.c and moved.c[key] and within(inner, moved.c[key]) or nil
+        end
+        if inner then
+            result = put(result, 'c', key, inner)
+        end
+    end
+    return result
+end
+
 ---`patch` without everything `own` has a say in.
 local function without(patch, own)
     local result
@@ -184,22 +270,27 @@ local function addonVersion()
     return EXUI.GetChangelog()[1].version
 end
 
--- Profiles can be renamed or deleted on another character
+-- Ties the changes to their profile, which another character can rename or replace
+local function profileID(profile)
+    profile.profileID = profile.profileID or EXUI.utils.generateRandomString(10)
+    return profile.profileID
+end
+
 local function followProfiles()
-    local saved = getSaved()
-    local renames = data.data.profileRenames or {}
-    for _, name in ipairs(GetKeysArray(saved)) do
-        if not data:HasProfile(name) then
-            local newName, steps = renames[name], 0
-            while newName and not data:HasProfile(newName) and steps < 20 do
-                newName, steps = renames[newName], steps + 1
-            end
-            if newName and data:HasProfile(newName) and not saved[newName] then
-                saved[newName] = saved[name]
-            end
-            saved[name] = nil
+    local names = {}
+    for name, profile in pairs(data.data.profiles) do
+        if profile.profileID then
+            names[profile.profileID] = name
         end
     end
+    local saved = {}
+    for _, entry in pairs(getSaved()) do
+        local name = type(entry) == 'table' and entry.id and names[entry.id]
+        if name then
+            saved[name] = entry
+        end
+    end
+    ExalityUICharData.profileChanges = saved
 end
 
 ------------------------------------------------------------
@@ -211,6 +302,7 @@ local function startSession(self, own)
     local session = { name = name, live = live, shared = CopyTable(live) }
     if own then
         apply(live, own)
+        dropOrphans(live, session.shared, own)
         session.loaded = own
     end
     session.known = CopyTable(live)
@@ -224,6 +316,10 @@ characterSettings.Load = function(self)
     if type(saved) == 'table' and type(saved.changes) == 'table' then
         startSession(self, saved.changes)
         self.session.loadedVersion = saved.version
+        -- Also when a module fails to start and the rest of the login is skipped
+        EXUI:RegisterEventHandler('PLAYER_LOGIN', LOGIN_EVENT_ID, function()
+            self:FinishLoad()
+        end)
     end
 end
 
@@ -235,13 +331,14 @@ local function takeChanges(session)
     return changes
 end
 
--- Settings of an older version are converted on their own. What is new since then is taken over, as it can hold random IDs.
+-- Settings of an older version are converted on their own, by what data:FillEverything runs. Conversions have to be there.
+-- What is new since then is taken over, as it can hold random IDs.
 local function convertShared(session)
     local isNew = {}
     for key in pairs(session.live) do
         isNew[key] = session.shared[key] == nil and not (session.loaded.v and session.loaded.v[key] ~= nil)
     end
-    data:FillEverything()
+    xpcall(data.FillEverything, CallErrorHandler, data)
     takeChanges(session)
     data:ReadFromProfile(session.shared, function()
         data:FillEverything()
@@ -260,6 +357,7 @@ characterSettings.FinishLoad = function(self)
     if not session or not session.loaded then
         return
     end
+    EXUI:UnregisterEventHandler('PLAYER_LOGIN', LOGIN_EVENT_ID)
     local changes = takeChanges(session)
     if session.loadedVersion ~= addonVersion() then
         convertShared(session)
@@ -280,7 +378,12 @@ characterSettings.Flush = function(self)
         return
     end
     local changes = takeChanges(session)
-    if not changes or self.enabled or self.isReplaying then
+    if changes and self.replayed then
+        table.insert(self.replayed, changes)
+        return
+    end
+    changes = changes and not self.enabled and withoutOwnParents(session.shared, changes) or nil
+    if not changes then
         return
     end
     local inverse = apply(session.shared, changes)
@@ -323,11 +426,31 @@ end
 
 local function getOwn(self)
     self:Flush()
-    return diff(self.session.shared, self.session.live)
+    local session = self.session
+    session.live.profileID = session.shared.profileID
+    session.known.profileID = session.shared.profileID
+    return diff(session.shared, session.live)
 end
 
 characterSettings.HasChanges = function(self)
     return self.session ~= nil and getOwn(self) ~= nil
+end
+
+local function newEntry(profile, own)
+    return { id = profileID(profile), version = addonVersion(), changes = own }
+end
+
+---Puts imported settings into the shared profile, also where they match the character's own values.
+characterSettings.Import = function(self, settings)
+    local session = self.session
+    if not session or self.enabled then
+        return
+    end
+    self:Flush()
+    for key, value in pairs(settings) do
+        session.shared[key] = copy(value)
+    end
+    self.revision = self.revision + 1
 end
 
 ---Writes the session down and puts the shared profile back into the saved data.
@@ -336,10 +459,13 @@ characterSettings.Close = function(self)
     if not session then
         return
     end
-    xpcall(function()
-        local own = getOwn(self)
-        getSaved()[session.name] = own and { version = addonVersion(), changes = own } or nil
-    end, CallErrorHandler)
+    -- Half loaded, what is saved is still the best there is
+    if not session.loaded then
+        xpcall(function()
+            local own = getOwn(self)
+            getSaved()[session.name] = own and newEntry(session.shared, own) or nil
+        end, CallErrorHandler)
+    end
     data.data.profiles[session.name] = session.shared
     self.session = nil
     self:SetValue('enabled', false)
@@ -356,7 +482,7 @@ end
 ---A copy of a profile that is made to go back to it needs the character's changes too.
 characterSettings.CopyTo = function(self, name)
     local own = self.session and getOwn(self)
-    getSaved()[name] = own and { version = addonVersion(), changes = own } or nil
+    getSaved()[name] = own and newEntry(data.data.profiles[name], own) or nil
 end
 
 characterSettings.OnProfileRenamed = function(self, oldName, newName)
@@ -365,9 +491,6 @@ characterSettings.OnProfileRenamed = function(self, oldName, newName)
     if self.session and self.session.name == oldName then
         self.session.name = newName
     end
-    data.data.profileRenames = data.data.profileRenames or {}
-    data.data.profileRenames[oldName] = newName
-    data.data.profileRenames[newName] = nil
 end
 
 ------------------------------------------------------------
@@ -375,7 +498,7 @@ end
 
 ---Runs fn, which changes settings, and returns what undo needs to know about the shared profile.
 characterSettings.Track = function(self, fn)
-    if not self.session or self.isReplaying or self.tracked then
+    if not self.session or self.replayed or self.tracked then
         fn()
         return nil
     end
@@ -423,16 +546,23 @@ characterSettings.Replay = function(self, tracked, isUndo, fn)
         self.enabled = enabled
         return
     end
+    self.replayed = {}
+    xpcall(fn, CallErrorHandler)
+    self:Flush()
+    local replayed = self.replayed
+    self.replayed = nil
+    -- Settings that fn left alone, because they were changed again since, stay in the profile too
     local first, last, direction = 1, #tracked, 1
     if isUndo then
         first, last, direction = #tracked, 1, -1
     end
     for i = first, last, direction do
-        apply(session.shared, isUndo and tracked[i].inverse or tracked[i].forward)
+        for _, moved in ipairs(replayed) do
+            local patch = within(isUndo and tracked[i].inverse or tracked[i].forward, moved)
+            if patch then
+                apply(session.shared, patch)
+            end
+        end
     end
     self.revision = self.revision + 1
-    self.isReplaying = true
-    xpcall(fn, CallErrorHandler)
-    self:Flush()
-    self.isReplaying = false
 end

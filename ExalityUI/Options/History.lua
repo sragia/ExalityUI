@@ -291,6 +291,8 @@ history.GetPageShared = function(self, module)
         return self.shared.values
     end
     local values = {}
+    local search = EXUI:GetModule('options-search')
+    local page = search.SavePage(module)
     data:ReadFromProfile(profile, function()
         -- The open item may only exist for this character
         local isBuilt, nodes = pcall(function()
@@ -304,6 +306,7 @@ history.GetPageShared = function(self, module)
             end
         end
     end)
+    search.RestorePage(page)
     self.shared = { key = key, values = values }
     return values
 end
@@ -617,6 +620,9 @@ local function move(self, step, fromKey, toKey, first, last, direction)
         characterSettings:Replay(step.tracked, direction < 0, function()
             apply(step.changes, fromKey, toKey, first, last, direction)
         end)
+        if characterSettings:IsActive() and self.page then
+            updateShared(self, self.page)
+        end
         local entry = findEntry(self.page, step.changes[first])
         optionsFields:ShowField(entry and self.page.frames[entry])
     else

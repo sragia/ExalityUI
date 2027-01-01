@@ -180,7 +180,6 @@ test('renamed and deleted profiles take the changes along', function()
     -- Renamed while another character was logged in
     scope:Close()
     data.data.profiles.Later, data.data.profiles.After = data.data.profiles.After, nil
-    data.data.profileRenames.After = 'Later'
     data.currentProfile = 'Later'
     scope:Load()
     scope:FinishLoad()
@@ -189,6 +188,89 @@ test('renamed and deleted profiles take the changes along', function()
     data:SetCurrentProfile(original)
     data:DeleteProfile('Later')
     assertNil(ExalityUICharData.profileChanges.Later)
+    Back()
+end)
+
+test('changes do not move to another profile with the same name', function()
+    Fresh('Same', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    OnOtherCharacter(function()
+        data:RenameProfile('Same', 'Renamed')
+        data.currentProfile = original
+        data:CreateProfileFromData('Same', { bar = { width = 50 } })
+        data.currentProfile = 'Same'
+    end)
+    assertEquals(50, data:GetData().bar.width)
+    data:SetCurrentProfile('Renamed')
+    Reload()
+    assertEquals(150, data:GetData().bar.width)
+    Back()
+end)
+
+test('things inside something only this character has stay with it', function()
+    Fresh('Parents', { nodes = { g = { kind = 'group' }, a = { parentID = 'g', x = 1 } } })
+    scope:SetEnabled(true)
+    data:GetData().nodes.own = { kind = 'group' }
+    scope:SetEnabled(false)
+    data:GetData().nodes.item = { parentID = 'own' }
+    data:GetData().nodes.a.parentID = 'own'
+    data:GetData().nodes.a.x = 2
+    data:GetData().nodes.g2 = { kind = 'group' }
+    data:GetData().nodes.item2 = { parentID = 'g2' }
+    assertNil(Shared().nodes.item)
+    assertEquals('g', Shared().nodes.a.parentID)
+    assertEquals(2, Shared().nodes.a.x)
+    assertEquals('g2', Shared().nodes.item2.parentID)
+    Reload()
+    assertEquals('own', data:GetData().nodes.item.parentID)
+    assertEquals('own', data:GetData().nodes.a.parentID)
+
+    scope:SetEnabled(true)
+    data:GetData().nodes.g2, data:GetData().nodes.item2 = nil, nil
+    OnOtherCharacter(function(profile)
+        profile.nodes.item3 = { parentID = 'g2' }
+    end)
+    assertNil(data:GetData().nodes.item3)
+    assertNotNil(Shared().nodes.item3)
+    Back()
+end)
+
+test('an import also fills in values the character already has', function()
+    Fresh('Import', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    scope:SetEnabled(false)
+    data:MergeProfileData({ bar = { width = 150 } })
+    assertEquals(150, Shared().bar.width)
+    assertFalse(scope:HasChanges())
+    Back()
+end)
+
+test('a login that broke off keeps the saved changes', function()
+    Fresh('Broken', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    scope:Close()
+    scope:Load()
+    data:GetData().bar.filled = true
+    scope:Close()
+    assertEquals(150, Saved().changes.c.bar.v.width)
+    assertNil(Saved().changes.c.bar.v.filled)
+    scope:Load()
+    EXUI.handler:GetScript('OnEvent')(EXUI.handler, 'PLAYER_LOGIN')
+    data:GetData().bar.height = 5
+    assertEquals(5, Shared().bar.height)
+    Back()
+end)
+
+test('the setup keeps values of the character out of the profile', function()
+    Fresh('Setup', CopyTable(data:GetData()))
+    data:SetDataByKey('uiScale', 0.5)
+    scope:SetEnabled(true)
+    data:SetDataByKey('uiScale', 0.8)
+    EXUI:GetModule('onboarding'):StartFresh('Setup')
+    assertEquals(0.5, data:GetData().uiScale)
     Back()
 end)
 
@@ -273,6 +355,65 @@ test('undo puts the profile and the character back, whatever the switch says', f
     assertEquals(before, Width())
     assertEquals(before, SharedWidth())
     assertFalse(scope:HasChanges())
+    Back()
+end)
+
+test('undo leaves the profile alone when it skips a setting', function()
+    Open('Unit Frames', 'player', 'sizeposition')
+    local before = Width()
+    scope:SetEnabled(true)
+    scope:SetEnabled(false)
+    Field('sizeWidth'):SetValue('value', before + 40)
+    ufCore:UpdateValueForUnit('player', 'sizeWidth', before + 77)
+    history:Undo()
+    assertEquals(before + 77, Width())
+    assertEquals(before + 77, SharedWidth())
+    ufCore:UpdateValueForUnit('player', 'sizeWidth', before)
+    Back()
+end)
+
+test('Edit Mode steps from before the switch was used can be undone and redone', function()
+    main:Show()
+    main.window:HideWindowImmediate()
+    assertTrue(editor:EnableEditor())
+    Mecha.AdvanceTime(0.5)
+    local entry
+    for _, candidate in ipairs(editor.frames) do
+        local page = editor:GetPage(candidate)
+        if page and page.module == 'Unit Frames' and page.tab == 'player' and candidate.editorActive
+            and #editor:GetSizeFields(candidate) > 0 then
+            entry = entry or candidate
+        end
+    end
+    local before = Width()
+    editor:SetSizeField(entry.frame, 'sizeWidth', before + 30)
+    scope:SetEnabled(true)
+    scope:SetEnabled(false)
+    for _ = 1, 2 do
+        editor:Undo()
+        assertEquals(before, Width())
+        assertEquals(before, SharedWidth())
+        editor:Redo()
+        assertEquals(before + 30, Width())
+        assertEquals(before + 30, SharedWidth())
+    end
+    editor:Undo()
+    editor:DisableEditor(true)
+    Back()
+end)
+
+test('a group of Buffs & Debuffs that only this character has can be selected', function()
+    local displays = EXUI:GetModule('aura-displays')
+    local id = displays:CreateNewDisplay()
+    Open('Aura Displays', 'visual', id)
+    scope:SetEnabled(true)
+    local display = displays:GetDisplay(id)
+    local first = display.groupOrder[1]
+    display.groups.own = CopyTable(display.groups[first])
+    table.insert(display.groupOrder, 'own')
+    displays.currGroupID = 'own'
+    fields:RefreshOptions()
+    assertEquals('own', displays.currGroupID)
     Back()
 end)
 

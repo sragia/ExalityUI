@@ -120,10 +120,14 @@ local function applyChange(self, key, change, values)
 end
 
 editor.ApplyFieldChange = function(self, change, isUndo)
-    local tracked = characterSettings:Track(function()
-        applyChange(self, change.key, change, isUndo and change.before or change.after)
+    applyChange(self, change.key, change, isUndo and change.before or change.after)
+end
+
+local function applyNew(self, change)
+    change.tracked = characterSettings:Track(function()
+        self:ApplyFieldChange(change)
     end)
-    change.tracked = change.tracked or tracked
+    self:PushHistory(change)
 end
 
 editor.SetSizeField = function(self, frame, name, value)
@@ -149,8 +153,7 @@ editor.SetSizeField = function(self, frame, name, value)
         change.before = { { name, current } }
         change.after = { { name, value } }
     end
-    self:ApplyFieldChange(change)
-    self:PushHistory(change)
+    applyNew(self, change)
 end
 
 ---Turns the frame off, or back on where that needs a reload and the frame is still there.
@@ -171,9 +174,8 @@ editor.ToggleFrame = function(self, frame)
         before = { { toggle.name, isOn } },
         after = { { toggle.name, not isOn } },
     }
-    self:ApplyFieldChange(change)
     self.turnedOffLabel = isOn and entry.label or nil
-    self:PushHistory(change)
+    applyNew(self, change)
 end
 
 editor.HasSettings = function(self, frame)

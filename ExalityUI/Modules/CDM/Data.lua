@@ -16,11 +16,21 @@ local DB_KEY = 'cdm'
 local SHARED_SOURCES = { item = true, equipment = true }
 
 -- Groups with `fill` get the trinkets of each specialization from Blizzard.
+-- Where each class or specialization has its own copy they stay as they are, or everyone would get all of them.
 local function shareItems(nodes)
+    local found = {}
     for _, node in pairs(nodes) do
         local parent = node.parentID and nodes[node.parentID]
-        if node.kind == 'item' and SHARED_SOURCES[node.source.type] and node.scope and node.scope.mode == 'class'
-            and not (parent and parent.fill) then
+        if node.kind == 'item' and SHARED_SOURCES[node.source.type] and not (parent and parent.fill) then
+            local id = node.source.type == 'item' and node.source.itemID or node.source.slot
+            local key = string.format('%s:%s:%s', tostring(node.parentID), node.source.type, tostring(id))
+            found[key] = found[key] or {}
+            table.insert(found[key], node)
+        end
+    end
+    for _, copies in pairs(found) do
+        local node = copies[1]
+        if #copies == 1 and node.scope and node.scope.mode == 'class' then
             node.scope = { mode = 'all' }
         end
     end
