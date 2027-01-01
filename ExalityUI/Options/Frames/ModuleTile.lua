@@ -37,6 +37,7 @@ local function ConfigureFrame(tile)
     local th = EXFrames.Theme
     tile:SetHeight(HEIGHT)
     EXFrames:ApplyPanelChrome(tile, { fillColor = th.backgroundPanel, borderShown = false })
+    EXFrames:AddRoundedMask(tile, tile.PanelFill)
 
     local icon = tile:CreateTexture(nil, 'ARTWORK')
     icon:SetSize(ICON_SIZE, ICON_SIZE)
