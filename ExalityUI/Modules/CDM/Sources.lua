@@ -242,6 +242,21 @@ function sources:WatchSpell(state, source)
         or C_SpellActivationOverlay.IsSpellOverlayed(C_Spell.GetOverrideSpell(spellID))) or false
 end
 
+local function isKnown(spellID)
+    return C_SpellBook.IsSpellKnownOrInSpellBook(spellID)
+        or C_SpellBook.IsSpellKnownOrInSpellBook(spellID, Enum.SpellBookSpellBank.Pet)
+end
+
+-- Every rank is a spell of its own on Forever, and the name finds the one the player has.
+function sources:IsSpellKnown(spellID)
+    if isKnown(spellID) or isKnown(C_Spell.GetOverrideSpell(spellID)) then
+        return true
+    end
+    local name = EXUI.IsForever() and C_Spell.GetSpellName(spellID)
+    local info = name and C_Spell.GetSpellInfo(name)
+    return info and isKnown(info.spellID) or false
+end
+
 -- Range and proc events can name the base spell or its current override.
 function sources:MatchesSpell(source, spellID)
     local own = source.type == 'spell' and tonumber(source.spellID)

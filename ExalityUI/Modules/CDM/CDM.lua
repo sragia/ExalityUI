@@ -54,6 +54,7 @@ cdm.freeItems = {}
 cdm.freeGroups = {}
 cdm.freeSlots = {}
 cdm.displayOwners = {}
+cdm.knownSpells = {}
 
 -- Only registered while a node could load here; PLAYER_ENTERING_WORLD always is, for the first Rebuild.
 local MODULE_EVENTS = {
@@ -65,6 +66,7 @@ local MODULE_EVENTS = {
     'GROUP_ROSTER_UPDATE',
     'PLAYER_ROLES_ASSIGNED',
     'PLAYER_SPECIALIZATION_CHANGED',
+    'SPELLS_CHANGED',
     'PLAYER_TARGET_CHANGED',
     'PLAYER_FOCUS_CHANGED',
     'UNIT_PET',
@@ -168,7 +170,17 @@ end
 function cdm:OnModuleEvent(event, eventUnit)
     if event == 'PLAYER_REGEN_DISABLED' or event == 'PLAYER_REGEN_ENABLED' then
         self.inCombat = event == 'PLAYER_REGEN_DISABLED'
-        self:RefreshItems()
+        if not self.inCombat and self:KnownSpellsChanged() then
+            self:OnKnownSpellsChanged()
+        else
+            self:RefreshItems()
+        end
+        return
+    end
+    if event == 'SPELLS_CHANGED' then
+        if self:KnownSpellsChanged() then
+            self:OnKnownSpellsChanged()
+        end
         return
     end
     if event == 'PLAYER_TARGET_CHANGED' then
@@ -294,6 +306,37 @@ function cdm:PassesLoad(node)
     return not load.hasLoadConditions or loadConditions:MatchesStatic(load)
 end
 
+-- False for an item whose spell this character doesn't have, such as a talent that isn't taken.
+function cdm:IsSpellAvailable(node)
+    local spellID = node.kind == 'item' and node.source.type == 'spell' and node.source.onlyKnown
+        and tonumber(node.source.spellID)
+    if not spellID then
+        return true
+    end
+    if self.knownSpells[spellID] == nil then
+        self.knownSpells[spellID] = sources:IsSpellKnown(spellID)
+    end
+    return self.knownSpells[spellID]
+end
+
+-- Procs and dismissed pets take spells away in combat, so there items only get added. The rest waits for its end.
+function cdm:KnownSpellsChanged()
+    local inCombat = InCombatLockdown()
+    local changed = false
+    for spellID, wasKnown in pairs(self.knownSpells) do
+        if not (inCombat and wasKnown) and sources:IsSpellKnown(spellID) ~= wasKnown then
+            self.knownSpells[spellID] = not wasKnown
+            changed = true
+        end
+    end
+    return changed
+end
+
+function cdm:OnKnownSpellsChanged()
+    self:Rebuild()
+    self:RefreshOpenOptions()
+end
+
 local function inAuraRow(id, ignorePreviewed)
     local seen = {}
     local parentID = data:GetParentID(data:GetNode(id))
@@ -355,7 +398,7 @@ function cdm:ShouldLoad(id)
         end
         node = data:GetParent(node)
     end
-    return true
+    return self:IsSpellAvailable(data:GetNode(id)) or preview.selected == id
 end
 
 function cdm:IsPositionedByParent(node)
@@ -449,6 +492,9 @@ function cdm:Rebuild()
     self.childIndex = data:GetChildIndex()
 
     self.staticLoadKey = staticLoadStateKey()
+    if not InCombatLockdown() then
+        wipe(self.knownSpells)
+    end
     local wanted = self:GetWanted()
     self.flowLoadKey = self:GetFlowLoadKey()
     local requirements = self:CollectBridgeRequirements(wanted)

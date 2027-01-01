@@ -758,11 +758,13 @@ Hide Tank
 Hide Tooltip In Combat
 Hide When Inactive
 Hide When No Stagger
+Hide When Not Learned
 Hide When Unit Not Visible
 Hide in Boss Fights
 Hide this display while the unit is in a different instance or zone. Blizzard ignores most aura filters for such units and shows every buff/debuff.
 Hides Blizzard's Cooldown Manager. It keeps running in the background, so ExalityUI's Cooldown Manager can still read aura and cooldown states from it.
 Hides the buffs and debuffs that Blizzard shows next to the minimap. Turn this on only if you replace them on the Buffs & Debuffs page.
+Hides the item and closes its spot while you don't have the spell, such as a talent you didn't take. Turn it off for spells that are never in your spellbook, such as those of items.
 High
 Highlight Mouseover
 Highlight Target
@@ -1824,6 +1826,7 @@ You cannot finish the setup during combat.
 You cannot open options during combat.
 You cannot open the setup during combat.
 You cannot revert during combat.
+You don't have this spell right now, so the item only shows while it is selected here.
 Your Buffs
 Your Debuffs on Target
 Your action bars stay visible while you are still learning spells.

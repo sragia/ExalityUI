@@ -604,7 +604,7 @@ function cdm:GetSplitViewItems()
         else
             row.sublabel = sourceLabel(node.source)
         end
-        if not data:IsEnabled(id) or not data:ScopeLoadsHere(id) then
+        if not data:IsEnabled(id) or not data:ScopeLoadsHere(id) or not self:IsSpellAvailable(node) then
             row.statusIcon = 'inactive'
         elseif select(2, self:GetAuraRowIssue(id)) then
             row.statusIcon = 'warning'

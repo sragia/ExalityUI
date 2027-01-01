@@ -35,6 +35,7 @@ EXUI.GetChangelog = function()
                         { 'New',      'Groups are layouts shared by all your characters: set up look and position once, and every class and specialization has its own cooldowns in them. Groups can still be limited to a character, class or specialization' },
                         { 'New',      "Groups filled from Blizzard's Cooldown Manager fill themselves for each new character and specialization, and add newly learned spells while you level. Refill starts over, and Copy From Specialization takes over another specialization's items" },
                         { 'New',      'Show For on items in shared groups: this specialization, your class or everyone, handy for trinkets' },
+                        { 'New',      "Spells you don't have, such as a talent you didn't take, are hidden and give up their spot until you learn them. Turn off Hide When Not Learned on an item to always show it" },
                         { 'New',      'With nothing set up on this character, options open on a page to create a cooldown or group, or fill groups from Blizzard\'s Cooldown Manager' },
                         { 'New',      "Hide Blizzard's Cooldown Manager in General > Skins keeps Blizzard's Cooldown Manager out of sight. Creating a cooldown or group offers to turn it on" },
                         { 'Improved', "A group with Close Gaps inside another group keeps its size, so the rest of the layout stays in place when auras or items appear and go" },

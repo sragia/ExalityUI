@@ -18,6 +18,9 @@ data.GetContentSpecID = function() return activeSpec or 0 end
 data.GetSpecName = function(_, specID) return SPEC_NAMES[specID] end
 data.GetPlayerClass = function() return activeClass end
 
+-- The spell IDs here are made up
+EXUI:GetModule('cdm-sources').IsSpellKnown = function() return true end
+
 local levelling = false
 prefill.IsLevelling = function() return levelling end
 

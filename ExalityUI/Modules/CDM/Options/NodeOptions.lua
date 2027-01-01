@@ -256,7 +256,11 @@ function nodeOptions:GetOwnershipFields(id)
     local scope = data:GetScope(id)
     if data:IsOwnedHere(id) then
         if data:ScopeLoadsHere(id) then
-            return {}
+            if cdm():IsSpellAvailable(data:GetNode(id)) then
+                return {}
+            end
+            return { B:Disclaimer('unknownSpellNotice',
+                L['You don\'t have this spell right now, so the item only shows while it is selected here.']) }
         end
         local specName = data:GetScopeSpecLabel(scope)
         local notice = specName
@@ -532,8 +536,7 @@ local function sourceFields(id, node)
                     local spellID = catalog:ResolveSpellInput(value)
                     if spellID or strtrim(value or '') == '' then
                         data:SetValue(id, 'source.spellID', spellID)
-                        cdm():Refresh()
-                        optionsFields:RefreshItemList()
+                        refreshAll()
                     end
                 end,
             },
@@ -1172,7 +1175,18 @@ local function cooldownVisibilityFields(id, node)
         B:Dropdown(id, { path = 'visibility.cooldownState', label = 'Show When', width = 50, refresh = true },
             isSpell and STATE or ITEM_STATE),
     })
-    append(fields, row({ hiddenAlphaField(id, 50) }))
+    local second = { hiddenAlphaField(id, 50) }
+    if isSpell then
+        second[#second + 1] = B:Toggle(id, {
+            path = 'source.onlyKnown',
+            label = 'Hide When Not Learned',
+            width = 50,
+            list = true,
+            refresh = true,
+            tooltip = { text = 'Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.' },
+        })
+    end
+    append(fields, row(second))
     if state == 'effect' then
         local spellID = tonumber(node.source.spellID)
         append(fields, {

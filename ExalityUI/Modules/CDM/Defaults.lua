@@ -4,7 +4,7 @@ local EXUI = select(2, ...)
 ---@class EXUICDMDefaults
 local defaults = EXUI:GetModule('cdm-defaults')
 
-defaults.SCHEMA_VERSION = 14
+defaults.SCHEMA_VERSION = 15
 
 defaults.QUESTION_MARK_ICON = 134400
 defaults.GROUP_ICON = EXUI.const.textures.logo
@@ -167,6 +167,7 @@ defaults.ITEM = {
         slot = 13,
         displayID = nil,
         ignoreGCD = true,
+        onlyKnown = true,
         input = '',
         spellIDs = {},
         unit = 'player',
