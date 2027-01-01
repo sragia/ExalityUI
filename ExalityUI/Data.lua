@@ -98,17 +98,17 @@ data.CreateProfile = function(self, name, copyFromCurrent)
     characterSettings:Discard(name)
     if (copyFromCurrent) then
         self.data.profiles[name] = CopyTable(self:GetProfileData(self.currentProfile))
-        self.data.profiles[name].profileID = nil
     else
         self.data.profiles[name] = {
             showMinimap = true
         }
     end
+    characterSettings:AddProfileID(self.data.profiles[name])
 end
 
 data.CreateProfileFromData = function(self, name, data)
     characterSettings:Discard(name)
-    data.profileID = nil
+    characterSettings:AddProfileID(data)
     self.data.profiles[name] = data
 end
 

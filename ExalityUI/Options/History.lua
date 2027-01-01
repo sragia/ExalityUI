@@ -306,6 +306,10 @@ history.GetPageShared = function(self, module)
             end
         end
     end)
+    -- Something only this character has has no value in the profile
+    if not search.IsSamePage(page) then
+        values = {}
+    end
     search.RestorePage(page)
     self.shared = { key = key, values = values }
     return values

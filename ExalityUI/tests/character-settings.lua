@@ -236,6 +236,93 @@ test('things inside something only this character has stay with it', function()
     Back()
 end)
 
+test('deleting a group for everyone takes what this character had removed from it along', function()
+    Fresh('Delete', { nodes = { g = { kind = 'group' }, a = { parentID = 'g', x = 1 }, b = { parentID = 'g' } } })
+    scope:SetEnabled(true)
+    data:GetData().nodes.a = nil
+    scope:SetEnabled(false)
+    local kept = data:GetData().nodes.g
+    local tracked = scope:Track(function()
+        data:GetData().nodes.g, data:GetData().nodes.b = nil, nil
+    end)
+    assertNil(next(Shared().nodes))
+    scope:Replay(tracked, true, function()
+        data:GetData().nodes.g, data:GetData().nodes.b = kept, { parentID = 'g' }
+    end)
+    assertEquals(1, Shared().nodes.a.x)
+    assertNil(data:GetData().nodes.a)
+    scope:Replay(tracked, false, function()
+        data:GetData().nodes.g, data:GetData().nodes.b = nil, nil
+    end)
+    assertNil(next(Shared().nodes))
+    Back()
+end)
+
+test('moving something into a group of this character keeps its place for the others', function()
+    Fresh('Move', { nodes = { a = { scope = { mode = 'class' }, order = 1, x = 1 } } })
+    scope:SetEnabled(true)
+    data:GetData().nodes.own = { kind = 'group' }
+    scope:SetEnabled(false)
+    local a = data:GetData().nodes.a
+    a.parentID, a.scope, a.order, a.x = 'own', nil, 5, 2
+    assertEquals('class', Shared().nodes.a.scope.mode)
+    assertEquals(1, Shared().nodes.a.order)
+    assertEquals(2, Shared().nodes.a.x)
+    Back()
+end)
+
+test('things without a place go back to the one in the profile', function()
+    Fresh('Places', { nodes = { g = { kind = 'group' }, top = { order = 1 }, A = { kind = 'group' }, B = { kind = 'group' } } })
+    scope:SetEnabled(true)
+    data:GetData().nodes.top.parentID = 'g'
+    data:GetData().nodes.A.parentID = 'B'
+    OnOtherCharacter(function(profile)
+        profile.nodes.g = nil
+        profile.nodes.B.parentID = 'A'
+    end)
+    assertNotNil(data:GetData().nodes.top)
+    assertNil(data:GetData().nodes.top.parentID)
+    assertNil(data:GetData().nodes.A.parentID)
+    assertEquals('A', data:GetData().nodes.B.parentID)
+    Back()
+end)
+
+test('profiles written without IDs keep the changes', function()
+    Fresh('NoID', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    scope:Close()
+    data.data.profiles.NoID.profileID = nil
+    Reload()
+    assertEquals(150, data:GetData().bar.width)
+    Back()
+end)
+
+test('undo of a position keeps what was moved later', function()
+    Fresh('Later', { f = { XOff = 0, YOff = 0 } })
+    scope:SetEnabled(true)
+    scope:SetEnabled(false)
+    local f = data:GetData().f
+    local tracked = scope:Track(function() f.XOff = 50 end)
+    f.YOff = 30
+    scope:Replay(tracked, true, function() f.XOff = 0 end)
+    assertEquals(0, Shared().f.XOff)
+    assertEquals(30, Shared().f.YOff)
+    assertFalse(scope:HasChanges())
+
+    -- The whole position of the character went to the profile, so the whole one comes back
+    f.XOff, f.YOff = 0, 0
+    scope:SetEnabled(true)
+    f.XOff, f.YOff = 5, 6
+    scope:SetEnabled(false)
+    tracked = scope:Track(function() f.XOff = 9 end)
+    assertEquals(6, Shared().f.YOff)
+    scope:Replay(tracked, true, function() f.XOff = 5 end)
+    assertEquals(0, Shared().f.XOff)
+    assertEquals(0, Shared().f.YOff)
+    Back()
+end)
+
 test('an import also fills in values the character already has', function()
     Fresh('Import', { bar = { width = 100 } })
     scope:SetEnabled(true)
@@ -414,6 +501,9 @@ test('a group of Buffs & Debuffs that only this character has can be selected', 
     displays.currGroupID = 'own'
     fields:RefreshOptions()
     assertEquals('own', displays.currGroupID)
+    for _, field in ipairs(fields.fields) do
+        assertFalse(field.exuiOwnMark ~= nil and field.exuiOwnMark:IsShown())
+    end
     Back()
 end)
 

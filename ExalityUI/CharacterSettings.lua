@@ -152,16 +152,31 @@ local function parentOf(entry)
     return type(entry) == 'table' and type(entry.parentID) == 'string' and entry.parentID or nil
 end
 
----`patch` without what belongs to something that only this character has.
-local function withoutOwnParents(target, patch)
+-- Where an entry is, which only makes sense together
+local PLACEMENT = { 'parentID', 'scope', 'line', 'order' }
+
+local function copyPlacement(entry, from)
+    for _, key in ipairs(PLACEMENT) do
+        entry[key] = copy(from[key])
+    end
+end
+
+---`patch` for the shared profile: without what belongs to something that only this character has, and with everything
+---inside of what it removes.
+local function forShared(target, patch)
     local result
-    local function exists(id)
+    local function exists(id, seen)
         local added = patch.v and patch.v[id]
         if added == nil then
             return target[id] ~= nil
         end
         local parentID = parentOf(added)
-        return not parentID or exists(parentID)
+        seen = seen or {}
+        if not parentID or seen[id] then
+            return not parentID
+        end
+        seen[id] = true
+        return exists(parentID, seen)
     end
     for key, value in pairs(patch.v or {}) do
         local parentID = parentOf(value)
@@ -169,63 +184,132 @@ local function withoutOwnParents(target, patch)
             result = put(result, 'v', key, value)
         end
     end
-    if patch.r then
-        result = result or {}
-        result.r = patch.r
-    end
     for key, inner in pairs(patch.c or {}) do
         local parentID = parentOf(inner.v)
         if parentID and not exists(parentID) then
-            inner = { v = CopyTable(inner.v, true), r = inner.r, c = inner.c }
-            inner.v.parentID = nil
+            inner = { v = CopyTable(inner.v, true), r = inner.r and CopyTable(inner.r), c = inner.c and CopyTable(inner.c, true) }
+            for _, kind in ipairs({ 'v', 'r', 'c' }) do
+                for _, name in ipairs(inner[kind] and PLACEMENT or {}) do
+                    inner[kind][name] = nil
+                end
+            end
         end
-        inner = type(target[key]) == 'table' and withoutOwnParents(target[key], inner) or nil
+        inner = type(target[key]) == 'table' and forShared(target[key], inner) or nil
         if inner then
             result = put(result, 'c', key, inner)
         end
+    end
+    local function remove(key)
+        if result and result.r and result.r[key] then
+            return
+        end
+        result = put(result, 'r', key, true)
+        for inside, entry in pairs(target) do
+            local moved = patch.c and patch.c[inside]
+            local isMoved = moved and ((moved.v and moved.v.parentID ~= nil) or (moved.r and moved.r.parentID))
+            if parentOf(entry) == key and not isMoved and not (patch.v and patch.v[inside] ~= nil) then
+                remove(inside)
+            end
+        end
+    end
+    for key in pairs(patch.r or {}) do
+        remove(key)
     end
     return result
 end
 
--- What was inside something that the profile or the character deleted is gone as well
-local function dropOrphans(live, shared, patch)
-    local dropped
+local function isInLoop(entries, key)
+    local seen = {}
+    local id = parentOf(entries[key])
+    while id and not seen[id] do
+        if id == key then
+            return true
+        end
+        seen[id] = true
+        id = parentOf(entries[id])
+    end
+    return false
+end
+
+-- The profile and the character can both have moved or deleted things. What is left without a place goes back to the one
+-- it has in the profile, or is gone with what it was in.
+local function repairParents(live, shared, patch)
+    shared = type(shared) == 'table' and shared or {}
+    local looping = {}
+    for key, entry in pairs(live) do
+        if parentOf(entry) and isInLoop(live, key) then
+            table.insert(looping, key)
+        end
+    end
+    for _, key in ipairs(looping) do
+        copyPlacement(live[key], type(shared[key]) == 'table' and shared[key] or {})
+    end
+    local changed
     repeat
-        dropped = false
-        for key, value in pairs(live) do
-            local parentID = parentOf(value)
+        changed = false
+        for key, entry in pairs(live) do
+            local parentID = parentOf(entry)
             if parentID and live[parentID] == nil then
-                local original = type(shared) == 'table' and parentOf(shared[key])
-                if original ~= parentID or shared[parentID] ~= nil then
+                local original = type(shared[key]) == 'table' and shared[key]
+                local originalParent = original and parentOf(original)
+                if original and originalParent ~= parentID and (not originalParent or live[originalParent] ~= nil) then
+                    copyPlacement(entry, original)
+                    changed = true
+                elseif not original or originalParent ~= parentID or shared[parentID] ~= nil then
                     live[key] = nil
-                    dropped = true
+                    changed = true
                 end
             end
         end
-    until not dropped
+    until not changed
     for key, inner in pairs(patch.c or {}) do
         if type(live[key]) == 'table' then
-            dropOrphans(live[key], type(shared) == 'table' and shared[key] or nil, inner)
+            repairParents(live[key], shared[key], inner)
         end
     end
 end
 
----The part of `patch` that touches the same settings as `moved`.
-local function within(patch, moved)
+---The part of `patch` that touches the same settings as `moved`, where `target` still is as `opposite` left it.
+local function within(patch, moved, target, opposite)
     local result
+    local function isExpected(key)
+        return equal(target[key], opposite.v and opposite.v[key])
+    end
     for _, kind in ipairs({ 'v', 'r' }) do
         for key, value in pairs(patch[kind] or {}) do
-            if (moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key]) or (moved.c and moved.c[key]) then
+            if ((moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key]) or (moved.c and moved.c[key]))
+                and isExpected(key) then
                 result = put(result, kind, key, value)
             end
         end
     end
-    for key, inner in pairs(patch.c or {}) do
-        if not ((moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key])) then
-            inner = moved.c and moved.c[key] and within(inner, moved.c[key]) or nil
+    -- Things inside of what comes back or goes, which this character may not have had
+    local added
+    repeat
+        added = false
+        for _, kind in ipairs({ 'v', 'r' }) do
+            for key, value in pairs(patch[kind] or {}) do
+                local parentID = parentOf(kind == 'v' and value or target[key])
+                local isIncluded = result and result[kind] and result[kind][key] ~= nil
+                if parentID and not isIncluded and result and result[kind] and result[kind][parentID] ~= nil
+                    and isExpected(key) then
+                    result[kind][key] = value
+                    added = true
+                end
+            end
         end
-        if inner then
+    until not added
+    for key, inner in pairs(patch.c or {}) do
+        local innerMoved = moved.c and moved.c[key]
+        local isWholeMoved = (moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key])
+        local innerOpposite = opposite.c and opposite.c[key]
+        if isWholeMoved then
             result = put(result, 'c', key, inner)
+        elseif innerMoved and innerOpposite and type(target[key]) == 'table' then
+            inner = within(inner, innerMoved, target[key], innerOpposite)
+            if inner then
+                result = put(result, 'c', key, inner)
+            end
         end
     end
     return result
@@ -271,9 +355,8 @@ local function addonVersion()
 end
 
 -- Ties the changes to their profile, which another character can rename or replace
-local function profileID(profile)
-    profile.profileID = profile.profileID or EXUI.utils.generateRandomString(10)
-    return profile.profileID
+characterSettings.AddProfileID = function(_, profile)
+    profile.profileID = EXUI.utils.generateRandomString(10)
 end
 
 local function followProfiles()
@@ -284,11 +367,25 @@ local function followProfiles()
         end
     end
     local saved = {}
-    for _, entry in pairs(getSaved()) do
+    for oldName, entry in pairs(getSaved()) do
         local name = type(entry) == 'table' and entry.id and names[entry.id]
+        -- A second game client can have written the profiles without IDs
+        local profile = data.data.profiles[oldName]
+        if not name and type(entry) == 'table' and profile and not profile.profileID then
+            profile.profileID = entry.id
+            name = oldName
+        end
         if name then
             saved[name] = entry
         end
+    end
+    for _, profile in pairs(data.data.profiles) do
+        if not profile.profileID then
+            characterSettings:AddProfileID(profile)
+        end
+    end
+    for name, entry in pairs(saved) do
+        entry.id = data.data.profiles[name].profileID
     end
     ExalityUICharData.profileChanges = saved
 end
@@ -302,7 +399,7 @@ local function startSession(self, own)
     local session = { name = name, live = live, shared = CopyTable(live) }
     if own then
         apply(live, own)
-        dropOrphans(live, session.shared, own)
+        repairParents(live, session.shared, own)
         session.loaded = own
     end
     session.known = CopyTable(live)
@@ -382,7 +479,7 @@ characterSettings.Flush = function(self)
         table.insert(self.replayed, changes)
         return
     end
-    changes = changes and not self.enabled and withoutOwnParents(session.shared, changes) or nil
+    changes = changes and not self.enabled and forShared(session.shared, changes) or nil
     if not changes then
         return
     end
@@ -426,10 +523,7 @@ end
 
 local function getOwn(self)
     self:Flush()
-    local session = self.session
-    session.live.profileID = session.shared.profileID
-    session.known.profileID = session.shared.profileID
-    return diff(session.shared, session.live)
+    return diff(self.session.shared, self.session.live)
 end
 
 characterSettings.HasChanges = function(self)
@@ -437,7 +531,7 @@ characterSettings.HasChanges = function(self)
 end
 
 local function newEntry(profile, own)
-    return { id = profileID(profile), version = addonVersion(), changes = own }
+    return { id = profile.profileID, version = addonVersion(), changes = own }
 end
 
 ---Puts imported settings into the shared profile, also where they match the character's own values.
@@ -558,7 +652,11 @@ characterSettings.Replay = function(self, tracked, isUndo, fn)
     end
     for i = first, last, direction do
         for _, moved in ipairs(replayed) do
-            local patch = within(isUndo and tracked[i].inverse or tracked[i].forward, moved)
+            local patch, opposite = tracked[i].forward, tracked[i].inverse
+            if isUndo then
+                patch, opposite = opposite, patch
+            end
+            patch = within(patch, moved, session.shared, opposite)
             if patch then
                 apply(session.shared, patch)
             end

@@ -485,6 +485,18 @@ local function RestorePage(saved)
     end
 end
 
+-- Whether a page that was built since kept what was selected
+search.IsSamePage = function(saved)
+    for owner, values in pairs(saved) do
+        for key, value in pairs(values) do
+            if owner[key] ~= value then
+                return false
+            end
+        end
+    end
+    return true
+end
+
 -- For other code that builds pages without showing them
 search.SavePage = SavePage
 search.RestorePage = RestorePage
