@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -21,7 +24,6 @@ local search = EXUI:GetModule('options-search')
 ---@class EXUIOptionsSearchPanel
 local searchPanel = EXUI:GetModule('options-search-panel')
 
-local SEARCH_ICON = [[Interface/Addons/ExalityUI/Assets/Images/Talents/search-icon.png]]
 
 local BOX_HEIGHT = 28
 local BOX_INSET = 8
@@ -79,8 +81,7 @@ searchPanel.CreateBox = function(self, sidebar)
     EXFrames:ApplyPanelChrome(holder, { fillColor = theme.backgroundDeep })
 
     local icon = holder:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(SEARCH_ICON)
-    icon:SetSize(16, 16)
+    icons:Set(icon, 'search', 16)
     icon:SetVertexColor(unpack(theme.textMuted))
 
     local box = CreateFrame('EditBox', nil, holder)

@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -161,11 +164,7 @@ local function createRow(editor, index)
         hoverColor = EXUI.const.theme.backgroundLight,
         hoverBorderColor = EXUI.const.theme.danger,
         square = true,
-        icon = {
-            texture = EXUI.const.textures.frame.icons.delete,
-            width = 14,
-            height = 14,
-        },
+        icon = icons:Get('delete', 14),
         onClick = function()
             editor:RemovePoint(row.index)
         end,

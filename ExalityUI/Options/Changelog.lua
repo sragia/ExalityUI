@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -191,16 +194,15 @@ local function CreateHeader(parent, version, isLatest)
     header:SetHeight(isLatest and LATEST_HEADER_HEIGHT or HEADER_HEIGHT)
 
     local chevron = header:CreateTexture(nil, 'OVERLAY')
-    chevron:SetTexture(EXUI.const.textures.frame.icons.chevronRight)
-    chevron:SetSize(10, 10)
-    chevron:SetPoint('LEFT', 0, 0)
+    local inset = icons:Set(chevron, 'chevronRight', 10)
+    chevron:SetPoint('LEFT', -inset, 0)
     chevron:SetVertexColor(accent[1], accent[2], accent[3], 1)
     header.chevron = chevron
 
     local title = CreateText(header, isLatest and 20 or 15, accent[1], accent[2], accent[3])
     title:SetText(version.version)
     title:SetWordWrap(false)
-    title:SetPoint('LEFT', chevron, 'RIGHT', 8, 0)
+    title:SetPoint('LEFT', chevron, 'RIGHT', 8 - inset, 0)
     header.title = title
     local last = title
 

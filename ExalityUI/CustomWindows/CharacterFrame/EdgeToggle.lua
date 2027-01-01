@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -135,7 +138,7 @@ edgeToggle.AttachBehindWindow = function(self, button, window, offsetX, offsetY)
     window:HookScript('OnShow', syncLayer)
 end
 
----@param options {icon?: string|number, atlas?: {normal: string, hover: string, disabled: string}, iconSize?: number, iconHeight?: number, offsetY: number, tooltip: string, iconColor: table, iconHoverColor: table, onClick: function, onEnter?: function}
+---@param options {icon?: string, atlas?: {normal: string, hover: string, disabled: string}, iconSize?: number, iconHeight?: number, offsetY: number, tooltip: string, iconColor: table, iconHoverColor: table, onClick: function, onEnter?: function}
 edgeToggle.Create = function(self, window, options)
     local button = CreateFrame('Button', nil, window:GetParent() or UIParent)
     button:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
@@ -152,11 +155,12 @@ edgeToggle.Create = function(self, window, options)
     button.bg = bg
 
     local icon = button:CreateTexture(nil, 'OVERLAY')
-    if (options.icon) then
-        icon:SetTexture(options.icon)
-    end
     local iconSize = options.iconSize or 18
-    icon:SetSize(iconSize, options.iconHeight or iconSize)
+    if (options.icon) then
+        icons:Set(icon, options.icon, iconSize, options.iconHeight)
+    else
+        icon:SetSize(iconSize, options.iconHeight or iconSize)
+    end
     icon:SetPoint('CENTER', BUTTON_ICON_OFFSET_X, 0)
     icon:SetVertexColor(1, 1, 1, 1)
     button.icon = icon

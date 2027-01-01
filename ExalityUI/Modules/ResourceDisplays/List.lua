@@ -547,7 +547,6 @@ function core:ListGroupContextMenu()
 end
 
 function core:GetSplitViewItems()
-    local icons = EXUI.const.textures.frame.icons
     local items = {}
     local seen = {}
 
@@ -590,8 +589,6 @@ function core:GetSplitViewItems()
                     parentID = parentID,
                     preview = {
                         enabled = preview:IsToggled(node.id),
-                        iconOn = icons.eye,
-                        iconOff = icons.eyeOff,
                         onToggle = function(itemID, enabled)
                             preview:SetToggled(itemID, enabled, true)
                         end,

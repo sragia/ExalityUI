@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -411,8 +414,7 @@ profiles.CreateRow = function(self, parent)
     more:SetSize(MORE_BUTTON, ROW_HEIGHT - 8)
     more:SetPoint('RIGHT', -6, 0)
     local moreIcon = more:CreateTexture(nil, 'ARTWORK')
-    moreIcon:SetTexture(EXUI.const.textures.profiles.more)
-    moreIcon:SetSize(24, 13.5)
+    icons:Set(moreIcon, 'more', 24, 13.5)
     moreIcon:SetPoint('CENTER')
     moreIcon:SetAlpha(0.8)
     more:SetScript('OnEnter', function(button)
@@ -561,7 +563,7 @@ profiles.SetupWindow = function(self)
     end
 
     local newButton = createBarButton(container, L['New Profile'], COLOR_CREATE,
-        { file = EXUI.const.textures.frame.icons.plus, width = 12, height = 12 },
+        icons:Get('plus', 12),
         function()
             self:OpenCreate()
         end)

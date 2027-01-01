@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -52,14 +55,6 @@ local ASSETS = {
     mainBg = [[Interface/Addons/ExalityUI/Options/Assets/main-bg_2.png]],
     sidebarBg = [[Interface/Addons/ExalityUI/Options/Assets/sidebar-bg.png]],
     expandBg = [[Interface/Addons/ExalityUI/Options/Assets/expand-bg.png]],
-    iconClose = [[Interface/Addons/ExalityUI/Options/Assets/icon-close.png]],
-    iconCharacter = [[Interface/Addons/ExalityUI/Options/Assets/icon-character.png]],
-    iconReset = [[Interface/Addons/ExalityUI/Options/Assets/icon-reset.png]],
-    iconProfiles = [[Interface/Addons/ExalityUI/Options/Assets/icon-profiles.png]],
-    iconEditMode = [[Interface/Addons/ExalityUI/Options/Assets/icon-editmode.png]],
-    iconChevron = [[Interface/Addons/ExalityUI/Options/Assets/icon-chevron-right.png]],
-    iconUndo = [[Interface/Addons/ExalityUI/Options/Assets/icon-undo.png]],
-    iconRedo = [[Interface/Addons/ExalityUI/Options/Assets/icon-redo.png]],
 }
 
 local LAYOUT = {
@@ -112,9 +107,6 @@ optionsMain.ApplyHeaderButtonChrome = function(self, window)
         return
     end
     local closeBg = window.close.bg
-    if window.close.icon then
-        window.close.icon:SetSize(HEADER_ICON_SIZE, HEADER_ICON_SIZE)
-    end
     closeBg:SetVertexColor(unpack(HEADER_BUTTON.close))
     window.close:SetScript('OnEnter', function()
         closeBg:SetVertexColor(unpack(EXFrames.Theme.dangerHover))
@@ -313,8 +305,7 @@ optionsMain.CreateSidebar = function(self, window)
     toggleBg:SetAllPoints()
 
     local toggleIcon = navToggle:CreateTexture(nil, 'OVERLAY')
-    toggleIcon:SetTexture(ASSETS.iconChevron)
-    toggleIcon:SetSize(NAV_TOGGLE_ICON_SIZE, NAV_TOGGLE_ICON_SIZE)
+    icons:Set(toggleIcon, 'sidebarChevron', NAV_TOGGLE_ICON_SIZE)
     toggleIcon:SetPoint('CENTER')
     self.navToggleIcon = toggleIcon
 
@@ -355,9 +346,8 @@ optionsMain.CreateCharacterToggle = function(self, window)
     }, window.titleBar)
     toggle:SetPoint('RIGHT', self.modeToggle, 'LEFT', -HISTORY_GAP, 0)
     local icon = toggle:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(ASSETS.iconCharacter)
-    icon:SetSize(HISTORY_ICON_SIZE, HISTORY_ICON_SIZE)
-    icon:SetPoint('LEFT', toggle.switch, 'RIGHT', MODE_TOGGLE_LABEL_GAP, 0)
+    local inset = icons:Set(icon, 'character', HISTORY_ICON_SIZE)
+    icon:SetPoint('LEFT', toggle.switch, 'RIGHT', MODE_TOGGLE_LABEL_GAP - inset, 0)
     toggle.SetCompact = function(f, isCompact)
         icon:SetShown(isCompact)
         f.label:SetShown(not isCompact)
@@ -395,7 +385,7 @@ optionsMain.CreateBackButton = function(self, window)
     local button = EXFrames:GetFrame('simple-button'):Create(window.titleBar)
     button:SetOptionData({
         label = L['Back to Edit Mode'],
-        icon = { texture = EXUI.const.textures.frame.icons.chevronLeft, width = 10, height = 10 },
+        icon = icons:Get('chevronLeft', 10),
         color = theme.accentDark,
         hoverColor = theme.accent,
         hoverBorderColor = theme.accentLight,
@@ -409,14 +399,13 @@ optionsMain.CreateBackButton = function(self, window)
     self.backButton = button
 end
 
-local function CreateHistoryButton(parent, icon, onClick, getText)
+local function CreateHistoryButton(parent, iconName, onClick, getText)
     local button = CreateFrame('Button', nil, parent)
     button:SetSize(HISTORY_BUTTON_SIZE, HISTORY_BUTTON_SIZE)
     -- Disabled buttons explain themselves too
     button:SetMotionScriptsWhileDisabled(true)
     button.icon = button:CreateTexture(nil, 'ARTWORK')
-    button.icon:SetTexture(icon)
-    button.icon:SetSize(HISTORY_ICON_SIZE, HISTORY_ICON_SIZE)
+    icons:Set(button.icon, iconName, HISTORY_ICON_SIZE)
     button.icon:SetPoint('CENTER')
     button.UpdateColor = function(self)
         local isEnabled = self:IsEnabled()
@@ -437,14 +426,14 @@ optionsMain.CreateHistoryButtons = function(self, window)
             searchPanel:Close(true)
         end
     end
-    local redo = CreateHistoryButton(window.titleBar, ASSETS.iconRedo, function()
+    local redo = CreateHistoryButton(window.titleBar, 'redo', function()
         closeSearch()
         history:Redo()
     end, function()
         return history:GetRedoText()
     end)
     redo:SetPoint('RIGHT', self.characterToggle, 'LEFT', -HISTORY_GAP, 0)
-    local undo = CreateHistoryButton(window.titleBar, ASSETS.iconUndo, function()
+    local undo = CreateHistoryButton(window.titleBar, 'undo', function()
         closeSearch()
         history:Undo()
     end, function()
@@ -500,7 +489,7 @@ optionsMain.UpdateHistoryButtons = function(self)
         self.characterToggle:SetCompact(true)
     end
     if count > 0 and not self:HeaderFits() then
-        setText(string.format('|T%s:%d|t %d', ASSETS.iconReset, HISTORY_ICON_SIZE, count))
+        setText(icons:GetInline('reset', HISTORY_ICON_SIZE) .. ' ' .. count)
     end
 end
 
@@ -667,7 +656,7 @@ optionsMain.CreateWindow = function(self)
         end,
         headerTexture = ASSETS.topBar,
         backgroundTexture = ASSETS.mainBg,
-        closeIcon = ASSETS.iconClose,
+        closeIcon = icons:Get('close', HEADER_ICON_SIZE),
         headerInset = 5,
         headerButtonGap = 5,
     })
@@ -680,7 +669,7 @@ optionsMain.CreateWindow = function(self)
         onClick = function()
             profiles:Show()
         end,
-        icon = { texture = ASSETS.iconProfiles, width = HEADER_ICON_SIZE, height = HEADER_ICON_SIZE },
+        icon = icons:Get('profiles', HEADER_ICON_SIZE),
         color = HEADER_BUTTON.profiles.color,
         hoverColor = HEADER_BUTTON.profiles.hover,
     })
@@ -689,7 +678,7 @@ optionsMain.CreateWindow = function(self)
         onClick = function()
             self:ToggleEditMode()
         end,
-        icon = { texture = ASSETS.iconEditMode, width = HEADER_ICON_SIZE, height = HEADER_ICON_SIZE },
+        icon = icons:Get('editMode', HEADER_ICON_SIZE),
         color = HEADER_BUTTON.editMode.color,
         hoverColor = HEADER_BUTTON.editMode.hover,
     })

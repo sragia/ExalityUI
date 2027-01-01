@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 local L = EXUI.L
 
 ---@class EXUIStyles
@@ -28,7 +31,8 @@ stylesOptions.useInnerTabs = true
 
 local PREVIEW_ICON = 136081
 local MISSING_ICON = 134400
-local GUIDE_ICON_COLOR = { 0.2, 0.4, 0.75, 1 }
+local guideIcon = icons:Get('info', 14)
+guideIcon.color = { 0.2, 0.4, 0.75, 1 }
 local LIST_BORDER_COLOR = { 0.85, 0.85, 0.85, 1 }
 local EVERYWHERE_COLOR = { 25 / 255, 120 / 255, 0, 1 }
 
@@ -66,7 +70,7 @@ stylesOptions.Init = function(self)
                 end,
             },
             {
-                icon = { file = EXUI.const.textures.frame.icons.info, width = 14, color = GUIDE_ICON_COLOR },
+                icon = guideIcon,
                 align = 'right',
                 tooltip = L['Guide'],
                 onClick = function()

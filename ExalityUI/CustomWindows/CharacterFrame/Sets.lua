@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -110,16 +113,15 @@ sets.CreateRow = function(self, parent)
     EXUI.utils.zoomIcon(button.Icon)
 
     button.Check = button:CreateTexture(nil, 'OVERLAY')
-    button.Check:SetTexture(EXUI.const.textures.characterFrame.check)
-    button.Check:SetSize(14, 14)
-    button.Check:SetPoint('RIGHT', -6, 0)
+    local inset = icons:Set(button.Check, 'check', 14)
+    button.Check:SetPoint('RIGHT', -6 + inset, 0)
     button.Check:SetVertexColor(unpack(ThemeColor('success')))
     button.Check:Hide()
 
     button.Text = button:CreateFontString(nil, 'OVERLAY')
     button.Text:SetFont(EXUI.const.fonts.DEFAULT, 12, 'OUTLINE')
     button.Text:SetPoint('LEFT', button.Icon, 'RIGHT', 6, 0)
-    button.Text:SetPoint('RIGHT', button.Check, 'LEFT', -6, 0)
+    button.Text:SetPoint('RIGHT', button.Check, 'LEFT', -6 + inset, 0)
     button.Text:SetJustifyH('LEFT')
     button.Text:SetWordWrap(false)
 

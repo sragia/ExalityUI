@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -109,14 +112,13 @@ skills.CreateHeaderRow = function(self, parent)
     button.bg:SetAllPoints()
 
     button.Collapse = button:CreateTexture(nil, 'OVERLAY')
-    button.Collapse:SetTexture(EXUI.const.textures.frame.icons.chevronRight)
-    button.Collapse:SetSize(10, 10)
-    button.Collapse:SetPoint('LEFT', 6, 0)
+    local inset = icons:Set(button.Collapse, 'chevronRight', 10)
+    button.Collapse:SetPoint('LEFT', 6 - inset, 0)
     button.Collapse:SetVertexColor(HEADER_GOLD[1], HEADER_GOLD[2], HEADER_GOLD[3], 0.95)
 
     button.Text = button:CreateFontString(nil, 'OVERLAY')
     button.Text:SetFont(EXUI.const.fonts.DEFAULT, 12, 'OUTLINE')
-    button.Text:SetPoint('LEFT', button.Collapse, 'RIGHT', 4, 0)
+    button.Text:SetPoint('LEFT', button.Collapse, 'RIGHT', 4 - inset, 0)
     button.Text:SetPoint('RIGHT', -8, 0)
     button.Text:SetJustifyH('LEFT')
     button.Text:SetWordWrap(false)
@@ -390,7 +392,7 @@ end
 
 skills.CreateToggle = function(self, window)
     self.toggle = edgeToggle:Create(window, {
-        icon = EXUI.const.textures.characterFrame.skills,
+        icon = 'skills',
         offsetY = BUTTON_OFFSET_Y,
         tooltip = SKILLS or 'Skills',
         iconColor = TOGGLE_ICON,
@@ -416,8 +418,7 @@ skills.CreateCloseButton = function(self, panel)
     bg:SetAllPoints()
 
     local icon = close:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(EXUI.const.textures.frame.closeIcon)
-    icon:SetSize(12, 12)
+    icons:Set(icon, 'close', 12)
     icon:SetPoint('CENTER')
 
     close:SetScript('OnEnter', function()

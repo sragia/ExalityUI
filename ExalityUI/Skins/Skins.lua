@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
@@ -317,7 +320,6 @@ skins.SkinCloseButton = function(self, button, options)
         if (button.GetHighlightTexture) then self:StripTexture(button:GetHighlightTexture()) end
 
         local icon = button:CreateTexture(nil, 'OVERLAY')
-        icon:SetTexture(EXUI.const.textures.frame.closeIcon)
         icon:SetPoint('CENTER')
         button.exuiIcon = icon
 
@@ -330,7 +332,7 @@ skins.SkinCloseButton = function(self, button, options)
     end
 
     local iconSize = options.iconSize or 14
-    button.exuiIcon:SetSize(iconSize, iconSize)
+    icons:Set(button.exuiIcon, 'close', iconSize)
     button.exuiIcon:SetVertexColor(unpack(th.textMuted))
 end
 
@@ -758,7 +760,9 @@ local function SkinModernDropdownMenuElement(element)
     WrapModernDropdownMenuHover(element)
 
     if (element.arrow) then
-        element.arrow:SetTexture(EXUI.const.textures.frame.icons.chevronRight)
+        local texture, texCoord = icons:GetBody('chevronRight')
+        element.arrow:SetTexture(texture)
+        element.arrow:SetTexCoord(unpack(texCoord))
         element.arrow:SetSize(10, 10)
         element.arrow:SetDesaturated(true)
         element.arrow:SetVertexColor(unpack(GetTheme().textMuted))
@@ -1835,8 +1839,7 @@ skins.SkinWindowCloseButton = function(self, button, anchor)
         button.exuiCloseBg = bg
 
         local icon = button:CreateTexture(nil, 'OVERLAY')
-        icon:SetTexture(EXUI.const.textures.frame.closeIcon)
-        icon:SetSize(WINDOW_CLOSE_ICON_SIZE, WINDOW_CLOSE_ICON_SIZE)
+        icons:Set(icon, 'close', WINDOW_CLOSE_ICON_SIZE)
         icon:SetPoint('CENTER')
         button.exuiIcon = icon
 

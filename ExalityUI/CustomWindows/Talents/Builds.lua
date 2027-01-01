@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -30,9 +33,6 @@ local TEX = {
     selected = [[Interface/Addons/ExalityUI/Assets/Images/Talents/border-selected.png]],
     unselected = [[Interface/Addons/ExalityUI/Assets/Images/Talents/border-unselected.png]],
     mask = [[Interface/Addons/ExalityUI/Assets/Images/Talents/talent-mask.png]],
-    save = [[Interface/Addons/ExalityUI/Assets/Images/Talents/save-build.png]],
-    load = [[Interface/Addons/ExalityUI/Assets/Images/Talents/load-build.png]],
-    delete = [[Interface/Addons/ExalityUI/Assets/Images/Talents/delete-icon.png]],
 }
 
 builds.rows = {}
@@ -358,8 +358,9 @@ builds.ShowConfirm = function(self, options)
         return
     end
     dialog.title:SetText(options.title)
-    dialog.icon:SetTexture(options.texture)
-    dialog.icon:SetSize(options.iconWidth, options.iconHeight)
+    local insetX, insetY = icons:Set(dialog.icon, options.icon, options.iconWidth, options.iconHeight)
+    dialog.icon:SetPoint('TOPLEFT', 14 - insetX, -14 + insetY)
+    dialog.title:SetPoint('LEFT', dialog.icon, 'RIGHT', 8 - insetX, 0)
     dialog.message:SetText(options.message)
     dialog.acceptButton.Text:SetText(options.accept)
     dialog.onAccept = options.onAccept
@@ -379,7 +380,7 @@ builds.ConfirmDelete = function(self, entry)
     end
     self:ShowConfirm({
         title = 'Delete build',
-        texture = TEX.delete,
+        icon = 'talentDelete',
         iconWidth = 20,
         iconHeight = 22,
         message = message,
@@ -405,7 +406,7 @@ builds.ConfirmResave = function(self, entry)
     end
     self:ShowConfirm({
         title = 'Resave build',
-        texture = TEX.save,
+        icon = 'talentSave',
         iconWidth = 22,
         iconHeight = 22,
         message = message,
@@ -613,12 +614,12 @@ local function ApplyBuildRowVisual(row, hovered)
     end
 end
 
-local function IconAction(parent, texture, tooltipText, size)
+local function IconAction(parent, iconName, tooltipText, size)
     local button = CreateFrame('Button', nil, parent)
     button:SetSize(size, size)
     local icon = button:CreateTexture(nil, 'ARTWORK')
-    icon:SetAllPoints()
-    icon:SetTexture(texture)
+    icons:Set(icon, iconName, size)
+    icon:SetPoint('CENTER')
     icon:SetAlpha(0.85)
     button.Icon = icon
     button:SetScript('OnEnter', function(self)
@@ -673,14 +674,10 @@ builds.CreateDeleteDialog = function(self)
     self.deleteDialog = popup
 
     local icon = popup:CreateTexture(nil, 'ARTWORK')
-    icon:SetTexture(TEX.delete)
-    icon:SetSize(20, 22)
-    icon:SetPoint('TOPLEFT', 14, -14)
     popup.icon = icon
 
     local title = popup:CreateFontString(nil, 'OVERLAY')
     title:SetFont(EXFrames.assets.font.default(), 14, 'OUTLINE')
-    title:SetPoint('LEFT', icon, 'RIGHT', 8, 0)
     title:SetText('Delete build')
     title:SetTextColor(unpack(theme.text))
     popup.title = title
@@ -764,18 +761,16 @@ builds.AcquireRow = function(self, index)
     iconButton:SetPoint('LEFT', 6, 0)
     row.IconButton = iconButton
 
-    local loadButton = IconAction(row, TEX.load, 'Load', 22)
+    local loadButton = IconAction(row, 'talentLoad', 'Load', 22)
     loadButton:SetPoint('RIGHT', -8, 0)
     row.LoadButton = loadButton
 
-    local resaveButton = IconAction(row, TEX.save, 'Resave', 16)
+    local resaveButton = IconAction(row, 'talentSave', 'Resave', 16)
     resaveButton:SetPoint('RIGHT', loadButton, 'LEFT', -8, 0)
     row.ResaveButton = resaveButton
 
-    local deleteButton = IconAction(row, TEX.delete, 'Delete', 22)
-    deleteButton.Icon:ClearAllPoints()
-    deleteButton.Icon:SetSize(20, 22)
-    deleteButton.Icon:SetPoint('CENTER')
+    local deleteButton = IconAction(row, 'talentDelete', 'Delete', 22)
+    icons:Set(deleteButton.Icon, 'talentDelete', 20, 22)
     deleteButton:SetPoint('RIGHT', resaveButton, 'LEFT', -8, 0)
     deleteButton:Hide()
     row.DeleteButton = deleteButton
@@ -1473,9 +1468,8 @@ builds.Create = function(self, window)
     saveText:SetText('Create')
     saveText:SetTextColor(unpack(theme.text))
     local saveIcon = saveButton:CreateTexture(nil, 'ARTWORK')
-    saveIcon:SetTexture(TEX.save)
-    saveIcon:SetSize(16, 16)
-    saveIcon:SetPoint('LEFT', saveText, 'RIGHT', 6, 0)
+    local saveInset = icons:Set(saveIcon, 'talentSave', 16)
+    saveIcon:SetPoint('LEFT', saveText, 'RIGHT', 6 - saveInset, 0)
     saveIcon:SetAlpha(0.85)
     local saveWidth = saveText:GetStringWidth()
     if (saveWidth < 20) then

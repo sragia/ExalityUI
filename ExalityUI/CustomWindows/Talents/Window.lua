@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -57,7 +60,6 @@ local WINDOW_TAB_FONT = 12
 local WINDOW_TAB_PAD_X = 36
 local WINDOW_TAB_PAD_Y = 24
 local WINDOW_TAB_SLICE = 6
-local SEARCH_TEX = [[Interface/Addons/ExalityUI/Assets/Images/Talents/search-icon.png]]
 local SEARCH_ICON = 22
 local SEARCH_BOX_WIDTH = 140
 local SEARCH_GAP = 6
@@ -1067,8 +1069,7 @@ talents.Create = function(self)
                 height = 28,
                 inset = { 8, 5 },
                 buttonBg = EXUI.const.textures.characterFrame.input.buttonBg,
-                closeIcon = EXUI.const.textures.frame.closeIcon,
-                iconSize = 14,
+                closeIcon = icons:Get('close', 14),
                 normalColor = EXUI.const.theme.faded,
                 hoverColor = EXUI.const.theme.dangerHover,
             },
@@ -1142,8 +1143,7 @@ talents.Create = function(self)
     defaultBg:SetVertexColor(40 / 255, 40 / 255, 40 / 255, 1)
     defaultBg:SetAllPoints()
     local defaultIcon = defaultButton:CreateTexture(nil, 'OVERLAY')
-    defaultIcon:SetTexture(EXUI.const.textures.characterFrame.toBlizzIcon)
-    defaultIcon:SetSize(17, 12)
+    icons:Set(defaultIcon, 'toBlizzard', 17, 12)
     defaultIcon:SetPoint('CENTER')
     defaultButton:SetScript('OnClick', function()
         talents:OpenDefault()
@@ -1288,8 +1288,8 @@ talents.Create = function(self)
     searchButton:SetSize(SEARCH_ICON, SEARCH_ICON)
     searchButton:SetPoint('RIGHT', 0, 0)
     local searchIcon = searchButton:CreateTexture(nil, 'ARTWORK')
-    searchIcon:SetAllPoints()
-    searchIcon:SetTexture(SEARCH_TEX)
+    icons:Set(searchIcon, 'search', SEARCH_ICON)
+    searchIcon:SetPoint('CENTER')
     searchIcon:SetAlpha(0.85)
     searchButton:SetScript('OnEnter', function()
         searchIcon:SetAlpha(1)
@@ -1341,8 +1341,8 @@ talents.Create = function(self)
     resetButton:SetPoint('LEFT', applyButton, 'RIGHT', 8, 0)
     resetButton:Hide()
     local resetIcon = resetButton:CreateTexture(nil, 'ARTWORK')
-    resetIcon:SetAllPoints()
-    resetIcon:SetTexture([[Interface/Addons/ExalityUI/Assets/Images/Talents/reset-icon.png]])
+    icons:Set(resetIcon, 'talentReset', 24, 28)
+    resetIcon:SetPoint('CENTER')
     resetButton:SetScript('OnClick', function()
         local configID = talents.talentConfigID or C_ClassTalents.GetActiveConfigID()
         if (configID) then
@@ -1371,8 +1371,8 @@ talents.Create = function(self)
     sidebarButton:SetSize(27, 23)
     sidebarButton:SetPoint('RIGHT', -8, 0)
     local sidebarIcon = sidebarButton:CreateTexture(nil, 'ARTWORK')
-    sidebarIcon:SetTexture([[Interface/Addons/ExalityUI/Assets/Images/Talents/open-sidebar.png]])
-    sidebarIcon:SetAllPoints()
+    icons:Set(sidebarIcon, 'talentSidebar', 27, 23)
+    sidebarIcon:SetPoint('CENTER')
     sidebarButton.Tooltip = tooltip:Get({
         text = 'Builds',
     }, sidebarButton)
@@ -1399,9 +1399,8 @@ talents.Create = function(self)
     importText:SetText('Import')
     importText:SetTextColor(unpack(EXUI.const.theme.text))
     local importIcon = importButton:CreateTexture(nil, 'ARTWORK')
-    importIcon:SetTexture([[Interface/Addons/ExalityUI/Assets/Images/Talents/import-icon.png]])
-    importIcon:SetSize(26, 22)
-    importIcon:SetPoint('LEFT', importText, 'RIGHT', 6, 0)
+    local importInset = icons:Set(importIcon, 'talentImport', 26, 22)
+    importIcon:SetPoint('LEFT', importText, 'RIGHT', 6 - importInset, 0)
     local textWidth = importText:GetStringWidth()
     if (textWidth < 20) then
         textWidth = 42
@@ -1430,9 +1429,8 @@ talents.Create = function(self)
     exportText:SetText('Export')
     exportText:SetTextColor(unpack(EXUI.const.theme.text))
     local exportIcon = exportButton:CreateTexture(nil, 'ARTWORK')
-    exportIcon:SetTexture([[Interface/Addons/ExalityUI/Assets/Images/Talents/export-icon.png]])
-    exportIcon:SetSize(22, 22)
-    exportIcon:SetPoint('LEFT', exportText, 'RIGHT', 6, 0)
+    local exportInset = icons:Set(exportIcon, 'talentExport', 22, 22)
+    exportIcon:SetPoint('LEFT', exportText, 'RIGHT', 6 - exportInset, 0)
     local exportWidth = exportText:GetStringWidth()
     if (exportWidth < 20) then
         exportWidth = 46
@@ -1461,9 +1459,8 @@ talents.Create = function(self)
     pvpText:SetText('PvP')
     pvpText:SetTextColor(unpack(EXUI.const.theme.text))
     local pvpIcon = pvpButton:CreateTexture(nil, 'ARTWORK')
-    pvpIcon:SetTexture([[Interface/Addons/ExalityUI/Assets/Images/Talents/pvp-icon.png]])
-    pvpIcon:SetSize(22, 22)
-    pvpIcon:SetPoint('LEFT', pvpText, 'RIGHT', 6, 0)
+    local pvpInset = icons:Set(pvpIcon, 'talentPvP', 22, 22)
+    pvpIcon:SetPoint('LEFT', pvpText, 'RIGHT', 6 - pvpInset, 0)
     local pvpWidth = pvpText:GetStringWidth()
     if (pvpWidth < 20) then
         pvpWidth = 24

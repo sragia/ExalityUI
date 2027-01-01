@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 local EXFrames = EXUI.EXFrames
 
 ---@class EXUIChatUtil
@@ -28,7 +31,6 @@ local Chat = util.Chat
 local FontPath = util.FontPath
 local IsSecret = util.IsSecret
 
-local DELETE_ICON = 'Interface/Addons/ExalityUI/Assets/Images/Talents/delete-icon.png'
 local LINE_RECT = { 7, 213, 70, 214 }
 local GLOW_RECT = { 7, 231, 69, 259 }
 local GLOW_HEIGHT = 20
@@ -810,12 +812,11 @@ function panels:CreateConfig()
     deleteButton:SetHeight(22)
     deleteButton:SetPoint('BOTTOMLEFT', panel.container, 'BOTTOMLEFT', 0, 0)
     local deleteIcon = deleteButton:CreateTexture(nil, 'ARTWORK')
-    deleteIcon:SetTexture(DELETE_ICON)
-    deleteIcon:SetSize(16, 18)
-    deleteIcon:SetPoint('LEFT', 0, 0)
+    local deleteInset = icons:Set(deleteIcon, 'talentDelete', 16, 18)
+    deleteIcon:SetPoint('LEFT', -deleteInset, 0)
     local deleteLabel = deleteButton:CreateFontString(nil, 'OVERLAY')
     deleteLabel:SetFont(FontPath(), 12, 'OUTLINE')
-    deleteLabel:SetPoint('LEFT', deleteIcon, 'RIGHT', 6, -1)
+    deleteLabel:SetPoint('LEFT', deleteIcon, 'RIGHT', 6 - deleteInset, -1)
     deleteLabel:SetText('Delete Tab')
     local mutedR, mutedG, mutedB = MutedColor()
     deleteLabel:SetTextColor(mutedR, mutedG, mutedB)

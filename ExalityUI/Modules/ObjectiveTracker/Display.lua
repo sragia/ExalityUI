@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUIObjectiveTrackerModule
 local objectiveTracker = EXUI:GetModule('objective-tracker')
 
@@ -55,8 +58,6 @@ display.PROGRESS_BAR_TEXTURE = 'ExalityUI Noisy'
 display.FRAME_EDGE_INSET = 4
 display.PANEL_CONTENT_INSET = 4
 
-display.COLLAPSE_ICON_MINUS = [[Interface/Addons/ExalityUI/Assets/Images/ObjectiveTracker/minus.png]]
-display.COLLAPSE_ICON_PLUS = [[Interface/Addons/ExalityUI/Assets/Images/ObjectiveTracker/plus.png]]
 display.COLLAPSE_BUTTON_SIZE = 16
 display.COLLAPSE_ICON_SIZE = 10
 display.COLLAPSE_BUTTON_RIGHT_INSET = 2
@@ -2190,14 +2191,12 @@ function display:CreateMinimizeButton(parent)
     self:ApplyCollapseButtonStyle(button)
 
     button.iconMinus = button:CreateTexture(nil, 'ARTWORK')
-    button.iconMinus:SetTexture(self.COLLAPSE_ICON_MINUS)
-    button.iconMinus:SetSize(self.COLLAPSE_ICON_SIZE, self.COLLAPSE_ICON_SIZE)
+    icons:Set(button.iconMinus, 'minus', self.COLLAPSE_ICON_SIZE)
     button.iconMinus:SetPoint('CENTER')
     self:StyleCollapseButtonIcon(button.iconMinus)
 
     button.iconPlus = button:CreateTexture(nil, 'ARTWORK')
-    button.iconPlus:SetTexture(self.COLLAPSE_ICON_PLUS)
-    button.iconPlus:SetSize(self.COLLAPSE_ICON_SIZE, self.COLLAPSE_ICON_SIZE)
+    icons:Set(button.iconPlus, 'plus', self.COLLAPSE_ICON_SIZE)
     button.iconPlus:SetPoint('CENTER')
     self:StyleCollapseButtonIcon(button.iconPlus)
     button.iconPlus:Hide()

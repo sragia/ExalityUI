@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 local L = EXUI.L
 
 ---@class EXUIDamageMetersViews
@@ -152,8 +155,7 @@ function windowMod:Create(frame)
     local sessionButton = CreateFrame('Button', nil, header)
     sessionButton:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
     sessionButton.icon = sessionButton:CreateTexture(nil, 'ARTWORK')
-    sessionButton.icon:SetAllPoints()
-    sessionButton.icon:SetTexture(EXUI.const.textures.frame.icons.alignRight)
+    sessionButton.icon:SetPoint('CENTER')
     frame.sessionButton = sessionButton
 
     local viewButton = CreateFrame('Button', nil, header)
@@ -575,6 +577,7 @@ function windowMod:LayoutChrome(frame, db)
     EXUI:SetPoint(frame.body, 'BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -inset, inset)
 
     EXUI:SetSize(frame.sessionButton, SESSION_ICON_SIZE, SESSION_ICON_SIZE)
+    icons:Set(frame.sessionButton.icon, 'alignRight', frame.sessionButton:GetSize())
     frame.sessionButton:ClearAllPoints()
     EXUI:SetPoint(frame.sessionButton, 'RIGHT', frame.header, 'RIGHT', -4, 0)
 
@@ -1013,7 +1016,6 @@ function windowMod:EnsureFavoriteOverlay(frame)
         slot.label:SetJustifyH('LEFT')
         slot.label:SetWordWrap(false)
         slot.plus = slot:CreateTexture(nil, 'ARTWORK')
-        slot.plus:SetTexture(EXUI.const.textures.frame.icons.plus)
         slot.plus:SetPoint('CENTER')
         slot:SetScript('OnMouseWheel', forwardWheel)
         slot:SetScript('OnEnter', function(btn)
@@ -1115,7 +1117,7 @@ function windowMod:RefreshFavoriteOverlay(frame)
             -(pad + row * (slotHeight + gap))
         )
         slot.label:SetFont(fontPath, fontSize, fontFlag)
-        slot.plus:SetSize(plusSize, plusSize)
+        icons:Set(slot.plus, 'plus', plusSize)
         slot.typeIcon:SetSize(plusSize, plusSize)
         if filled then
             local iconGap = EXUI:ScalePixel(4, frame)

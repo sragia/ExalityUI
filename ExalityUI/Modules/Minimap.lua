@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
@@ -611,8 +614,7 @@ minimap.StyleBlizzMailButton = function(self, btn)
     end
     btn.exuiIcon:ClearAllPoints()
     btn.exuiIcon:SetPoint('CENTER', btn, 'CENTER', 0, 0)
-    btn.exuiIcon:SetSize(iconSize, iconSize)
-    btn.exuiIcon:SetTexture(EXUI.const.textures.minimap.mail)
+    icons:Set(btn.exuiIcon, 'mail', iconSize)
     btn.exuiIcon:SetVertexColor(1, 1, 1, 1)
     if (btn.exuiIcon.SetMaskTexture) then
         btn.exuiIcon:SetMaskTexture(EXUI.const.textures.frame.iconMask)
@@ -2839,8 +2841,7 @@ minimap.CreateDrawer = function(self)
 
     local icon = self.drawerButton:CreateTexture(nil, 'ARTWORK')
     icon:SetPoint('CENTER')
-    icon:SetSize(EXUI:ScalePixel(14), EXUI:ScalePixel(14))
-    icon:SetTexture(EXUI.const.textures.minimap.drawerOpen)
+    icons:Set(icon, 'drawer', EXUI:ScalePixel(14))
     if (icon.SetMaskTexture) then
         icon:SetMaskTexture(EXUI.const.textures.frame.iconMask)
     end
@@ -3209,7 +3210,8 @@ end
 
 minimap.GetButtonListIcon = function(self, btn, blizzKey)
     if (blizzKey == 'mail') then
-        return EXUI.const.textures.minimap.mail
+        local texture, texCoord = icons:GetBody('mail')
+        return { texture = texture, texCoord = texCoord }
     end
     if (not btn) then return nil end
     local iconTex = self:FindButtonIcon(btn)
@@ -3369,8 +3371,7 @@ minimap.CreateAddonCompartment = function(self)
 
     local icon = self.compartmentButton:CreateTexture(nil, 'ARTWORK')
     icon:SetPoint('CENTER')
-    icon:SetSize(EXUI:ScalePixel(14), EXUI:ScalePixel(14))
-    icon:SetTexture(EXUI.const.textures.frame.settingsIcon)
+    icons:Set(icon, 'settings', EXUI:ScalePixel(14))
     if (icon.SetMaskTexture) then
         icon:SetMaskTexture(EXUI.const.textures.frame.iconMask)
     end

@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -312,8 +315,7 @@ merchant.Create = function(self)
                 height = 28,
                 inset = { 8, 5 },
                 buttonBg = EXUI.const.textures.characterFrame.input.buttonBg,
-                closeIcon = EXUI.const.textures.frame.closeIcon,
-                iconSize = 14,
+                closeIcon = icons:Get('close', 14),
                 normalColor = EXUI.const.theme.faded,
                 hoverColor = EXUI.const.theme.dangerHover,
             },

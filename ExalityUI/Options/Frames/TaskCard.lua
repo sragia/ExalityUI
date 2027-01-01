@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -84,7 +87,6 @@ local function ConfigureFrame(card)
     EXFrames:AddRoundedMask(holder, holderBg)
 
     local icon = holder:CreateTexture(nil, 'ARTWORK')
-    icon:SetSize(ICON_SIZE, ICON_SIZE)
     icon:SetPoint('CENTER')
     card.icon = icon
 
@@ -161,8 +163,7 @@ local function ConfigureFrame(card)
         self.controlHeight = option.controlHeight or 0
         self.title:SetText(option.label)
         self.description:SetText(option.description)
-        self.icon:SetTexture(option.icon.texture)
-        self.icon:SetTexCoord(unpack(option.icon.coords))
+        icons:Set(self.icon, option.icon, ICON_SIZE)
         self.chevron:SetShown(self.onClick ~= nil)
         self:EnableMouse(self.onClick ~= nil)
         UpdateHover(self, false)

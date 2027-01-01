@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUIMythicPlusTimerModule
 local mythicPlusTimer = EXUI:GetModule('mythic-plus-timer')
 
@@ -293,7 +296,6 @@ function display:CreateMainFrame()
     frame.deathRow = CreateFrame('Frame', nil, frame)
     frame.deathCount = frame.deathRow:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
     frame.deathSkull = frame.deathRow:CreateTexture(nil, 'ARTWORK')
-    frame.deathSkull:SetTexture(defaults.SKULL_TEXTURE)
 
     frame.timerSection = CreateFrame('Frame', nil, frame)
     frame.timerBar = self:CreateBar(frame.timerSection, 'timer')
@@ -391,10 +393,10 @@ function display:ApplyLayout(db)
         stackRow(frame.deathRow, deathHeight)
         frame.deathCount:ClearAllPoints()
         frame.deathSkull:ClearAllPoints()
-        frame.deathCount:SetPoint('BOTTOMRIGHT', frame.deathSkull, 'BOTTOMLEFT', -2, 0)
-        frame.deathSkull:SetPoint('BOTTOMRIGHT', frame.deathRow, 'BOTTOMRIGHT', 0, 0)
         local skullSize = EXUI:ScalePixel(db.deathFontSize + 2, frame.deathRow)
-        frame.deathSkull:SetSize(skullSize, skullSize)
+        local insetX, insetY = icons:Set(frame.deathSkull, 'skull', skullSize)
+        frame.deathCount:SetPoint('BOTTOMRIGHT', frame.deathSkull, 'BOTTOMLEFT', -2 + insetX, insetY)
+        frame.deathSkull:SetPoint('BOTTOMRIGHT', frame.deathRow, 'BOTTOMRIGHT', insetX, -insetY)
         frame.deathRow:Show()
     else
         frame.deathRow:Hide()

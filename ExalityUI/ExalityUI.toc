@@ -29,6 +29,7 @@ BarGradient.lua
 Init.lua
 Locales/Locales.xml
 Core.lua
+Icons.lua
 Data.lua
 CharacterSettings.lua
 Modules/UnitFrames/oUF/oUF-Plugins.xml

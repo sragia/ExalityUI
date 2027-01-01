@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUISkins
 local skins = EXUI:GetModule('skins')
 
@@ -61,14 +64,9 @@ local function SkinMaxMinButton(button, mode)
     StripButtonTextures(button)
     local th = GetTheme()
 
-    local iconPath = mode == 'maximize'
-        and EXUI.const.textures.frame.icons.fullscreen
-        or EXUI.const.textures.frame.icons.minimize
-
     local icon = button:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(iconPath)
+    icons:Set(icon, mode == 'maximize' and 'fullscreen' or 'minimize', MAX_MIN_ICON_SIZE)
     icon:SetPoint('CENTER')
-    icon:SetSize(MAX_MIN_ICON_SIZE, MAX_MIN_ICON_SIZE)
     icon:SetVertexColor(unpack(th.textMuted))
 
     local setGlyphColor = function(color)

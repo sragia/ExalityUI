@@ -29,29 +29,9 @@ local home = EXUI:GetModule('options-home')
 
 home.scaleBefore = nil
 
-local ICONS = [[Interface/Addons/ExalityUI/Assets/Images/Menu/home-icons.png]]
-local ICON_COLUMNS, ICON_ROWS = 4, 3
+local MENU_ICON = [[Interface/Addons/ExalityUI/Assets/Images/Menu/home-icons.png]]
 local DROPDOWN_ROW_HEIGHT = 40
 local BUTTON_ROW_HEIGHT = 29
-
-local function iconCoords(index)
-    local column, row = index % ICON_COLUMNS, math.floor(index / ICON_COLUMNS)
-    return { column / ICON_COLUMNS, (column + 1) / ICON_COLUMNS, row / ICON_ROWS, (row + 1) / ICON_ROWS }
-end
-
-local function cardIcon(index)
-    return { texture = ICONS, coords = iconCoords(index) }
-end
-
-local CARD_ICONS = {
-    move = cardIcon(4),
-    keybinds = cardIcon(5),
-    group = cardIcon(6),
-    setup = cardIcon(7),
-    look = cardIcon(8),
-    size = cardIcon(9),
-    help = cardIcon(10),
-}
 
 home.Init = function(self)
     optionsController:RegisterModule(self)
@@ -66,7 +46,7 @@ home.GetOrder = function(self)
 end
 
 home.GetIcon = function(self)
-    return { texture = ICONS, inactive = iconCoords(0), active = iconCoords(1) }
+    return { texture = MENU_ICON, inactive = { 0, 0.5, 0, 1 }, active = { 0.5, 1, 0, 1 } }
 end
 
 ------------------------------------------------------------
@@ -76,7 +56,7 @@ local function moveCard()
     return {
         type = 'task-card',
         name = 'move',
-        icon = CARD_ICONS.move,
+        icon = 'homeMove',
         label = 'Move Things Around',
         description = 'Drag bars, frames and icons to where you want them.',
         onClick = function()
@@ -91,7 +71,7 @@ local function keybindsCard()
         return {
             type = 'task-card',
             name = 'keybinds',
-            icon = CARD_ICONS.keybinds,
+            icon = 'homeKeybinds',
             label = 'Set Up Keybinds',
             description = 'Needs our Action Bars, which are turned off. Click to turn them on.',
             onClick = function()
@@ -102,7 +82,7 @@ local function keybindsCard()
     return {
         type = 'task-card',
         name = 'keybinds',
-        icon = CARD_ICONS.keybinds,
+        icon = 'homeKeybinds',
         label = 'Set Up Keybinds',
         description = 'Point at an action button and press the key you want for it.',
         onClick = function()
@@ -115,7 +95,7 @@ local function setupCard()
     return {
         type = 'task-card',
         name = 'setup',
-        icon = CARD_ICONS.setup,
+        icon = 'homeSetup',
         label = 'Run the Guided Setup',
         description = 'Build your UI step by step. Your current one is kept as a profile.',
         onClick = function()
@@ -263,7 +243,7 @@ local function lookCard()
     return {
         type = 'task-card',
         name = 'look',
-        icon = CARD_ICONS.look,
+        icon = 'homeLook',
         flex = 3,
         label = 'Change the Look',
         description = 'Shapes, health bars and text, for everything at once.',
@@ -287,7 +267,7 @@ local function sizeCard()
     return {
         type = 'task-card',
         name = 'size',
-        icon = CARD_ICONS.size,
+        icon = 'homeSize',
         flex = 2,
         label = 'Bigger or Smaller',
         description = 'Resizes the whole interface, including this window.',
@@ -406,7 +386,7 @@ local function groupCard()
     return {
         type = 'task-card',
         name = 'group',
-        icon = CARD_ICONS.group,
+        icon = 'homeGroup',
         label = 'See Your Group Frames',
         description = 'Shows made-up players while this window is open. Drag it aside if it covers them.',
         controlHeight = BUTTON_ROW_HEIGHT,
@@ -433,7 +413,7 @@ local function helpCard()
     return {
         type = 'task-card',
         name = 'help',
-        icon = CARD_ICONS.help,
+        icon = 'homeHelp',
         label = 'Something Looks Wrong',
         description = "Go back to a saved setup, or to the game's own look. Nothing gets deleted.",
         controlHeight = BUTTON_ROW_HEIGHT,

@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -623,10 +626,9 @@ characterFrame.CreateToBlizzIcon = function(self, window)
     texture:SetAllPoints()
 
     local icon = toBlizzIcon:CreateTexture(nil, "OVERLAY")
-    icon:SetTexture(EXUI.const.textures.characterFrame.toBlizzIcon)
+    icons:Set(icon, 'toBlizzard', 17, 12)
     icon:SetVertexColor(1, 1, 1, 1)
     icon:SetPoint("CENTER")
-    icon:SetSize(17, 12)
 
     toBlizzIcon:EnableMouse(true)
     toBlizzIcon:SetMouseClickEnabled()
@@ -792,8 +794,7 @@ characterFrame.Create = function(self)
                 height = 28,
                 inset = { 8, 5 },
                 buttonBg = EXUI.const.textures.characterFrame.input.buttonBg,
-                closeIcon = EXUI.const.textures.frame.closeIcon,
-                iconSize = 14,
+                closeIcon = icons:Get('close', 14),
                 normalColor = theme.faded,
                 hoverColor = theme.dangerHover,
             },
