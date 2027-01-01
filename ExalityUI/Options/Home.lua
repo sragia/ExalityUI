@@ -57,6 +57,7 @@ local function moveCard()
         type = 'task-card',
         name = 'move',
         icon = 'homeMove',
+        iconColors = { 'ffffc24d', 'ffff5a1f' },
         label = 'Move Things Around',
         description = 'Drag bars, frames and icons to where you want them.',
         onClick = function()
@@ -72,6 +73,7 @@ local function keybindsCard()
             type = 'task-card',
             name = 'keybinds',
             icon = 'homeKeybinds',
+            iconColors = { 'ff8fdcff', 'ff3d8bff' },
             label = 'Set Up Keybinds',
             description = 'Needs our Action Bars, which are turned off. Click to turn them on.',
             onClick = function()
@@ -83,6 +85,7 @@ local function keybindsCard()
         type = 'task-card',
         name = 'keybinds',
         icon = 'homeKeybinds',
+        iconColors = { 'ff8fdcff', 'ff3d8bff' },
         label = 'Set Up Keybinds',
         description = 'Point at an action button and press the key you want for it.',
         onClick = function()
@@ -96,6 +99,7 @@ local function setupCard()
         type = 'task-card',
         name = 'setup',
         icon = 'homeSetup',
+        iconColors = { 'ffe3a8ff', 'ff9a55ff' },
         label = 'Run the Guided Setup',
         description = 'Build your UI step by step. Your current one is kept as a profile.',
         onClick = function()
@@ -244,6 +248,7 @@ local function lookCard()
         type = 'task-card',
         name = 'look',
         icon = 'homeLook',
+        iconColors = { 'ffffa3c7', 'fff2447f' },
         flex = 3,
         label = 'Change the Look',
         description = 'Shapes, health bars and text, for everything at once.',
@@ -268,6 +273,7 @@ local function sizeCard()
         type = 'task-card',
         name = 'size',
         icon = 'homeSize',
+        iconColors = { 'ff9df5cf', 'ff22b890' },
         flex = 2,
         label = 'Bigger or Smaller',
         description = 'Resizes the whole interface, including this window.',
@@ -387,6 +393,7 @@ local function groupCard()
         type = 'task-card',
         name = 'group',
         icon = 'homeGroup',
+        iconColors = { 'ffffe985', 'fff0a51e' },
         label = 'See Your Group Frames',
         description = 'Shows made-up players while this window is open. Drag it aside if it covers them.',
         controlHeight = BUTTON_ROW_HEIGHT,
@@ -414,6 +421,7 @@ local function helpCard()
         type = 'task-card',
         name = 'help',
         icon = 'homeHelp',
+        iconColors = { 'ffff9d85', 'ffe83a2c' },
         label = 'Something Looks Wrong',
         description = "Go back to a saved setup, or to the game's own look. Nothing gets deleted.",
         controlHeight = BUTTON_ROW_HEIGHT,

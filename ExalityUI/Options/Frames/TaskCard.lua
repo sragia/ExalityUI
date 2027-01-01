@@ -13,7 +13,7 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIOptionsHistory
 local history = EXUI:GetModule('options-history')
 
--- Field type `task-card`: icon, title and one sentence.
+-- Field type `task-card`: icon, title and one sentence. iconColors are the colors of the icon at the top and the bottom.
 -- onClick makes the whole card a button. children are fields in a row below the text, `controlHeight` tall.
 ---@class EXUIOptionsTaskCard
 local taskCard = EXUI:GetModule('options-task-card')
@@ -36,9 +36,8 @@ end
 local function UpdateHover(card, hovered)
     local th = EXFrames.Theme
     local active = hovered and card.onClick ~= nil
-    card:SetPanelFillColor(unpack(active and th.backgroundLight or th.backgroundPanel))
-    card:SetPanelBorderColor(unpack(active and th.accent or th.border))
-    card.icon:SetVertexColor(unpack(active and th.accentLight or th.text))
+    card.fill:SetVertexColor(unpack(active and th.backgroundLight or th.backgroundPanel))
+    card.border:SetVertexColor(unpack(active and th.accent or th.border))
     card.chevron:SetVertexColor(unpack(active and th.white or th.textMuted))
 end
 
@@ -75,7 +74,19 @@ end
 local function ConfigureFrame(card)
     local th = EXFrames.Theme
     card.fields = {}
-    EXFrames:ApplyPanelChrome(card, { fillColor = th.backgroundPanel, borderColor = th.border })
+
+    local fill = card:CreateTexture(nil, 'BACKGROUND')
+    fill:SetTexture(EXFrames.assets.textures.solidWhite)
+    fill:SetAllPoints()
+    EXFrames:AddRoundedMask(card, fill)
+    card.fill = fill
+
+    local border = card:CreateTexture(nil, 'BORDER')
+    border:SetTexture(EXFrames.assets.textures.generic.border5)
+    border:SetTextureSliceMargins(6, 6, 6, 6)
+    border:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
+    border:SetAllPoints()
+    card.border = border
 
     local holder = CreateFrame('Frame', nil, card)
     holder:SetSize(ICON_HOLDER_SIZE, ICON_HOLDER_SIZE)
@@ -164,6 +175,8 @@ local function ConfigureFrame(card)
         self.title:SetText(option.label)
         self.description:SetText(option.description)
         icons:Set(self.icon, option.icon, ICON_SIZE)
+        local top, bottom = unpack(option.iconColors)
+        self.icon:SetGradient('VERTICAL', CreateColorFromHexString(bottom), CreateColorFromHexString(top))
         self.chevron:SetShown(self.onClick ~= nil)
         self:EnableMouse(self.onClick ~= nil)
         UpdateHover(self, false)
