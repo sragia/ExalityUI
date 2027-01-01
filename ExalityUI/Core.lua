@@ -28,6 +28,7 @@ EXUI.InitModules = function(self)
             module:Init()
         end
     end
+    self:GetModule('character-settings'):FinishLoad()
     self:GetModule('data'):StampVersion()
 end
 
@@ -81,6 +82,7 @@ EXUI.handler:SetScript('OnEvent', function(self, event, ...)
         EXUI:InitModules()
     elseif (event == 'PLAYER_LOGOUT') then
         EXUI:GetModule('data'):Save()
+        EXUI:GetModule('character-settings'):Close()
     end
 
     if (self.eventHandlers[event]) then

@@ -111,7 +111,9 @@ local function addChild(groupID, configure)
     if group.layout.mode == 'custom' then
         node.line = data:LastLine(groupID)
     end
+    local oldType = node.source.type
     configure(node)
+    data:FollowSourceType(node, oldType)
     changed()
 end
 

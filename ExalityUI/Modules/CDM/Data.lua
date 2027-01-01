@@ -12,6 +12,20 @@ local data = EXUI:GetModule('cdm-data')
 
 local DB_KEY = 'cdm'
 
+-- Every character can use these, spells belong to a class
+local SHARED_SOURCES = { item = true, equipment = true }
+
+-- Groups with `fill` get the trinkets of each specialization from Blizzard.
+local function shareItems(nodes)
+    for _, node in pairs(nodes) do
+        local parent = node.parentID and nodes[node.parentID]
+        if node.kind == 'item' and SHARED_SOURCES[node.source.type] and node.scope and node.scope.mode == 'class'
+            and not (parent and parent.fill) then
+            node.scope = { mode = 'all' }
+        end
+    end
+end
+
 function data:GetDB()
     local db = profileData:GetDataByKey(DB_KEY)
     if not db.nodes then
@@ -25,6 +39,9 @@ function data:GetDB()
             if node.visibility.cooldownState == 'threshold' then
                 node.visibility.cooldownState = 'any'
             end
+        end
+        if (db.__version or 0) < 14 then
+            shareItems(db.nodes)
         end
         db.__version = defaults.SCHEMA_VERSION
     end
@@ -694,6 +711,15 @@ end
 function data:BuildNewItemScope()
     local specID = self:GetContentSpecID()
     return self:BuildScope('class', specID ~= 0 and specID or nil)
+end
+
+-- Potions and trinkets start out for everyone, anything else for this class and specialization.
+function data:FollowSourceType(node, oldType)
+    local isShared = SHARED_SOURCES[node.source.type] or false
+    if not node.scope or node.scope.mode == 'character' or isShared == (SHARED_SOURCES[oldType] or false) then
+        return
+    end
+    node.scope = isShared and { mode = 'all' } or self:BuildNewItemScope()
 end
 
 function data:Insert(id, node)

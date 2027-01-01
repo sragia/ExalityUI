@@ -121,6 +121,45 @@ test('an item can be for the class or everyone', function()
     assertTrue(data:ScopeLoadsHere(itemID))
 end)
 
+test('potions and trinkets are for everyone, spells for the class', function()
+    Reset()
+    local groupID = data:Create('group')
+    local id, node = data:Create('item', groupID)
+    assertEquals('spec', data:GetContentMode(id))
+    node.source.type = 'equipment'
+    data:FollowSourceType(node, 'spell')
+    Use(SPEC_B, 'MAGE')
+    assertTrue(data:ScopeLoadsHere(id))
+    data:SetContentMode(id, 'class')
+    node.source.type = 'item'
+    data:FollowSourceType(node, 'equipment')
+    assertEquals('class', data:GetContentMode(id))
+    data:SetContentMode(id, 'all')
+    node.source.type = 'spell'
+    data:FollowSourceType(node, 'item')
+    assertEquals('spec', data:GetContentMode(id))
+    Use(SPEC_A)
+end)
+
+test('potions and trinkets added before become shared, filled ones stay', function()
+    Reset()
+    local groupID = data:Create('group')
+    local filledID, filled = data:Create('group')
+    filled.fill = 'essential'
+    local function Add(parentID, kind)
+        local id, node = data:Create('item', parentID)
+        node.source.type = kind
+        return id
+    end
+    local trinket, potion, spell = Add(groupID, 'equipment'), Add(groupID, 'item'), Add(groupID, 'spell')
+    local filledTrinket = Add(filledID, 'equipment')
+    data:GetDB().__version = 13
+    assertEquals('all', data:GetContentMode(trinket))
+    assertEquals('all', data:GetContentMode(potion))
+    assertEquals('spec', data:GetContentMode(spell))
+    assertEquals('spec', data:GetContentMode(filledTrinket))
+end)
+
 test('items made before the first specialization stay with the class', function()
     Reset()
     Use(nil)

@@ -4,6 +4,9 @@ local EXUI = select(2, ...)
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 local NUDGE_MERGE_TIME = 1
 local FIELD_MERGE_TIME = 2
 local EDGE_GAP = 4
@@ -73,8 +76,11 @@ end
 ---Every move ends here: the module saves the position and the history remembers it.
 ---@param source string|nil 'nudge' merges quick key presses into one step, 'history' does not add a step
 editor.SavePosition = function(self, frame, source)
+    local tracked
     if frame.editor and frame.editor.onChange then
-        frame.editor.onChange(frame)
+        tracked = characterSettings:Track(function()
+            frame.editor.onChange(frame)
+        end)
     end
     local entry = self:GetEntry(frame)
     if not self.enabled or not entry then
@@ -87,7 +93,9 @@ editor.SavePosition = function(self, frame, source)
     if source == 'history' or not before or isSamePosition(before, after) then
         return
     end
-    self:PushHistory({ kind = 'move', key = self:GetEntryKey(entry), source = source, before = before, after = after })
+    self:PushHistory({
+        kind = 'move', key = self:GetEntryKey(entry), source = source, before = before, after = after, tracked = tracked,
+    })
 end
 
 local function canMerge(last, change)
@@ -107,6 +115,7 @@ editor.PushHistory = function(self, change)
     local last = self.history[#self.history]
     if canMerge(last, change) then
         last.after = change.after
+        last.tracked = characterSettings:MergeTracked(last.tracked, change.tracked)
         last.time = change.time
     else
         table.insert(self.history, change)
@@ -133,7 +142,9 @@ local function step(self, from, to, isUndo)
     if not change or InCombatLockdown() then
         return
     end
-    applyStep(self, change, isUndo)
+    characterSettings:Replay(change.tracked, isUndo, function()
+        applyStep(self, change, isUndo)
+    end)
     change.time = 0
     self.turnedOffLabel = nil
     table.insert(to, change)
