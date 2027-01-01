@@ -485,13 +485,12 @@ local function RestorePage(saved)
     end
 end
 
--- Whether a page that was built since kept what was selected
+-- Whether a page that was built since found the selected group. Tabs and items also change because some modules
+-- remember the last page they built.
 search.IsSamePage = function(saved)
     for owner, values in pairs(saved) do
-        for key, value in pairs(values) do
-            if owner[key] ~= value then
-                return false
-            end
+        if values.currGroupID and owner.currGroupID ~= values.currGroupID then
+            return false
         end
     end
     return true

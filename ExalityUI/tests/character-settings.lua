@@ -288,20 +288,17 @@ test('things without a place go back to the one in the profile', function()
 end)
 
 test('a loop that only appears while sorting out another one is solved too', function()
-    Fresh('Loops', { nodes = { X = {}, A = { parentID = 'X' }, B = { parentID = 'A' } } })
+    Fresh('Loops', { nodes = { X = {}, A = { parentID = 'X' }, B = {} } })
     scope:SetEnabled(true)
     local nodes = data:GetData().nodes
-    nodes.A.parentID, nodes.B.parentID, nodes.X.parentID = 'B', nil, 'B'
+    nodes.A.parentID, nodes.X.parentID = 'B', 'B'
     OnOtherCharacter(function(profile)
         profile.nodes.B.parentID = 'A'
     end)
-    for key in pairs(data:GetData().nodes) do
-        local id, steps = key, 0
-        while id do
-            id, steps = data:GetData().nodes[id].parentID, steps + 1
-            assert(steps < 10, 'loop')
-        end
-    end
+    nodes = data:GetData().nodes
+    assertEquals('A', nodes.B.parentID)
+    assertEquals('X', nodes.A.parentID)
+    assertNil(nodes.X.parentID)
     Back()
 end)
 
@@ -446,6 +443,33 @@ test('the mark of the character shows up and puts the profile value back', funct
     assertEquals(before + 40, Width())
     assertEquals(before, SharedWidth())
     assertTrue(OwnMark() ~= nil)
+    Back()
+end)
+
+test('the mark is still there after another nameplate tab was open', function()
+    local function Marks()
+        local count = 0
+        for _, field in ipairs(fields.fields) do
+            if field.exuiOwnMark and field.exuiOwnMark:IsShown() then
+                count = count + 1
+            end
+        end
+        return count
+    end
+    EXUI:GetModule('np-core'):SetValue('enable', true)
+    Open('Nameplates', 'general')
+    scope:SetEnabled(true)
+    Field('sizeWidth'):SetValue('value', 171)
+    Mecha.AdvanceTime(1)
+    assertEquals(1, Marks())
+    -- The pages of the second round are built from what the first one left behind
+    for _ = 1, 2 do
+        for tabID, marks in pairs({ castbar = 0, general = 1 }) do
+            fields:OpenPage('Nameplates', tabID)
+            Mecha.AdvanceTime(1)
+            assertEquals(marks, Marks())
+        end
+    end
     Back()
 end)
 
