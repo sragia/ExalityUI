@@ -342,6 +342,10 @@ function bridge:SetEnabled(enabled, onChange)
             bridge.spellIndex = nil
             bridge:Notify()
         end)
+        EXUI:RegisterEventHandler('EDIT_MODE_LAYOUTS_UPDATED', 'cdm-bridge-viewers', function()
+            bridge:ScheduleViewerCheck()
+        end)
+        self:ScheduleViewerCheck()
         eachViewer(function(viewer, kind)
             for frame in viewer.itemFramePool:EnumerateActive() do
                 self:Attach(frame, kind)
@@ -353,6 +357,11 @@ function bridge:SetEnabled(enabled, onChange)
         end
     else
         EXUI:UnregisterEventHandler('COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED', 'cdm-bridge-override')
+        EXUI:UnregisterEventHandler({ 'EDIT_MODE_LAYOUTS_UPDATED', 'PLAYER_REGEN_ENABLED' }, 'cdm-bridge-viewers')
+        self:CancelViewerCheck()
+        if self.viewerDialog then
+            self.viewerDialog:HideDialog()
+        end
         EXUI:UnregisterEventHandler('PLAYER_REGEN_ENABLED', 'cdm-bridge-ensure-combat')
         EXUI:UnregisterEventHandler('COOLDOWN_VIEWER_DATA_LOADED', 'cdm-bridge-ensure-load')
         self.pendingRequirements = nil
@@ -450,6 +459,129 @@ function bridge:IsTracked(spellIDs, kind)
         return nil
     end
     return self:IsActive(spellIDs) ~= nil
+end
+
+------------------------------------------------------------
+-- Viewers hidden by the player's Edit Mode layout have no data. The layout is only changed on a click that also
+-- reloads, so Blizzard's Edit Mode never runs on a change made here.
+
+local VIEWER_CHECK_DELAY = 2
+local ALWAYS_SHOWN = Enum.CooldownViewerVisibleSetting and Enum.CooldownViewerVisibleSetting.Always
+
+function bridge:HasHiddenViewer(kind)
+    local hidden = false
+    eachViewer(function(viewer, viewerKind)
+        if viewerKind == kind and viewer.visibleSetting and viewer.visibleSetting ~= ALWAYS_SHOWN then
+            hidden = true
+        end
+    end)
+    return hidden
+end
+
+local function showViewersInLayout()
+    local info = C_EditMode.GetLayouts()
+    -- The active layout counts the presets, which are not in the list but have to be in it to save.
+    local presets = EditModePresetLayoutManager:GetCopyOfPresetLayouts()
+    local layout = info.layouts[info.activeLayout - #presets]
+    local changed = false
+    for _, system in ipairs(layout and layout.systems or {}) do
+        for _, setting in ipairs(system.system == Enum.EditModeSystem.CooldownViewer and system.settings or {}) do
+            if setting.setting == Enum.EditModeCooldownViewerSetting.VisibleSetting and setting.value ~= ALWAYS_SHOWN then
+                setting.value = ALWAYS_SHOWN
+                changed = true
+            end
+        end
+    end
+    if changed then
+        for index, preset in ipairs(presets) do
+            table.insert(info.layouts, index, preset)
+        end
+        C_EditMode.SaveLayouts(info)
+    end
+end
+
+function bridge:ShowViewersAndReload()
+    if InCombatLockdown() then
+        UIErrorsFrame:AddMessage(ERR_NOT_IN_COMBAT, 1, 0.1, 0.1)
+        return
+    end
+    showViewersInLayout()
+    ReloadUI()
+end
+
+local function createViewerDialog()
+    local dialog = EXUI.EXFrames:GetFrame('dialog-frame'):Create()
+    dialog:SetButtons({
+        {
+            text = EXUI.L['Fix and Reload'],
+            onClick = function()
+                bridge:ShowViewersAndReload()
+            end,
+        },
+        {
+            text = EXUI.L['Not Now'],
+            onClick = function()
+                dialog:HideDialog()
+                ExalityUICharData.cdmViewersDismissed = true
+            end,
+            color = EXUI.EXFrames.Theme.faded,
+        },
+    })
+    dialog:SetText(EXUI.L["Some of your cooldowns and auras need Blizzard's Cooldown Manager, but your Edit Mode layout hides it. Set it to Always and reload? ExalityUI keeps it out of sight. Other characters with this layout get the change too."])
+    return dialog
+end
+
+-- Asks once per character; the notices in the options stay.
+function bridge:CheckViewers()
+    if not self.enabled or not self.lastRequirements or (EditModeManagerFrame and EditModeManagerFrame:IsShown()) then
+        return
+    end
+    if InCombatLockdown() then
+        EXUI:RegisterEventHandler('PLAYER_REGEN_ENABLED', 'cdm-bridge-viewers', function()
+            EXUI:UnregisterEventHandler('PLAYER_REGEN_ENABLED', 'cdm-bridge-viewers')
+            bridge:CheckViewers()
+        end)
+        return
+    end
+    local hidden = false
+    for _, requirement in ipairs(self.lastRequirements) do
+        hidden = hidden or self:GetTrackStatus(requirement.spellIDs, requirement.kind) == 'viewers_hidden'
+    end
+    if not hidden then
+        if not self:HasHiddenViewer('buff') and not self:HasHiddenViewer('cooldown') then
+            ExalityUICharData.cdmViewersDismissed = nil
+        end
+        return
+    end
+    if ExalityUICharData.cdmViewersDismissed then
+        return
+    end
+    -- One reload is enough for both
+    local reloadDialog = EXUI:GetModule('options-reload-dialog').dialog
+    if self.reloadPrompted and reloadDialog and reloadDialog:IsShown() then
+        reloadDialog:HideDialog()
+    end
+    self.viewerDialog = self.viewerDialog or createViewerDialog()
+    self.viewerDialog:ShowDialog()
+end
+
+function bridge:CancelViewerCheck()
+    if self.viewerCheck then
+        self.viewerCheck:Cancel()
+        self.viewerCheck = nil
+    end
+end
+
+-- Blizzard applies the layout some time after login and after changing it.
+function bridge:ScheduleViewerCheck()
+    self:CancelViewerCheck()
+    if not self.enabled then
+        return
+    end
+    self.viewerCheck = C_Timer.NewTimer(VIEWER_CHECK_DELAY, function()
+        bridge.viewerCheck = nil
+        bridge:CheckViewers()
+    end)
 end
 
 ------------------------------------------------------------
@@ -725,6 +857,7 @@ function bridge:EnsureTracked(requirements)
     if not self.wanted or not requirements or #requirements == 0 then
         return
     end
+    self:ScheduleViewerCheck()
     if not EXUI.IsRetail() or not C_CooldownViewer or not C_CooldownViewer.SetLayoutData
         or not C_CooldownViewer.IsCooldownViewerAvailable() then
         return
@@ -829,7 +962,7 @@ function bridge:EnsureTracked(requirements)
     end
     refreshOpenOptions()
 
-    if not self.reloadPrompted then
+    if not self.reloadPrompted and not (self.viewerDialog and self.viewerDialog:IsShown()) then
         self.reloadPrompted = true
         local reloadDialog = EXUI:GetModule('options-reload-dialog')
         if reloadDialog and reloadDialog.ShowDialog then
@@ -838,7 +971,7 @@ function bridge:EnsureTracked(requirements)
     end
 end
 
--- Option notice status: 'tracked', 'pending_reload', 'max_layouts', 'deferred', 'not_in_catalog', 'untracked', 'unknown'.
+-- Option notice status: 'tracked', 'viewers_hidden', 'pending_reload', 'max_layouts', 'deferred', 'not_in_catalog', 'untracked', 'unknown'.
 function bridge:GetTrackStatus(spellIDs, kind)
     if not self.enabled then
         return 'unknown'
@@ -848,6 +981,9 @@ function bridge:GetTrackStatus(spellIDs, kind)
         return 'tracked'
     end
     local matches = findCatalogMatches(spellIDs, kind)
+    if (#matches > 0 or not EXUI.IsRetail()) and self:HasHiddenViewer(kind) then
+        return 'viewers_hidden'
+    end
     for _, match in ipairs(matches) do
         if self.pendingReload[match.cooldownID] then
             return 'pending_reload'

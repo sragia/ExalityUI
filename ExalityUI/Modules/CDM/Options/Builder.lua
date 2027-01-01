@@ -105,11 +105,12 @@ function builder:Spacer(width)
 end
 
 local STATUS_PRIORITY = {
-    pending_reload = 1,
-    max_layouts = 2,
-    deferred = 3,
-    not_in_catalog = 4,
-    untracked = 5,
+    viewers_hidden = 1,
+    pending_reload = 2,
+    max_layouts = 3,
+    deferred = 4,
+    not_in_catalog = 5,
+    untracked = 6,
 }
 
 function builder:BridgeStatus(spellLists, kind)
@@ -132,6 +133,12 @@ function builder:BridgeNotices(prefix, getStatus, fallbackText, onlyPendingReloa
         end
     end
     local fields = {
+        self:Disclaimer(prefix .. 'HiddenNotice',
+            "Your Edit Mode layout hides Blizzard's Cooldown Manager, so this does nothing. It has to be set to Always there.",
+            is('viewers_hidden')),
+        self:Button(prefix .. 'HiddenBtn', 'Fix and Reload', function()
+            EXUI:GetModule('cdm-bridge'):ShowViewersAndReload()
+        end, 25, is('viewers_hidden')),
         self:Disclaimer(prefix .. 'ReloadNotice',
             "Added to Blizzard's Cooldown Manager. Reload UI for this to take effect.",
             is('pending_reload')),

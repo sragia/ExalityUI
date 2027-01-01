@@ -760,6 +760,10 @@ Hide When Inactive
 Hide When No Stagger
 Around
 Icon and Bar
+Fix and Reload
+Not Now
+Some of your cooldowns and auras need Blizzard's Cooldown Manager, but your Edit Mode layout hides it. Set it to Always and reload? ExalityUI keeps it out of sight. Other characters with this layout get the change too.
+Your Edit Mode layout hides Blizzard's Cooldown Manager, so this does nothing. It has to be set to Always there.
 Hide When Not Learned
 Hide When Unit Not Visible
 Hide in Boss Fights
