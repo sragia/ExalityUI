@@ -230,14 +230,15 @@ local function fillGroup(groupID, source, given)
     if #list + #spells == 0 then
         return 0
     end
-    if not given then
+    local isNew = not given
+    if isNew then
         data:ClearContentsHere(groupID)
         given = {}
     end
-    -- What is still there is not added twice
+    -- After clearing, only the trinkets shared by every character would come twice
     for _, child in ipairs(data:GetContents(groupID)) do
         local own = child.node.source
-        if own then
+        if own and (not isNew or own.type == 'equipment') then
             remember(given, own, own.spellID and C_Spell.GetSpellName(own.spellID))
         end
     end

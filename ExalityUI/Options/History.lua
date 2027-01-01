@@ -677,10 +677,12 @@ end
 
 local function setValues(self, entries, write)
     local page = self.page
-    local before, exactBefore = {}, {}
+    local before = {}
     for i, entry in ipairs(entries) do
-        before[i], exactBefore[i] = read(entry.node), readExact(entry.node)
+        before[i] = read(entry.node)
     end
+    -- Exact values can include another setting of the same step
+    local exactBefore = #entries == 1 and readExact(entries[1].node) or nil
     local tracked = characterSettings:Track(function()
         optionsFields:HoldRefresh(function()
             for _, entry in ipairs(entries) do
@@ -692,7 +694,7 @@ local function setValues(self, entries, write)
     for i, entry in ipairs(entries) do
         local new = read(entry.node)
         if before[i] ~= nil and not equal(before[i], new) then
-            local exact = exactBefore[i] ~= nil and { old = exactBefore[i], new = readExact(entry.node) } or nil
+            local exact = exactBefore ~= nil and { old = exactBefore, new = readExact(entry.node) } or nil
             table.insert(changes, {
                 key = entry.key, node = entry.node, label = entry.label, old = before[i], new = new, exact = exact,
             })

@@ -53,6 +53,8 @@ local ASSETS = {
     sidebarBg = [[Interface/Addons/ExalityUI/Options/Assets/sidebar-bg.png]],
     expandBg = [[Interface/Addons/ExalityUI/Options/Assets/expand-bg.png]],
     iconClose = [[Interface/Addons/ExalityUI/Options/Assets/icon-close.png]],
+    iconCharacter = [[Interface/Addons/ExalityUI/Options/Assets/icon-character.png]],
+    iconReset = [[Interface/Addons/ExalityUI/Options/Assets/icon-reset.png]],
     iconProfiles = [[Interface/Addons/ExalityUI/Options/Assets/icon-profiles.png]],
     iconEditMode = [[Interface/Addons/ExalityUI/Options/Assets/icon-editmode.png]],
     iconChevron = [[Interface/Addons/ExalityUI/Options/Assets/icon-chevron-right.png]],
@@ -84,6 +86,8 @@ local PAGE_HINT_GAP = 12
 local HISTORY_BUTTON_SIZE = 28
 local HISTORY_ICON_SIZE = 16
 local HISTORY_GAP = 16
+-- The logo left of the title
+local HEADER_TITLE_INSET = 40
 
 local HEADER_BUTTON = {
     close = { 0.34, 0.08, 0.08, 1 },
@@ -186,6 +190,7 @@ optionsMain.SetPageTitle = function(self, moduleName)
     self.pageName = moduleName
     if self.window then
         self.window:SetTitle(moduleName and optionsController:GetDisplayName(moduleName) or '')
+        self:UpdateHistoryButtons()
         self:UpdatePageHint()
     end
 end
@@ -349,11 +354,21 @@ optionsMain.CreateCharacterToggle = function(self, window)
         value = characterSettings:IsEnabled(),
     }, window.titleBar)
     toggle:SetPoint('RIGHT', self.modeToggle, 'LEFT', -HISTORY_GAP, 0)
-    toggle:SetFrameWidth(toggle.switch:GetWidth() + MODE_TOGGLE_LABEL_GAP + toggle.label:GetUnboundedStringWidth())
+    local icon = toggle:CreateTexture(nil, 'OVERLAY')
+    icon:SetTexture(ASSETS.iconCharacter)
+    icon:SetSize(HISTORY_ICON_SIZE, HISTORY_ICON_SIZE)
+    icon:SetPoint('LEFT', toggle.switch, 'RIGHT', MODE_TOGGLE_LABEL_GAP, 0)
+    toggle.SetCompact = function(f, isCompact)
+        icon:SetShown(isCompact)
+        f.label:SetShown(not isCompact)
+        f:SetFrameWidth(f.switch:GetWidth() + MODE_TOGGLE_LABEL_GAP
+            + (isCompact and HISTORY_ICON_SIZE or f.label:GetUnboundedStringWidth()))
+    end
+    toggle:SetCompact(false)
     toggle.onChange = function(value)
         characterSettings:SetEnabled(value and true or false)
     end
-    AddHeaderTooltip(toggle, L['What you change or move while this is on is saved for this character only. Everything else still follows the profile. It turns off when the UI reloads.'])
+    AddHeaderTooltip(toggle, L['Only This Character'] .. '\n' .. L['What you change or move while this is on is saved for this character only. Everything else still follows the profile. It turns off when the UI reloads.'])
     characterSettings:Observe('enabled', function(value)
         toggle.suppressOnChange = true
         toggle:SetValue('value', value)
@@ -473,8 +488,33 @@ optionsMain.UpdateHistoryButtons = function(self)
     local count = #history:GetChangedEntries()
     local button = self.resetPageButton
     button:SetShown(count > 0)
-    button.text:SetText(string.format(L['Reset this page (%d)'], count))
-    button:SetSize(count > 0 and button.text:GetUnboundedStringWidth() + 8 or 1, HISTORY_BUTTON_SIZE)
+    local function setText(text)
+        button.text:SetText(text)
+        button:SetSize(count > 0 and button.text:GetUnboundedStringWidth() + 8 or 1, HISTORY_BUTTON_SIZE)
+    end
+    setText(string.format(L['Reset this page (%d)'], count))
+
+    -- Long translations and the way back to Edit Mode need more room than there is
+    self.characterToggle:SetCompact(false)
+    if not self:HeaderFits() then
+        self.characterToggle:SetCompact(true)
+    end
+    if count > 0 and not self:HeaderFits() then
+        setText(string.format('|T%s:%d|t %d', ASSETS.iconReset, HISTORY_ICON_SIZE, count))
+    end
+end
+
+optionsMain.HeaderFits = function(self)
+    local window = self.window
+    if not window or not self.backButton then
+        return true
+    end
+    local used = window.title:GetUnboundedStringWidth() + HEADER_TITLE_INSET + self.modeToggle:GetWidth()
+        + self.characterToggle:GetWidth() + HISTORY_BUTTON_SIZE * 2 + self.resetPageButton:GetWidth() + HISTORY_GAP * 4
+    if self.backButton:IsShown() then
+        used = used + self.backButton:GetWidth() + HISTORY_GAP
+    end
+    return used <= window.titleBar:GetWidth()
 end
 
 ---The background art is slightly see-through. A second copy behind it keeps the game world from competing with the text.
