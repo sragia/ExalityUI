@@ -24,7 +24,6 @@ local search = EXUI:GetModule('options-search')
 ---@class EXUIOptionsSearchPanel
 local searchPanel = EXUI:GetModule('options-search-panel')
 
-
 local BOX_HEIGHT = 28
 local BOX_INSET = 8
 local COMPACT_INSET = 3
@@ -81,7 +80,7 @@ searchPanel.CreateBox = function(self, sidebar)
     EXFrames:ApplyPanelChrome(holder, { fillColor = theme.backgroundDeep })
 
     local icon = holder:CreateTexture(nil, 'OVERLAY')
-    icons:Set(icon, 'search', 16)
+    self.iconInset = icons:Set(icon, 'search', 16)
     icon:SetVertexColor(unpack(theme.textMuted))
 
     local box = CreateFrame('EditBox', nil, holder)
@@ -176,7 +175,7 @@ searchPanel.SetCompact = function(self, compact)
     self.holder:SetPoint('TOPLEFT', inset, -BOX_INSET)
     self.holder:SetPoint('TOPRIGHT', -inset, -BOX_INSET)
     self.icon:ClearAllPoints()
-    self.icon:SetPoint(compact and 'CENTER' or 'LEFT', compact and 0 or 7, 0)
+    self.icon:SetPoint(compact and 'CENTER' or 'LEFT', compact and 0 or 7 - self.iconInset, 0)
     local isEmpty = self.box:GetText() == ''
     self.box:SetShown(not compact)
     self.hint:SetShown(not compact and isEmpty)

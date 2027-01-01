@@ -2174,7 +2174,6 @@ function display:ApplyCollapseButtonStyle(button)
 end
 
 function display:StyleCollapseButtonIcon(icon)
-    icon:SetTexCoord(0, 1, 0, 1)
     local white = EXUI.const.theme.white
     icon:SetVertexColor(white[1], white[2], white[3], 1)
 end
