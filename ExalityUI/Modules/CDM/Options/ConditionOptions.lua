@@ -13,6 +13,8 @@ local defaults = EXUI:GetModule('cdm-defaults')
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
 
+local styles = EXUI:GetModule('styles')
+
 ---@class EXUICDMOptionsBuilder
 local B = EXUI:GetModule('cdm-options-builder')
 
@@ -397,9 +399,13 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
         end
     elseif kind == 'border' then
         first[2] = B:Color(id, spec('color', 'Color', 25))
-        first[3] = B:Range(id, spec('size', 'Size', 25, {
-            tooltip = { text = 'Used when the item has no Style. With a Style the border follows its shape.' },
-        }), 1, 10, 1)
+        -- A Style draws its border from art of a fixed thickness
+        local look = node.display == 'bar' and data:ResolveBar(node) or data:ResolveIcon(node)
+        if not styles:IsStyle(look.style) then
+            first[3] = B:Range(id, spec('size', 'Size', 25, {
+                tooltip = { text = 'Used when the item has no Style. With a Style the border follows its shape.' },
+            }), 1, 10, 1)
+        end
         second = conditions:HasBorderAreas(node)
             and { B:Spacer(FIRST_WIDTH), B:Dropdown(id, spec('area', 'Around', 25), conditions.BORDER_AREAS) } or nil
     elseif conditions.TEXT_EFFECTS[kind] then

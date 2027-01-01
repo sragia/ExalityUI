@@ -70,3 +70,22 @@ test('borders from before the choice stay around the whole item', function()
     defaults:MergeNode(node)
     assertEquals('item', node.conditions[1].effects[1].area)
 end)
+
+test('a border rule only offers a size without a Style', function()
+    local HasSize
+    function HasSize(fields)
+        for _, field in pairs(fields) do
+            if type(field) == 'table' and (field.label == 'Size' and field.type == 'range'
+                or field.label == nil and HasSize(field) or field.fields and HasSize(field.fields)) then
+                return true
+            end
+        end
+        return false
+    end
+    local conditionOptions = EXUI:GetModule('cdm-condition-options')
+    for style, offered in pairs({ [styles.NONE] = true, ['round-6'] = false }) do
+        BarItem({ 'bar' }, { style = style })
+        local itemID = next(data:GetNodes())
+        assertEquals(offered, HasSize(conditionOptions:GetFields(itemID)))
+    end
+end)
