@@ -205,9 +205,9 @@ local function forShared(target, patch)
         end
         result = put(result, 'r', key, true)
         for inside, entry in pairs(target) do
-            local moved = patch.c and patch.c[inside]
+            local moved = result.c and result.c[inside]
             local isMoved = moved and ((moved.v and moved.v.parentID ~= nil) or (moved.r and moved.r.parentID))
-            if parentOf(entry) == key and not isMoved and not (patch.v and patch.v[inside] ~= nil) then
+            if parentOf(entry) == key and not isMoved and not (result.v and result.v[inside] ~= nil) then
                 remove(inside)
             end
         end
@@ -235,21 +235,16 @@ end
 -- it has in the profile, or is gone with what it was in.
 local function repairParents(live, shared, patch)
     shared = type(shared) == 'table' and shared or {}
-    local looping = {}
-    for key, entry in pairs(live) do
-        if parentOf(entry) and isInLoop(live, key) then
-            table.insert(looping, key)
-        end
-    end
-    for _, key in ipairs(looping) do
-        copyPlacement(live[key], type(shared[key]) == 'table' and shared[key] or {})
-    end
     local changed
     repeat
         changed = false
         for key, entry in pairs(live) do
             local parentID = parentOf(entry)
-            if parentID and live[parentID] == nil then
+            local placed = type(shared[key]) == 'table' and shared[key] or {}
+            if parentID and placed.parentID ~= parentID and isInLoop(live, key) then
+                copyPlacement(entry, placed)
+                changed = true
+            elseif parentID and live[parentID] == nil then
                 local original = type(shared[key]) == 'table' and shared[key]
                 local originalParent = original and parentOf(original)
                 if original and originalParent ~= parentID and (not originalParent or live[originalParent] ~= nil) then
@@ -303,9 +298,8 @@ local function within(patch, moved, target, opposite)
         local innerMoved = moved.c and moved.c[key]
         local isWholeMoved = (moved.v and moved.v[key] ~= nil) or (moved.r and moved.r[key])
         local innerOpposite = opposite.c and opposite.c[key]
-        if isWholeMoved then
-            result = put(result, 'c', key, inner)
-        elseif innerMoved and innerOpposite and type(target[key]) == 'table' then
+        innerMoved = isWholeMoved and inner or innerMoved
+        if innerMoved and innerOpposite and type(target[key]) == 'table' then
             inner = within(inner, innerMoved, target[key], innerOpposite)
             if inner then
                 result = put(result, 'c', key, inner)
