@@ -494,6 +494,10 @@ local function sourceFields(id, node)
         SOURCE_TYPES)
     local setSourceType = sourceType.onChange
     sourceType.onChange = function(value)
+        local node = data:GetNode(id)
+        local oldType = node.source.type
+        node.source.type = value
+        data:FollowSourceType(node, oldType)
         setSourceType(value)
         conditions:DropOrphans(data:GetNode(id))
         -- Buff / Debuff items have no Linked Auras tab.

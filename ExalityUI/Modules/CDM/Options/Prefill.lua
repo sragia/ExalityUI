@@ -230,16 +230,16 @@ local function fillGroup(groupID, source, given)
     if #list + #spells == 0 then
         return 0
     end
-    if given then
-        for _, child in ipairs(data:GetContents(groupID)) do
-            local own = child.node.source
-            if own then
-                remember(given, own, own.spellID and C_Spell.GetSpellName(own.spellID))
-            end
-        end
-    else
+    if not given then
         data:ClearContentsHere(groupID)
         given = {}
+    end
+    -- What is still there is not added twice
+    for _, child in ipairs(data:GetContents(groupID)) do
+        local own = child.node.source
+        if own then
+            remember(given, own, own.spellID and C_Spell.GetSpellName(own.spellID))
+        end
     end
     local made = 0
     local hideInactive = viewer and settingsOf(viewer)('HideWhenInactive', 0) == 1

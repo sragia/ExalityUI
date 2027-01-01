@@ -4,7 +4,7 @@ local EXUI = select(2, ...)
 ---@class EXUICDMDefaults
 local defaults = EXUI:GetModule('cdm-defaults')
 
-defaults.SCHEMA_VERSION = 13
+defaults.SCHEMA_VERSION = 14
 
 defaults.QUESTION_MARK_ICON = 134400
 defaults.GROUP_ICON = EXUI.const.textures.logo
