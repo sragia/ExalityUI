@@ -485,6 +485,10 @@ local function RestorePage(saved)
     end
 end
 
+-- For other code that builds pages without showing them
+search.SavePage = SavePage
+search.RestorePage = RestorePage
+
 local function RunStep(step)
     optionsFields.currTabID = step.tabID
     optionsFields.currItemID = step.itemID

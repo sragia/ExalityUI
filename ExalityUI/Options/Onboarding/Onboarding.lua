@@ -332,8 +332,17 @@ end
 -- stay available.
 onboarding.StartFresh = function(self, name)
     local styles = EXUI:GetModule('styles')
-    local ownStyles = CopyTable(styles:GetCustomDB())
-    local uiScale = data:GetData().uiScale
+    local ownStyles, uiScale
+    local function keep()
+        ownStyles = CopyTable(styles:GetCustomDB())
+        uiScale = data:GetData().uiScale
+    end
+    if name == data:GetCurrentProfile() then
+        -- It is for every character, so values of this one stay out
+        data:ReadFromProfile(data:GetProfileData(name), keep)
+    else
+        keep()
+    end
     data:CreateProfile(name)
     data:SetCurrentProfile(name)
     data:FillDefaults()

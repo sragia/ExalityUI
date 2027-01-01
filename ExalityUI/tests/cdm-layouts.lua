@@ -158,6 +158,13 @@ test('potions and trinkets added before become shared, filled ones stay', functi
     assertEquals('all', data:GetContentMode(potion))
     assertEquals('spec', data:GetContentMode(spell))
     assertEquals('spec', data:GetContentMode(filledTrinket))
+
+    -- Every specialization has its own copy already
+    local first, second = Add(groupID, 'equipment'), Add(groupID, 'equipment')
+    data:GetNode(first).source.slot, data:GetNode(second).source.slot = 14, 14
+    data:GetDB().__version = 13
+    assertEquals('spec', data:GetContentMode(first))
+    assertEquals('spec', data:GetContentMode(second))
 end)
 
 test('items made before the first specialization stay with the class', function()

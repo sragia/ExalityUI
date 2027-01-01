@@ -98,6 +98,7 @@ data.CreateProfile = function(self, name, copyFromCurrent)
     characterSettings:Discard(name)
     if (copyFromCurrent) then
         self.data.profiles[name] = CopyTable(self:GetProfileData(self.currentProfile))
+        self.data.profiles[name].profileID = nil
     else
         self.data.profiles[name] = {
             showMinimap = true
@@ -107,6 +108,7 @@ end
 
 data.CreateProfileFromData = function(self, name, data)
     characterSettings:Discard(name)
+    data.profileID = nil
     self.data.profiles[name] = data
 end
 
@@ -232,6 +234,7 @@ data.MergeProfileData = function(self, importData)
     for key, value in pairs(importData) do
         profile[key] = CopyProfileValue(value)
     end
+    characterSettings:Import(importData)
 end
 
 data.Save = function(self)
