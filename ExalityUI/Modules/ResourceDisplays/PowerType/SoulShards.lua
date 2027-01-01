@@ -103,7 +103,8 @@ soulShards.Create = function(self, frame)
         if applySoulShardPreview(self) then
             return
         end
-        if (unit == 'player' and powerType == 'SOUL_SHARDS') or event == 'TRAIT_CONFIG_UPDATED' then
+        if (unit == 'player' and powerType == 'SOUL_SHARDS') or event == 'TRAIT_CONFIG_UPDATED'
+            or event == 'PLAYER_ENTERING_WORLD' then
             local maxSoulShards = UnitPowerMax('player', Enum.PowerType.SoulShards, true)
             if maxSoulShards / 10 ~= #self.ActiveFrames then
                 self:Update()
@@ -114,7 +115,7 @@ soulShards.Create = function(self, frame)
     end
 
     frame.OnEvent = frame._segmentOnEvent
-    helpers:WireSegmentEnableDisable(frame, { 'UNIT_POWER_UPDATE', 'TRAIT_CONFIG_UPDATED', 'PLAYER_ENTERING_WORLD' })
+    helpers:WireSegmentEnableDisable(frame, { 'UNIT_POWER_UPDATE', 'UNIT_MAXPOWER', 'TRAIT_CONFIG_UPDATED', 'PLAYER_ENTERING_WORLD' })
     frame:SetScript('OnEvent', function(self, event, unit, powerType)
         self:OnEvent(event, unit, powerType)
     end)

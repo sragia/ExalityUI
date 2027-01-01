@@ -206,6 +206,7 @@ EXUI.GetChangelog = function()
                         { 'New',      'Maelstrom for Elemental Shamans. The Enhancement one is now called Maelstrom Weapon' },
                         { 'Fixed',    'New displays on Elemental Shamans starting as the Enhancement Maelstrom bar' },
                         { 'Fixed',    'Bars of the previous specialization could stay after changing specialization' },
+                        { 'Fixed',    'Holy Power, Chi, Combo Points and Soul Shards showing too few segments after login until the resource changed' },
                     },
                 },
                 {

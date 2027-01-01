@@ -40,7 +40,8 @@ chi.Create = function(self, frame)
         if preview:ApplySegmentPreview(self, 'Chi', SEGMENT_CONFIG) then
             return
         end
-        if (unit == 'player' and powerType == 'CHI') or event == 'TRAIT_CONFIG_UPDATED' then
+        if (unit == 'player' and powerType == 'CHI') or event == 'TRAIT_CONFIG_UPDATED'
+            or event == 'PLAYER_ENTERING_WORLD' then
             local maxChi = UnitPowerMax('player', Enum.PowerType.Chi)
             if maxChi ~= #self.ActiveFrames then
                 self:Update()
@@ -51,7 +52,7 @@ chi.Create = function(self, frame)
     end
 
     frame.OnEvent = frame._segmentOnEvent
-    helpers:WireSegmentEnableDisable(frame, { 'UNIT_POWER_UPDATE', 'TRAIT_CONFIG_UPDATED', 'PLAYER_ENTERING_WORLD' })
+    helpers:WireSegmentEnableDisable(frame, { 'UNIT_POWER_UPDATE', 'UNIT_MAXPOWER', 'TRAIT_CONFIG_UPDATED', 'PLAYER_ENTERING_WORLD' })
     frame:SetScript('OnEvent', function(self, event, unit, powerType)
         self:OnEvent(event, unit, powerType)
     end)
