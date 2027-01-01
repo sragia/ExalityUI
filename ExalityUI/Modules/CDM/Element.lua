@@ -1030,8 +1030,9 @@ local function readPreview(frame)
     state.onCooldown = frame.source.type ~= 'aura'
     state.usable = true
     -- Real charges, so the number follows casts made with the options open.
-    if sources:HasCharges(frame.source) then
-        state.count = C_Spell.GetSpellDisplayCount(tonumber(frame.source.spellID))
+    local hasCharges, charges = sources:GetChargeText(frame.source)
+    if hasCharges then
+        state.count = charges
     else
         state.count = '2'
     end
