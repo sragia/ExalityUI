@@ -22,6 +22,9 @@ local stateDriver = EXUI:GetModule('action-bars-state-driver')
 ---@class EXUIActionBarsStateController
 local stateController = EXUI:GetModule('action-bars-state')
 
+---@class EXUIActionBarsCooldownBatch
+local cooldownBatch = EXUI:GetModule('action-bars-cooldown-batch')
+
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
@@ -81,6 +84,9 @@ barMod.Create = function(self, barId, db)
     frame:EnableMouse(true)
     frame.barId = barId
     frame.buttons = {}
+    hooksecurefunc(frame, 'SetAlpha', function()
+        cooldownBatch:UpdateBar(frame)
+    end)
 
     local header = CreateFrame('Frame', frame:GetName() .. 'Header', frame, 'SecureHandlerStateTemplate')
     header:SetAllPoints()

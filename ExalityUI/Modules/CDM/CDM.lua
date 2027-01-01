@@ -717,7 +717,15 @@ end)
 
 function cdm:OnItemEvent(frame, event, ...)
     if event == 'SPELL_UPDATE_COOLDOWN' then
+        local spellID, baseSpellID, _, startRecoveryCategory = ...
+        if not sources:CooldownEventMatters(frame.state, frame.source, spellID, baseSpellID, startRecoveryCategory) then
+            return
+        end
         sources:ReadGCD(frame.state, frame.source)
+    elseif event == 'SPELL_UPDATE_USABLE' then
+        if not sources:UsableChanged(frame.state, frame.source) then
+            return
+        end
     elseif event == 'SPELL_RANGE_CHECK_UPDATE' then
         local spellID, isInRange, checksRange = ...
         if not sources:MatchesSpell(frame.source, spellID) then

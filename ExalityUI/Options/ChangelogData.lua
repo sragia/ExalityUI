@@ -260,7 +260,7 @@ EXUI.GetChangelog = function()
                     title = 'Performance',
                     text = {
                         'Less work in combat and while idle across nameplates, unit frames, aura displays, the Cooldown Manager, chat, damage meters, resource displays, data brokers, action bars, raid tools and the minimap.',
-                        'Fewer stutters in combat: cooldowns on action bars and in the Cooldown Manager update once per frame, and auras for more nameplates are prepared before a fight.',
+                        'Fewer stutters in combat: cooldowns on action bars and in the Cooldown Manager update once per frame and skip what did not change or cannot be seen, and auras for more nameplates are prepared before a fight.',
                     },
                 },
                 {
