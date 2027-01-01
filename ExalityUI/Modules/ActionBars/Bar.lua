@@ -124,6 +124,14 @@ barMod.Create = function(self, barId, db)
         specialButton:InitBarEvents(frame, def.barType)
     end
 
+    if barId == 'override' then
+        local function updateBindings()
+            EXUI:GetModule('action-bars-keybind'):ScheduleReassignBindings()
+        end
+        frame:HookScript('OnShow', updateBindings)
+        frame:HookScript('OnHide', updateBindings)
+    end
+
     self.instances[barId] = frame
     return frame
 end

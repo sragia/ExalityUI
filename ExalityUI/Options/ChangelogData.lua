@@ -193,6 +193,7 @@ EXUI.GetChangelog = function()
                         { 'Fixed',    'Queue status eye overlapping the micro menu' },
                         { 'Improved', 'The Edit Mode box of Extra Abilities is only as big as its buttons, which makes it easy to center' },
                         { 'Fixed',    'Extra Abilities buttons overlapping when two of them are up' },
+                        { 'Fixed',    'Keybinds of the first 6 buttons of Bar 2 sometimes doing nothing, because the hidden Vehicle Bar took them' },
                     },
                 },
                 {

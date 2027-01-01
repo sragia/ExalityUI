@@ -198,13 +198,16 @@ keybind.ReassignBindings = function(self)
         local header = frame.header
         if header then
             ClearOverrideBindings(header)
-            for index, button in ipairs(frame.buttons or {}) do
+            -- The vehicle bar shares its keys with Bar 2, so it only has them while it is shown.
+            local isVehicleBar = barId == 'override'
+            local buttons = (not isVehicleBar or frame:IsShown()) and frame.buttons or {}
+            for index, button in ipairs(buttons) do
                 local commandName = button.commandName or definitions:GetCommandName(barId, button.id or index)
                 if commandName then
                     button.commandName = commandName
                     local buttonName = button:GetName()
                     for _, key in ipairs(getBindingKeys(commandName)) do
-                        SetOverrideBindingClick(header, false, key, buttonName, 'Keybind')
+                        SetOverrideBindingClick(header, isVehicleBar, key, buttonName, 'Keybind')
                     end
                 end
             end
