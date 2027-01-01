@@ -568,6 +568,8 @@ EXUI:RegisterLocale('lvLV', {
     ['Bar Border'] = 'Joslas apmale',
     ['Bar Border Thickness'] = 'Joslas apmales biezums',
     ['Bar Background'] = 'Joslas fons',
+    ['Inside Bar'] = 'Joslas iekšpusē',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Ievieto ikonu joslas formā. Ja izslēgts, ikona un josla katra saņem stilu un tā apmali.',
     ['Bar Color'] = 'Joslas krāsa',
     ['Bar Height'] = 'Joslas augstums',
     ['Bar Icon'] = 'Joslas ikona',

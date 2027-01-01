@@ -868,6 +868,8 @@ EXUI:RegisterLocale('ukUA', {
     ['Desaturate Icon'] = 'Знебарвити значок',
     ['Icon Color'] = 'Колір значка',
     ['Bar Background'] = 'Фон смуги',
+    ['Inside Bar'] = 'Всередині смуги',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Розміщує значок усередині форми смуги. Якщо вимкнено, значок і смуга отримують стиль і його межу окремо.',
     ['Bar Color'] = 'Колір смуги',
     ['Text Color'] = 'Колір тексту',
     ['Aura Time Text Color'] = 'Колір тексту часу аури',

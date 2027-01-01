@@ -396,6 +396,15 @@ function conditions:BorderRect(effect, iconRect, barRect)
     return effect.area == 'bar' and barRect or effect.area == 'icon' and iconRect or nil
 end
 
+-- The parts a Style border is drawn around: each on its own when the icon sits next to the bar.
+function conditions:StyleBorderRects(effect, iconRect, barRect, split)
+    local rect = self:BorderRect(effect, iconRect, barRect)
+    if rect then
+        return { rect }
+    end
+    return split and { barRect, iconRect } or {}
+end
+
 -- While its aura is up the slot's own icon covers the item's, so icon colour has to go into the slot.
 function conditions:SlotDrawsIcon(node, key)
     if node.display == 'bar' and data:ResolveBar(node).iconPosition == 'none' then

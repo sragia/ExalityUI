@@ -568,6 +568,8 @@ EXUI:RegisterLocale('trTR', {
     ['Bar Border'] = 'Çubuk kenarlığı',
     ['Bar Border Thickness'] = 'Çubuk kenarlık kalınlığı',
     ['Bar Background'] = 'Çubuk Arka Planı',
+    ['Inside Bar'] = 'Çubuğun İçinde',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Simgeyi çubuğun şeklinin içine koyar. Kapalıyken simge ve çubuk stili ve kenarlığını ayrı ayrı alır.',
     ['Bar Color'] = 'Çubuk rengi',
     ['Bar Height'] = 'Çubuk yüksekliği',
     ['Bar Icon'] = 'Çubuk simgesi',

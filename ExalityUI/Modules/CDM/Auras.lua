@@ -233,7 +233,7 @@ local function applyDurationBar(button, content)
     bar:SetStatusBarColor(spec.color.r, spec.color.g, spec.color.b, spec.color.a)
     EXUI.barGradient:Apply(bar, 'bar', function(key) return spec.look[key] end)
     local shape = { Mask = button:CreateMaskTexture(), masked = {} }
-    shape.Mask:SetAllPoints()
+    placeInSlot(shape.Mask, button, content.split and spec.rect or nil)
     ufShape:SetBarMasked(shape, bar, ufShape:SelectStyle(shape, content.style))
     button:SetDurationBar(bar, {
         interpolation = Enum.StatusBarInterpolation.Immediate,
@@ -334,22 +334,34 @@ local function addGlow(button, content, effect, pandemic)
     end
 end
 
+-- One texture of Style border art per rect, or one around the whole slot.
+local function addStyleBorders(button, holder, style, rects, color)
+    local _, borderArt, margins = styles:GetArt(style)
+    local textures = {}
+    for index = 1, math.max(1, #rects) do
+        local texture = holder:CreateTexture(nil, 'OVERLAY')
+        placeInSlot(texture, rects[index] and button or holder, rects[index])
+        texture:SetTexture(borderArt)
+        styles:ApplySlices(texture, margins)
+        texture:SetVertexColor(color.r, color.g, color.b, color.a)
+        textures[index] = texture
+    end
+    return textures
+end
+
 -- Drawn over the item's own border: the Style border art, or a pixel border grown outward.
 local function addBorder(button, content, effect, pandemic, level)
     local holder = CreateFrame('Frame', nil, button)
-    placeInSlot(holder, button, content.isBar and conditions:BorderRect(effect, content.iconRect, content.barRect) or nil)
     holder:SetFrameLevel(button:GetFrameLevel() + level)
     local color = effect.color
     local regions
     if styles:IsStyle(content.style) then
-        local _, borderArt, margins = styles:GetArt(content.style)
-        local texture = holder:CreateTexture(nil, 'OVERLAY')
-        texture:SetAllPoints()
-        texture:SetTexture(borderArt)
-        styles:ApplySlices(texture, margins)
-        texture:SetVertexColor(color.r, color.g, color.b, color.a)
-        regions = { texture }
+        holder:SetAllPoints()
+        regions = addStyleBorders(button, holder, content.style, content.isBar
+            and conditions:StyleBorderRects(effect, content.iconRect, content.barRect, content.split) or {}, color)
     else
+        placeInSlot(holder, button, content.isBar
+            and conditions:BorderRect(effect, content.iconRect, content.barRect) or nil)
         local border = EXUI:AddPixelPerfectBorder(holder, effect.size, {
             register = false,
             layer = 'OVERLAY',
@@ -402,12 +414,7 @@ local function applyItemBorder(button, content)
         border:SetBorderColor(color.r, color.g, color.b, color.a)
         return
     end
-    local _, borderArt, margins = styles:GetArt(content.style)
-    local texture = holder:CreateTexture(nil, 'OVERLAY')
-    texture:SetAllPoints()
-    texture:SetTexture(borderArt)
-    styles:ApplySlices(texture, margins)
-    texture:SetVertexColor(color.r, color.g, color.b, color.a)
+    addStyleBorders(button, holder, content.style, content.split and { content.barRect, content.iconRect } or {}, color)
 end
 
 -- Aura Row slots are whole elements, so they draw the element background themselves.

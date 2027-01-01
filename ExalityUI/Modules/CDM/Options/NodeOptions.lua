@@ -871,7 +871,13 @@ local function barAppearanceFields(id, node, inherits, expanded)
         B:Color(id, spec('borderColor', 'Color', 25)),
     }))
     append(fields, { subSection('Bar Icon') })
-    append(fields, row({ B:Dropdown(id, spec('iconPosition', 'Position', 50, { refresh = true }), ICON_POSITIONS) }))
+    local position = { B:Dropdown(id, spec('iconPosition', 'Position', 50, { refresh = true }), ICON_POSITIONS) }
+    if look.iconPosition ~= 'none' and styles:IsStyle(look.style) then
+        position[2] = B:Toggle(id, spec('iconInside', 'Inside Bar', 50, {
+            tooltip = { text = 'Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.' },
+        }))
+    end
+    append(fields, row(position))
     if look.iconPosition ~= 'none' then
         append(fields, row({
             B:Range(id, spec('gap', 'Gap', 50), 0, 20, 1),

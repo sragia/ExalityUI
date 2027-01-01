@@ -108,7 +108,13 @@ function element:Create(parent)
     }
     frame.Shape.Border:SetAllPoints()
     -- A bar's icon gets its own icon mask; icon masks stay unsliced.
-    frame.IconShape = { Mask = frame:CreateMaskTexture(), masked = {}, isIcon = true }
+    frame.IconShape = {
+        Mask = frame:CreateMaskTexture(),
+        Border = frame.BorderFrame:CreateTexture(nil, 'OVERLAY'),
+        masked = {},
+        isIcon = true,
+    }
+    frame.IconShape.Border:Hide()
 
     frame.Texts = {}
     frame.state = {}
@@ -134,6 +140,8 @@ local function applyFrame(frame, look)
     end
     local shaped = ufShape:SelectStyle(frame.Shape, look.style)
     frame.Shape.Mask:SetAllPoints(frame)
+    frame.Shape.Border:SetAllPoints()
+    frame.IconShape.Border:Hide()
     ufShape:SetMasked(frame.Shape, frame.Background, shaped)
     ufShape:SetMasked(frame.Shape, frame.BarBackground, shaped)
     ufShape:SetMasked(frame.Shape, frame.BarReady, shaped)
@@ -198,6 +206,7 @@ function element:ApplyIcon(frame, look)
     frame.slotAnchor = frame.Texture
     frame.iconRect = nil
     frame.barRect = nil
+    frame.split = false
     setIconShown(frame, true)
     frame.Texture:ClearAllPoints()
     frame.Texture:SetPoint('TOPLEFT', inset, -inset)
@@ -212,10 +221,21 @@ function element:ApplyIcon(frame, look)
     setIconTexCoord(frame, EXUI.utils.getTexCoords(look.width, look.height, look.zoom))
 end
 
+-- With a Style the icon and the bar are two shapes, unless the icon goes inside the bar.
+local function isSplit(look)
+    return look.iconPosition ~= 'none' and not look.iconInside and styles:IsStyle(look.style)
+end
+
 -- Icon and bar rects inside the border, relative to the frame's top left corner.
-local function barRects(look, inset)
-    local innerW = math.max(1, look.width - inset * 2)
-    local innerH = math.max(1, look.height - inset * 2)
+local function barRects(look, inset, region)
+    local width, height, gap = look.width, look.height, look.gap
+    if isSplit(look) then
+        -- Each part has a border of its own, so both have to end on whole pixels
+        width, height = EXUI:ScalePixel(width, region), EXUI:ScalePixel(height, region)
+        gap = EXUI:ScalePixel(gap, region)
+    end
+    local innerW = math.max(1, width - inset * 2)
+    local innerH = math.max(1, height - inset * 2)
     local horizontal = look.orientation == 'horizontal'
     local size = math.min(horizontal and innerH or innerW, horizontal and innerW or innerH)
     local bar = { x = inset, y = inset, w = innerW, h = innerH }
@@ -223,7 +243,7 @@ local function barRects(look, inset)
         return nil, bar
     end
     local icon = { x = inset, y = inset, w = size, h = size }
-    local used = math.min(size + look.gap, (horizontal and innerW or innerH) - 1)
+    local used = math.min(size + gap, (horizontal and innerW or innerH) - 1)
     if horizontal then
         bar.w = math.max(1, innerW - used)
         if look.iconPosition == 'start' then
@@ -254,7 +274,7 @@ function element:BuildFlowContent(node, region)
     local inset = styled and 0 or EXUI:GetBorderInset(region, look.borderSize)
     local iconRect, barRect
     if isBar then
-        iconRect, barRect = barRects(look, inset)
+        iconRect, barRect = barRects(look, inset, region)
     else
         iconRect = { x = inset, y = inset, w = math.max(1, look.width - inset * 2), h = math.max(1, look.height - inset * 2) }
     end
@@ -265,6 +285,7 @@ function element:BuildFlowContent(node, region)
         iconRect = iconRect,
         barRect = barRect,
         isBar = isBar,
+        split = isBar and isSplit(look),
         zoom = look.zoom,
         style = look.style,
         iconColor = look.iconColor,
@@ -294,18 +315,29 @@ end
 function element:ApplyBar(frame, look)
     frame.isBar = true
     local inset = applyFrame(frame, look)
-    local iconRect, barRect = barRects(look, inset)
+    local iconRect, barRect = barRects(look, inset, frame)
+    frame.split = isSplit(look)
     frame.contentWidth = look.width
     frame.contentHeight = look.height
     frame.slotAnchor = frame
     frame.iconRect = iconRect
     frame.barRect = barRect
 
+    if frame.split then
+        placeRect(frame.Shape.Mask, frame, barRect)
+        placeRect(frame.Shape.Border, frame, barRect)
+    end
     maskIcon(frame, frame.Shape, false)
     if iconRect then
         placeRect(frame.Texture, frame, iconRect)
         frame.IconShape.Mask:SetAllPoints(frame.Texture)
         maskIcon(frame, frame.IconShape, ufShape:SelectStyle(frame.IconShape, look.style))
+        if frame.split then
+            local border = look.borderColor
+            placeRect(frame.IconShape.Border, frame, iconRect)
+            frame.IconShape.Border:SetVertexColor(border.r, border.g, border.b, border.a)
+            frame.IconShape.Border:SetShown(look.borderSize > 0)
+        end
         setIconTexCoord(frame, EXUI.utils.getTexCoords(iconRect.w, iconRect.h, look.zoom))
         setIconShown(frame, true)
         frame.Cooldown:ClearAllPoints()
@@ -397,6 +429,7 @@ local function slotContent(frame, look, overrides)
         iconRect = frame.iconRect,
         barRect = frame.barRect,
         isBar = frame.isBar,
+        split = frame.split,
         zoom = look.zoom,
         style = look.style,
         iconColor = look.iconColor,
@@ -544,8 +577,8 @@ local function clearOverlay(holder)
     for _, texture in pairs(content.TargetGlow or {}) do
         texture:Hide()
     end
-    if content.BorderArt then
-        content.BorderArt:Hide()
+    for _, art in ipairs(content.BorderArt or {}) do
+        art:Hide()
     end
     if content.PPBorder then
         content.PPBorder:Hide()
@@ -575,20 +608,29 @@ end
 
 local function configureBorder(holder, frame, look, effect)
     local content = holder.Content
-    local rect = conditions:BorderRect(effect, frame.iconRect, frame.barRect)
-    if rect then
-        placeRect(content, frame, rect)
-    end
     local color = effect.color
     if styles:IsStyle(look.style) then
         local _, borderArt, margins = styles:GetArt(look.style)
-        content.BorderArt = content.BorderArt or content:CreateTexture(nil, 'OVERLAY')
-        content.BorderArt:SetAllPoints()
-        content.BorderArt:SetTexture(borderArt)
-        styles:ApplySlices(content.BorderArt, margins)
-        content.BorderArt:SetVertexColor(color.r, color.g, color.b, color.a)
-        content.BorderArt:Show()
+        local rects = conditions:StyleBorderRects(effect, frame.iconRect, frame.barRect, frame.split)
+        content.BorderArt = content.BorderArt or {}
+        for index = 1, math.max(1, #rects) do
+            local art = content.BorderArt[index] or content:CreateTexture(nil, 'OVERLAY')
+            content.BorderArt[index] = art
+            if rects[index] then
+                placeRect(art, frame, rects[index])
+            else
+                art:SetAllPoints()
+            end
+            art:SetTexture(borderArt)
+            styles:ApplySlices(art, margins)
+            art:SetVertexColor(color.r, color.g, color.b, color.a)
+            art:Show()
+        end
         return
+    end
+    local rect = conditions:BorderRect(effect, frame.iconRect, frame.barRect)
+    if rect then
+        placeRect(content, frame, rect)
     end
     content.PPBorder = content.PPBorder or EXUI:AddPixelPerfectBorder(content, effect.size, {
         register = false,

@@ -43,8 +43,12 @@ test('a border goes around the chosen part of a bar', function()
     for _, style in ipairs({ styles.NONE, 'round-6' }) do
         local frame = BarItem({ 'bar', 'icon', 'item' }, { style = style })
         assertEquals(3, #frame.plan.overlays)
-        assertRect(frame.barRect, frame, frame.RuleOverlays[1].Content)
-        assertRect(frame.iconRect, frame, frame.RuleOverlays[2].Content)
+        local function Drawn(index)
+            local content = frame.RuleOverlays[index].Content
+            return style == styles.NONE and content or content.BorderArt[1]
+        end
+        assertRect(frame.barRect, frame, Drawn(1))
+        assertRect(frame.iconRect, frame, Drawn(2))
         assertRect({ x = 0, y = 0, w = frame:GetWidth(), h = frame:GetHeight() }, frame, frame.RuleOverlays[3].Content)
     end
 end)
@@ -87,5 +91,28 @@ test('a border rule only offers a size without a Style', function()
         BarItem({ 'bar' }, { style = style })
         local itemID = next(data:GetNodes())
         assertEquals(offered, HasSize(conditionOptions:GetFields(itemID)))
+    end
+end)
+
+test('with a Style the icon and the bar are separate shapes', function()
+    local frame = BarItem({ 'item' }, { style = 'round-6', gap = 4 })
+    assertTrue(frame.split)
+    assertTrue(frame.barRect.x - frame.iconRect.x - frame.iconRect.w > 3)
+    assertRect(frame.barRect, frame, frame.Shape.Mask)
+    assertRect(frame.barRect, frame, frame.Shape.Border)
+    assertRect(frame.iconRect, frame, frame.IconShape.Border)
+    assertTrue(frame.IconShape.Border:IsShown())
+    local art = frame.RuleOverlays[1].Content.BorderArt
+    assertRect(frame.barRect, frame, art[1])
+    assertRect(frame.iconRect, frame, art[2])
+end)
+
+test('an icon inside the bar shares its shape', function()
+    for _, look in ipairs({ { style = 'round-6', iconInside = true }, { style = 'round-6', iconPosition = 'none' },
+        { style = styles.NONE } }) do
+        local frame = BarItem({ 'item' }, look)
+        assertFalse(frame.split)
+        assertFalse(frame.IconShape.Border:IsShown())
+        assertRect({ x = 0, y = 0, w = frame:GetWidth(), h = frame:GetHeight() }, frame, frame.Shape.Mask)
     end
 end)

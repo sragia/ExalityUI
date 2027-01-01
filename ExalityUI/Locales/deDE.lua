@@ -868,6 +868,8 @@ EXUI:RegisterLocale('deDE', {
     ['Desaturate Icon'] = 'Symbol entsättigen',
     ['Icon Color'] = 'Symbolfarbe',
     ['Bar Background'] = 'Leistenhintergrund',
+    ['Inside Bar'] = 'In der Leiste',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Setzt das Symbol in die Form der Leiste. Ausgeschaltet erhalten Symbol und Leiste jeweils den Stil und seinen Rahmen.',
     ['Bar Color'] = 'Leistenfarbe',
     ['Text Color'] = 'Textfarbe',
     ['Aura Time Text Color'] = 'Textfarbe der Auradauer',

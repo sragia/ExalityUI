@@ -868,6 +868,8 @@ EXUI:RegisterLocale('koKR', {
     ['Desaturate Icon'] = '아이콘 흑백 처리',
     ['Icon Color'] = '아이콘 색상',
     ['Bar Background'] = '바 배경',
+    ['Inside Bar'] = '바 안쪽',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = '아이콘을 바 모양 안에 넣습니다. 끄면 아이콘과 바에 각각 스타일과 테두리가 적용됩니다.',
     ['Bar Color'] = '바 색상',
     ['Text Color'] = '텍스트 색상',
     ['Aura Time Text Color'] = '효과 시간 텍스트 색상',

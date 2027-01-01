@@ -868,6 +868,8 @@ EXUI:RegisterLocale('ruRU', {
     ['Desaturate Icon'] = 'Обесцветить значок',
     ['Icon Color'] = 'Цвет значка',
     ['Bar Background'] = 'Фон полосы',
+    ['Inside Bar'] = 'Внутри полосы',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Помещает значок внутрь формы полосы. Если выключено, значок и полоса получают стиль и его границу по отдельности.',
     ['Bar Color'] = 'Цвет полосы',
     ['Text Color'] = 'Цвет текста',
     ['Aura Time Text Color'] = 'Цвет текста времени ауры',

@@ -24,6 +24,7 @@ EXUI.GetChangelog = function()
                         { 'New',      "Pick spells and auras straight from Blizzard's Cooldown Manager list with search, or type any spell ID or name" },
                         { 'New',      'Link buffs or debuffs to a cooldown to show their icon, swipe and texts while active' },
                         { 'New',      'Conditions tab with "When ... then ..." rules for glow, border, alpha, desaturate, colors and texts, as far as Blizzard allows' },
+                        { 'Improved', 'Bars with a Style and an icon show both as separate shapes, each with its own border and the Gap between them. Inside Bar puts the icon back into the bar' },
                         { 'New',      'Bar Background condition effect changes the background color of bars' },
                         { 'New',      'Border effect on bars can go around the icon and bar together, only the bar or only the icon' },
                         { 'New',      'Copy Conditions between items via right-click Copy / Paste or Copy Conditions on the Conditions tab' },

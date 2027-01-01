@@ -835,6 +835,7 @@ Info Bars
 Info Texts
 Info texts are data brokers
 Initiative
+Inside Bar
 Inside: %s
 Instance
 Interaction
@@ -1224,6 +1225,7 @@ Pull Timer
 Pulse
 Pulse Interval
 Put back where it was
+Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.
 Put your images in `World of Warcraft\\_retail_\\Interface\\Styles\\`.
 Puts the marked settings on this page back to their default. You see the list first.
 Quest

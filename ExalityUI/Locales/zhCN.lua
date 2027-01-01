@@ -868,6 +868,8 @@ EXUI:RegisterLocale('zhCN', {
     ['Desaturate Icon'] = '图标去色',
     ['Icon Color'] = '图标颜色',
     ['Bar Background'] = '条背景',
+    ['Inside Bar'] = '条内',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = '将图标放在条的形状内。关闭后，图标和条各自使用样式及其边框。',
     ['Bar Color'] = '状态条颜色',
     ['Text Color'] = '文字颜色',
     ['Aura Time Text Color'] = '光环时间文字颜色',

@@ -868,6 +868,8 @@ EXUI:RegisterLocale('ptBR', {
     ['Desaturate Icon'] = 'Dessaturar ícone',
     ['Icon Color'] = 'Cor do ícone',
     ['Bar Background'] = 'Fundo da barra',
+    ['Inside Bar'] = 'Dentro da barra',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Coloca o ícone dentro da forma da barra. Desativado, o ícone e a barra recebem cada um o estilo e sua borda.',
     ['Bar Color'] = 'Cor da barra',
     ['Text Color'] = 'Cor do texto',
     ['Aura Time Text Color'] = 'Cor do texto de tempo da aura',

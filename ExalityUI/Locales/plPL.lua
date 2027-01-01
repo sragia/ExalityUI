@@ -568,6 +568,8 @@ EXUI:RegisterLocale('plPL', {
     ['Bar Border'] = 'Ramka paska',
     ['Bar Border Thickness'] = 'Grubość ramki paska',
     ['Bar Background'] = 'Tło paska',
+    ['Inside Bar'] = 'Wewnątrz paska',
+    ['Put the icon inside the shape of the bar. Turned off, the icon and the bar each get the Style and its border.'] = 'Umieszcza ikonę w kształcie paska. Po wyłączeniu ikona i pasek otrzymują osobno styl i jego obramowanie.',
     ['Bar Color'] = 'Kolor paska',
     ['Bar Height'] = 'Wysokość paska',
     ['Bar Icon'] = 'Ikona paska',
