@@ -150,14 +150,26 @@ local function readUses(spellID)
     return C_StringUtil.TruncateWhenZero(uses)
 end
 
-function sources:HasCharges(source)
+-- Charges and cooldowns of a replaced spell (Crusader Strike as Blessed Hammer) are its own, not the replacement's.
+local function currentSpell(source)
     local spellID = source.type == 'spell' and tonumber(source.spellID)
+    return spellID and C_Spell.GetOverrideSpell(spellID) or nil
+end
+
+---The text for a spell with more than one charge. hasCharges is separate because the text can be secret.
+---@return boolean hasCharges, string? text
+function sources:GetChargeText(source)
+    local spellID = currentSpell(source)
     local charges = spellID and C_Spell.GetSpellCharges(spellID)
-    return charges and charges.maxCharges > 1 or false
+    if not charges or charges.maxCharges <= 1 then
+        return false
+    end
+    return true, C_Spell.GetSpellDisplayCount(spellID)
 end
 
 -- isActive / isOnGCD / maxCharges are NeverSecret; counts and timings only go to widgets.
-local function readSpell(state, spellID, source, trustGCD)
+local function readSpell(state, source, trustGCD)
+    local spellID = currentSpell(source)
     local cooldown = C_Spell.GetSpellCooldown(spellID)
     -- isOnGCD is only reliable while handling SPELL_UPDATE_COOLDOWN; other reads keep the last one.
     if trustGCD or state.isOnGCD == nil then
@@ -237,7 +249,7 @@ function sources:CooldownRunning(source)
     end
     local start, duration
     if source.type == 'spell' then
-        local cooldown = C_Spell.GetSpellCooldown(id)
+        local cooldown = C_Spell.GetSpellCooldown(currentSpell(source))
         return cooldown ~= nil and cooldown.isActive
     elseif source.type == 'item' then
         start, duration = C_Item.GetItemCooldown(id)
@@ -259,7 +271,7 @@ function sources:Read(state, source, trustGCD)
         return state
     end
     if source.type == 'spell' then
-        readSpell(state, id, source, trustGCD)
+        readSpell(state, source, trustGCD)
     elseif source.type == 'item' then
         readItem(state, id)
     else

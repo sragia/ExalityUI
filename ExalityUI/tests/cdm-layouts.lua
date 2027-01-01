@@ -567,6 +567,31 @@ test('the options preview shows real charges for spells that have them', functio
     assertEquals('1', afterCasts)
 end)
 
+test('a replaced spell shows the charges of its replacement', function()
+    Reset()
+    local itemID, node = data:Create('item')
+    node.source.type = 'spell'
+    node.source.spellID = 853
+    cdm:Rebuild()
+    local frame = cdm:GetFrame(itemID)
+    local override, displayCount, charges = C_Spell.GetOverrideSpell, C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges
+    local current = 3
+    C_Spell.GetOverrideSpell = function(spellID) return spellID == 853 and 642 or spellID end
+    C_Spell.GetSpellDisplayCount = function(spellID) return spellID == 642 and tostring(current) or '2' end
+    C_Spell.GetSpellCharges = function(spellID)
+        local maxCharges = spellID == 642 and 3 or 2
+        return { currentCharges = maxCharges, maxCharges = maxCharges, isActive = false }
+    end
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    local full = frame.state.count
+    current = 2
+    cdm:OnItemEvent(frame, 'SPELL_UPDATE_CHARGES')
+    local afterCast = frame.state.count
+    C_Spell.GetOverrideSpell, C_Spell.GetSpellDisplayCount, C_Spell.GetSpellCharges = override, displayCount, charges
+    assertEquals('3', full)
+    assertEquals('2', afterCast)
+end)
+
 local function LinkedColorItem()
     local defaults = EXUI:GetModule('cdm-defaults')
     local itemID, node = data:Create('item')
