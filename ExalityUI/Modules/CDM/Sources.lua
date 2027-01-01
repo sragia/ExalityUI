@@ -252,17 +252,17 @@ end
 -- touches every spell. An override can be gone before its event, so the spell last read counts too.
 function sources:CooldownEventMatters(state, source, spellID, baseSpellID, startRecoveryCategory)
     local own = tonumber(source.spellID)
-    return spellID == nil
+    return own ~= nil and (spellID == nil
         or startRecoveryCategory == Constants.SpellCooldownConsts.GLOBAL_RECOVERY_CATEGORY
         or spellID == own
         or baseSpellID == own
         or spellID == state.readSpellID
-        or currentSpell(source) ~= state.readSpellID
+        or currentSpell(source) ~= state.readSpellID)
 end
 
 function sources:UsableChanged(state, source)
     local spellID = currentSpell(source)
-    return spellID ~= state.readSpellID or C_Spell.IsSpellUsable(spellID) ~= state.usable
+    return spellID ~= nil and (spellID ~= state.readSpellID or C_Spell.IsSpellUsable(spellID) ~= state.usable)
 end
 
 -- No event is sent when a cooldown ends, so running rule tickers poll this. Spells count the GCD here.

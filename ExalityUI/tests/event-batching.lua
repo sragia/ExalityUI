@@ -10,10 +10,10 @@ local LAB = LibStub('LibActionButton-1.0')
 
 local EVENT = 'ACTIONBAR_UPDATE_COOLDOWN'
 
-local function SpellItem()
+local function SpellItem(spellID)
     local id, node = data:Create('item')
     node.source.type = 'spell'
-    node.source.spellID = 853
+    node.source.spellID = spellID or 853
     cdm:Rebuild()
     Mecha.AdvanceTime(0.1)
     return cdm:GetFrame(id), id
@@ -133,6 +133,21 @@ test('usable events only refresh an item when its usability changed', function()
     assertFalse(same)
     assertTrue(changed)
     assertFalse(state)
+end)
+
+test('an item without a spell ignores cooldown and usable events', function()
+    local frame = SpellItem('')
+    local original, asked = C_Spell.IsSpellUsable, false
+    C_Spell.IsSpellUsable = function()
+        asked = true
+        return true, false
+    end
+    local cooldown = Refreshes(frame, 'SPELL_UPDATE_COOLDOWN', 111)
+    local usable = Refreshes(frame, 'SPELL_UPDATE_USABLE')
+    C_Spell.IsSpellUsable = original
+    assertFalse(cooldown)
+    assertFalse(usable)
+    assertFalse(asked)
 end)
 
 local function FindListener()
