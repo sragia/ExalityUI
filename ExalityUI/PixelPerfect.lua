@@ -254,20 +254,23 @@ function EXUI:RegisterSnapFrame(frame)
     table.insert(pixelPerfect.snapFrames, frame)
 end
 
+local function canSnap(frame)
+    if isBlockedInCombat(frame) then
+        return false
+    end
+    local editorModule = EXUI:GetModule('editor')
+    return not (editorModule and editorModule.enabled and frame.editor)
+end
+
 ---Align a frame's screen rect to the physical pixel grid.
 ---@param frame Frame
 function EXUI:SnapFrameToPixels(frame)
     markSnapRoot(frame)
-    if isBlockedInCombat(frame) then
+    if not canSnap(frame) then
         return
     end
 
-    local editorModule = EXUI:GetModule('editor')
-    if editorModule and editorModule.enabled and frame.editor then
-        return
-    end
-
-    local point, relativeTo, relativePoint = frame:GetPoint(1)
+    local point, relativeTo, relativePoint, xOfs, yOfs = frame:GetPoint(1)
     if not point then
         return
     end
@@ -310,6 +313,36 @@ function EXUI:SnapFrameToPixels(frame)
 
     frame:ClearAllPoints()
     frame:SetPoint(point, relativeTo, relativePoint, newXOfs, newYOfs)
+
+    local snap = frame.__exuiSnap or {}
+    frame.__exuiSnap = snap
+    snap.point, snap.relativeTo, snap.relativePoint = point, relativeTo, relativePoint
+    snap.fromX, snap.fromY, snap.x, snap.y = xOfs, yOfs, newXOfs, newYOfs
+    snap.fromWidth, snap.fromHeight, snap.width, snap.height = width, height, newWidth, newHeight
+end
+
+local function isSame(a, b)
+    return math.abs(a - b) < 0.001
+end
+
+---Snap again after the size or UI scale changed. Starts from the position before the last snap, since rounding
+---an already rounded one can move the frame by a pixel.
+---@param frame Frame
+function EXUI:ResnapFrameToPixels(frame)
+    if not canSnap(frame) then
+        return
+    end
+    local snap = frame.__exuiSnap
+    local point, relativeTo, relativePoint, xOfs, yOfs = frame:GetPoint(1)
+    if snap and point == snap.point and (relativeTo or UIParent) == snap.relativeTo
+        and relativePoint == snap.relativePoint and isSame(xOfs, snap.x) and isSame(yOfs, snap.y) then
+        if isSame(frame:GetWidth(), snap.width) and isSame(frame:GetHeight(), snap.height) then
+            frame:SetSize(snap.fromWidth, snap.fromHeight)
+        end
+        frame:ClearAllPoints()
+        frame:SetPoint(point, relativeTo, relativePoint, snap.fromX, snap.fromY)
+    end
+    self:SnapFrameToPixels(frame)
 end
 
 function EXUI:SetSize(frame, width, height)
@@ -501,7 +534,7 @@ pixelPerfect.Refresh = function(self)
         local border = self.borders[i]
         if border.anchor and border.anchor:IsShown() then
             if not snapped[border.anchor] and border.anchor:GetNumPoints() == 1 then
-                EXUI:SnapFrameToPixels(border.anchor)
+                EXUI:ResnapFrameToPixels(border.anchor)
                 snapped[border.anchor] = true
             end
             border:SetBorderThickness(border.thicknessPixels)
@@ -516,7 +549,7 @@ pixelPerfect.Refresh = function(self)
     for i = #self.snapFrames, 1, -1 do
         local frame = self.snapFrames[i]
         if frame and frame.IsShown and frame:IsShown() then
-            EXUI:SnapFrameToPixels(frame)
+            EXUI:ResnapFrameToPixels(frame)
             EXUI:EnableNativeRounding(frame, true)
             refreshUnitFrameBorder(frame)
             if frame.ApplyContentInsets then

@@ -578,6 +578,7 @@ function cdm:GetChildren(id)
 end
 
 function cdm:ApplyPosition(frame, node)
+    frame.placedWidth, frame.placedHeight = nil, nil
     local strata, level = node.frameStrata, node.frameLevel
     local parent = data:GetParent(node)
     if self:IsPositionedByParent(node) then
@@ -600,6 +601,24 @@ function cdm:ApplyPosition(frame, node)
     frame:SetPoint(pos.anchorPoint, UIParent, pos.relativePoint, pos.XOff, pos.YOff)
     EXUI:SnapFrameToPixels(frame)
     self:SetEditable(frame, node, true)
+end
+
+-- Frames with a position of their own fit the pixel grid only for the size they have, so a new size snaps them again.
+function cdm:SetFrameSize(frame, node, width, height)
+    if self:IsPositionedByParent(node) or (node.kind == 'group' and layout:IsFree(node)) then
+        frame:SetSize(width, height)
+        return
+    end
+    if frame.placedWidth == width and frame.placedHeight == height then
+        return
+    end
+    frame:SetSize(width, height)
+    EXUI:ResnapFrameToPixels(frame)
+    if editor:IsEditorEnabled() then
+        frame.placedWidth, frame.placedHeight = nil, nil
+    else
+        frame.placedWidth, frame.placedHeight = width, height
+    end
 end
 
 function cdm:SetEditable(frame, node, editable)
@@ -647,6 +666,12 @@ function cdm:SetPreviewAll(enabled)
     self.previewAll = enabled
     -- Rules skip fading and the bridge while previewing, so items re-resolve.
     self:RefreshItems()
+    if not enabled then
+        -- Nothing snaps before Edit Mode is fully closed
+        C_Timer.After(0, function()
+            self:LayoutAll()
+        end)
+    end
 end
 
 function cdm:ApplyGroup(frame, node)
@@ -679,6 +704,7 @@ function cdm:ApplyItem(frame, node)
         look = data:ResolveIcon(node)
         element:ApplyIcon(frame, look)
     end
+    self:SetFrameSize(frame, node, frame:GetSize())
     local texts = data:ResolveTexts(node)
     local plan = conditions:Compile(node)
     element:ApplyTexts(frame, texts, node.source.type == 'aura' and node.visibility.auraState or nil, plan)
@@ -724,7 +750,7 @@ function cdm:SyncSlot(frame, skipLayout)
     local oldWidth, oldHeight = frame:GetSize()
     local resized = math.abs(oldWidth - width) > 0.01 or math.abs(oldHeight - height) > 0.01
     if resized then
-        frame:SetSize(width, height)
+        self:SetFrameSize(frame, node, width, height)
     end
     local present = frame.present
     self:UpdateFrameVisibility(frame, true)
@@ -1188,9 +1214,9 @@ function cdm:BuildAuraRow(frame, node)
     return flow
 end
 
-function cdm:LayoutAuraRow(frame)
+function cdm:LayoutAuraRow(frame, node)
     local flow = frame.flow
-    frame:SetSize(flow.width, flow.height)
+    self:SetFrameSize(frame, node, flow.width, flow.height)
     auras:SyncFlow(frame, flow)
 end
 
@@ -1222,7 +1248,7 @@ function cdm:LayoutGroup(id, skipParents)
     end
     local unchanged = false
     if flowActive then
-        self:LayoutAuraRow(frame)
+        self:LayoutAuraRow(frame, node)
     elseif not layout:IsFree(node) then
         local collapse = node.layout.collapse
         -- Inside another group, collapsing only moves items within this group; it keeps its full size so the
@@ -1257,7 +1283,7 @@ function cdm:LayoutGroup(id, skipParents)
         else
             width, height = layout:Arrange(frame, cells, settings)
         end
-        frame:SetSize(width, height)
+        self:SetFrameSize(frame, node, width, height)
     end
     if not skipParents and not unchanged and self:IsPositionedByParent(node) then
         self:LayoutGroup(data:GetParentID(node))

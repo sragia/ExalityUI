@@ -49,6 +49,7 @@ EXUI.GetChangelog = function()
                         { 'Fixed',    'Use counts of spells, such as the orbs on Expel Harm, not showing' },
                         { 'Fixed',    'Charges and cooldown of spells that replace another one, such as Blessed Hammer, showing those of the replaced spell' },
                         { 'Fixed',    'Charges of a spell always showing 2 while its item is selected in the options' },
+                        { 'Fixed',    'Groups and single items sitting a pixel off their position after a reload until the options were opened' },
                         { 'Fixed',    "Icon Color rules on a linked buff or debuff not working when Blizzard's Cooldown Manager does not track it" },
                     },
                 },
