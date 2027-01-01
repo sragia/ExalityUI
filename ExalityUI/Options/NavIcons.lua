@@ -52,7 +52,7 @@ end
 local icons = {
     ['General'] = SpriteIcon(0),
     ['Styles'] = NameIcon(7),
-    ['Unit Frames'] = NameIcon(0),
+    ['Unit Frames'] = SpriteIcon(1),
     ['Nameplates'] = SpriteIcon(2),
     ['Action Bars'] = SpriteIcon(3),
     ['Resource Displays'] = NameIcon(1),
