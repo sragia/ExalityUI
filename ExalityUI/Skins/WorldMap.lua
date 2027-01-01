@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUISkins
 local skins = EXUI:GetModule('skins')
 
@@ -32,14 +35,9 @@ local function SkinMaxMinButton(button, mode)
     StripButtonTextures(button)
     local th = GetTheme()
 
-    local iconPath = mode == 'maximize'
-        and EXUI.const.textures.frame.icons.fullscreen
-        or EXUI.const.textures.frame.icons.minimize
-
     local icon = button:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(iconPath)
+    icons:Set(icon, mode == 'maximize' and 'fullscreen' or 'minimize', MAX_MIN_ICON_SIZE)
     icon:SetPoint('CENTER')
-    icon:SetSize(MAX_MIN_ICON_SIZE, MAX_MIN_ICON_SIZE)
     icon:SetVertexColor(unpack(th.textMuted))
 
     local setGlyphColor = function(color)
@@ -261,14 +259,6 @@ end
 local SIDE_PANEL_TOGGLE_SIZE = 32
 local SIDE_PANEL_ICON_SIZE = 18
 
-local function GetSidePanelChevronTexture(direction)
-    local icons = EXUI.const.textures.frame.icons
-    if (direction == 'left') then
-        return icons.chevronLeft
-    end
-    return icons.chevronRight
-end
-
 local function EnsureSidePanelToggleBackground(button)
     if (not button.exuiBg) then
         local bg = button:CreateTexture(nil, 'BACKGROUND')
@@ -305,8 +295,7 @@ local function SkinSidePanelToggleButton(button, direction)
     skins:AddBorder(button, { skipRefreshHooks = true })
 
     local icon = button:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(GetSidePanelChevronTexture(direction))
-    icon:SetSize(SIDE_PANEL_ICON_SIZE, SIDE_PANEL_ICON_SIZE)
+    icons:Set(icon, direction == 'left' and 'chevronLeft' or 'chevronRight', SIDE_PANEL_ICON_SIZE)
     icon:SetPoint('CENTER')
     icon:SetVertexColor(unpack(th.textMuted))
     button.exuiIcon = icon

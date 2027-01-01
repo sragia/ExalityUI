@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -417,11 +420,7 @@ picker.GetFields = function(self, config)
             type = 'button',
             name = config.name .. 'Info',
             advanced = true,
-            icon = {
-                file = EXUI.const.textures.frame.icons.info,
-                width = 16,
-                height = 16,
-            },
+            icon = icons:Get('info', 16),
             onClick = function()
                 EXUI:GetModule('uf-options-tags-info'):Show()
             end,

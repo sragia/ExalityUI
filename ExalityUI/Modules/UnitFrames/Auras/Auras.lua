@@ -674,7 +674,6 @@ end
 function ufAuras:GetSplitViewItems(contextUnit)
     contextUnit = contextUnit or self.contextUnit
     local preview = EXUI:GetModule('uf-auras-preview')
-    local icons = EXUI.const.textures.frame.icons
     local items = {}
     local seen = {}
 
@@ -715,8 +714,6 @@ function ufAuras:GetSplitViewItems(contextUnit)
                     parentID = parentID,
                     preview = {
                         enabled = preview:IsToggled(node.id),
-                        iconOn = icons.eye,
-                        iconOff = icons.eyeOff,
                         onToggle = function(itemID, enabled)
                             preview:SetToggled(itemID, enabled)
                         end,

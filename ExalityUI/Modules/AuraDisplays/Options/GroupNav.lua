@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
@@ -9,19 +12,6 @@ local auraDisplays = EXUI:GetModule('aura-displays')
 
 ---@class EXUIAuraDisplaysGroupNav
 local groupNav = EXUI:GetModule('aura-displays-group-nav')
-
-local ICONS = nil
-local function getIcons()
-    if not ICONS then
-        local icons = EXUI.const.textures.frame.icons
-        ICONS = {
-            plus = icons.plus,
-            duplicate = icons.duplicate,
-            delete = icons.delete,
-        }
-    end
-    return ICONS
-end
 
 function groupNav:GetGroupLabel(display, index)
     return 'Group ' .. tostring(index)
@@ -54,7 +44,6 @@ function groupNav:GetFields(displayID)
         return {}
     end
 
-    local icons = getIcons()
     local theme = EXUI.const.theme
 
     return {
@@ -83,7 +72,7 @@ function groupNav:GetFields(displayID)
             square = true,
             align = 'BOTTOM',
             tooltip = { text = 'Add Group' },
-            icon = { file = icons.plus, width = 16, height = 16 },
+            icon = icons:Get('plus', 16),
             onClick = function()
                 local groupID = auraDisplays:AddGroup(displayID)
                 auraDisplays.currGroupID = groupID
@@ -98,7 +87,7 @@ function groupNav:GetFields(displayID)
             square = true,
             align = 'BOTTOM',
             tooltip = { text = 'Remove Group' },
-            icon = { file = icons.delete, width = 16, height = 16 },
+            icon = icons:Get('delete', 16),
             color = theme.danger,
             hoverColor = theme.dangerHover,
             onClick = function()
@@ -118,7 +107,7 @@ function groupNav:GetFields(displayID)
             square = true,
             align = 'BOTTOM',
             tooltip = { text = 'Duplicate Group' },
-            icon = { file = icons.duplicate, width = 16, height = 16 },
+            icon = icons:Get('duplicate', 16),
             color = { 2 / 255, 145 / 255, 227 / 255, 1 },
             hoverColor = { 32 / 255, 165 / 255, 240 / 255, 1 },
             onClick = function()

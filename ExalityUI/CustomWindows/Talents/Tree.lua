@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -39,7 +42,6 @@ local TEX = {
     multiRight = [[Interface/Addons/ExalityUI/Assets/Images/Talents/multi-right.png]],
     mask = [[Interface/Addons/ExalityUI/Assets/Images/Talents/talent-mask.png]],
     hover = [[Interface/Addons/ExalityUI/Assets/Images/Talents/hover-glow.png]],
-    search = [[Interface/Addons/ExalityUI/Assets/Images/Talents/search-icon.png]],
 }
 
 ---@class EXUITalentsTree
@@ -551,9 +553,8 @@ local function CreateTalentButton(parent)
     button.Highlight = highlight
 
     local searchIcon = button:CreateTexture(nil, 'OVERLAY', nil, 4)
-    searchIcon:SetTexture(TEX.search)
-    searchIcon:SetSize(18, 18)
-    searchIcon:SetPoint('TOPRIGHT', 4, 4)
+    local insetX, insetY = icons:Set(searchIcon, 'search', 18)
+    searchIcon:SetPoint('TOPRIGHT', 4 + insetX, 4 + insetY)
     searchIcon:Hide()
     button.SearchIcon = searchIcon
 

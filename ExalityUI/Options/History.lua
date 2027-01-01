@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -787,12 +790,11 @@ end
 
 local MARK_SIZE = 11
 local MARK_GAP = 9
-local ASSETS = [[Interface/Addons/ExalityUI/Options/Assets/]]
 
 local MARKS = {
     {
         key = 'exuiMark',
-        icon = ASSETS .. 'icon-reset.png',
+        icon = 'reset',
         color = EXFrames.Theme.accentLight,
         isShown = isChanged,
         getText = function(entry)
@@ -806,7 +808,7 @@ local MARKS = {
     },
     {
         key = 'exuiOwnMark',
-        icon = ASSETS .. 'icon-character.png',
+        icon = 'character',
         color = { 0.45, 0.78, 1, 1 },
         isShown = isOwn,
         getText = function(entry)
@@ -848,8 +850,8 @@ local function createMark(field, mark)
     button:SetSize(MARK_SIZE, MARK_SIZE)
     button:SetHitRectInsets(-4, -4, -4, -4)
     local icon = button:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(mark.icon)
-    icon:SetAllPoints()
+    icons:Set(icon, mark.icon, MARK_SIZE)
+    icon:SetPoint('CENTER')
     icon:SetVertexColor(unpack(mark.color))
     button.tooltip = EXFrames:GetFrame('tooltip'):Get({ text = '' }, button)
     button:SetScript('OnEnter', function(self)

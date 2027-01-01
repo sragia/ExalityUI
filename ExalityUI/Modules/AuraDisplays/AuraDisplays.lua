@@ -681,7 +681,6 @@ function auraDisplays:ListGroupContextMenu()
 end
 
 function auraDisplays:GetSplitViewItems()
-    local icons = EXUI.const.textures.frame.icons
     local items = {}
     local seen = {}
 
@@ -723,8 +722,6 @@ function auraDisplays:GetSplitViewItems()
                     parentID = parentID,
                     preview = {
                         enabled = preview:IsToggled(node.id),
-                        iconOn = icons.eye,
-                        iconOff = icons.eyeOff,
                         onToggle = function(itemID, enabled)
                             preview:SetToggled(itemID, enabled, true)
                         end,

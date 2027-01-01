@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -594,8 +597,7 @@ local function CreateCloseButton(panel)
     bg:SetAllPoints()
 
     local icon = close:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(EXUI.const.textures.frame.closeIcon)
-    icon:SetSize(12, 12)
+    icons:Set(icon, 'close', 12)
     icon:SetPoint('CENTER')
 
     close:SetScript('OnEnter', function() bg:SetVertexColor(unpack(theme.dangerHover)) end)

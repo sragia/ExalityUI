@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -128,7 +131,7 @@ local function FormatMoney(copper)
     )
 end
 
-local function CreateHeaderButton(parent, label, iconTexture, template)
+local function CreateHeaderButton(parent, label, iconName, template)
     local button = CreateFrame('Button', nil, parent, template)
     local muted = EXUI.const.theme.textMuted
 
@@ -141,10 +144,8 @@ local function CreateHeaderButton(parent, label, iconTexture, template)
 
     local icon = button:CreateTexture(nil, 'ARTWORK')
     button.Icon = icon
-    if iconTexture then
-        icon:SetTexture(iconTexture)
-        icon:SetPoint('LEFT', text, 'RIGHT', 4, 0)
-        icon:SetSize(18, 18)
+    button.iconName = iconName
+    if iconName then
         icon:SetVertexColor(unpack(muted))
     else
         icon:Hide()
@@ -180,7 +181,8 @@ local function SizeHeaderButton(button, bagSize)
     local textWidth = button.Label:GetStringWidth()
     if button.Icon:IsShown() then
         local iconSize = math.max(12, bagSize - 8)
-        button.Icon:SetSize(iconSize, iconSize)
+        local inset = icons:Set(button.Icon, button.iconName, iconSize)
+        button.Icon:SetPoint('LEFT', button.Label, 'RIGHT', 4 - inset, 0)
         button:SetSize(iconSize + 4 + textWidth, bagSize)
     else
         button:SetSize(textWidth, bagSize)
@@ -321,7 +323,7 @@ bankWindow.CreateHeaderBar = function(self, parent)
     bar:SetPoint('TOPLEFT', PAD, 0)
     bar:SetPoint('BOTTOMRIGHT', -PAD, 0)
 
-    local sortBtn = CreateHeaderButton(bar, 'Sort', EXUI.const.textures.bags.sort)
+    local sortBtn = CreateHeaderButton(bar, 'Sort', 'sort')
     self.sortButton = sortBtn
     sortBtn:SetScript('OnClick', function()
         if C_Container.SortBank then
@@ -329,7 +331,7 @@ bankWindow.CreateHeaderBar = function(self, parent)
         end
     end)
 
-    local depositBtn = CreateHeaderButton(bar, 'Deposit', EXUI.const.textures.bags.deposit)
+    local depositBtn = CreateHeaderButton(bar, 'Deposit', 'deposit')
     self.depositButton = depositBtn
     depositBtn:SetScript('OnClick', function()
         local bankType = GetBankType()
@@ -350,7 +352,7 @@ bankWindow.CreateHeaderBar = function(self, parent)
     end)
 
     -- Blizzard's template shows the purchase popup from secure code, so PurchaseBankTab isn't blocked
-    local buyBtn = CreateHeaderButton(bar, 'Buy Tab', EXUI.const.textures.bags.buyTab,
+    local buyBtn = CreateHeaderButton(bar, 'Buy Tab', 'coins',
         'BankPanelPurchaseButtonScriptTemplate')
     self.buyTabButton = buyBtn
 

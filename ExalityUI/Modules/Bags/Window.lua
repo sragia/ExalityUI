@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -202,9 +205,6 @@ window.CreateBagBar = function(self, parent)
 
     local icon = sortBtn:CreateTexture(nil, 'ARTWORK')
     sortBtn.Icon = icon
-    icon:SetTexture(EXUI.const.textures.bags.sort)
-    icon:SetPoint('LEFT', label, 'RIGHT', 4, 0)
-    icon:SetSize(18, 18)
     icon:SetVertexColor(unpack(muted))
 
     sortBtn:SetScript('OnClick', function()
@@ -243,7 +243,8 @@ window.LayoutBagBar = function(self, bagSize, spacing)
     local closeIconSize = math.max(14, bagSize - 4)
     self.closeButton.Icon:SetSize(closeIconSize, closeIconSize)
 
-    self.sortButton.Icon:SetSize(iconSize, iconSize)
+    local inset = icons:Set(self.sortButton.Icon, 'sort', iconSize)
+    self.sortButton.Icon:SetPoint('LEFT', self.sortButton.Label, 'RIGHT', 4 - inset, 0)
     local textWidth = self.sortButton.Label:GetStringWidth()
     self.sortButton:SetSize(iconSize + 4 + textWidth, bagSize)
 

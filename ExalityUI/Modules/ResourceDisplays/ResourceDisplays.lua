@@ -2,6 +2,9 @@
 
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 
 
 ---@class EXUIOptionsController
@@ -294,8 +297,6 @@ core.GetSplitViewItems = function(self)
 
     local items = {}
 
-    local icons = EXUI.const.textures.frame.icons
-
 
 
     for displayID, display in EXUI.utils.spairs(displayDB, function(t, a, b)
@@ -325,10 +326,6 @@ core.GetSplitViewItems = function(self)
                 preview = {
 
                     enabled = preview:IsToggled(displayID),
-
-                    iconOn = icons.eye,
-
-                    iconOff = icons.eyeOff,
 
                     onToggle = function(itemID, enabled)
 
@@ -1784,11 +1781,9 @@ core.EnsurePreviewButton = function(self, parent)
 
         local previewIcon = previewButton:CreateTexture(nil, 'BACKGROUND')
 
-        previewIcon:SetTexture(EXUI.const.textures.frame.previewIcon)
+        local previewInset = icons:Set(previewIcon, 'preview', 40 * 15 / 24, 15)
 
-        previewIcon:SetSize(40 * 15 / 24, 15)
-
-        previewIcon:SetPoint('RIGHT')
+        previewIcon:SetPoint('RIGHT', previewInset, 0)
 
 
 
@@ -1800,7 +1795,7 @@ core.EnsurePreviewButton = function(self, parent)
 
         previewText:SetWidth(0)
 
-        previewText:SetPoint('RIGHT', previewIcon, 'LEFT', -5, 0)
+        previewText:SetPoint('RIGHT', previewIcon, 'LEFT', -5 + previewInset, 0)
 
         previewText:SetJustifyH('RIGHT')
 

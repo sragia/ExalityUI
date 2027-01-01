@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -156,7 +159,6 @@ end
 
 local function createPanel()
     local theme = EXUI.const.theme
-    local icons = EXUI.const.textures.frame.icons
     local panel = CreateFrame('Frame', 'ExalityUIEditorPanel', UIParent, 'BackdropTemplate')
     panel:SetFrameStrata('FULLSCREEN_DIALOG')
     panel:SetFrameLevel(5000)
@@ -182,17 +184,17 @@ local function createPanel()
         editor:SetActiveFrame(nil)
     end, {
         iconOnly = true,
-        icon = { texture = EXUI.const.textures.frame.closeIcon, width = 10, height = 10 },
+        icon = icons:Get('close', 10),
     })
     panel.close:SetSize(20, 20)
     panel.close:SetPoint('TOPRIGHT', -PADDING + 5, -PADDING + 3)
 
     panel.previous = createButton(panel, nil, function()
         editor:CycleOverlap(-1)
-    end, { icon = { texture = icons.chevronLeft, width = 10, height = 10 } })
+    end, { icon = icons:Get('chevronLeft', 10) })
     panel.next = createButton(panel, nil, function()
         editor:CycleOverlap(1)
-    end, { icon = { texture = icons.chevronRight, width = 10, height = 10 } })
+    end, { icon = icons:Get('chevronRight', 10) })
     panel.overlap = createText(panel, 11, theme.text)
     panel.overlap:SetJustifyH('CENTER')
 

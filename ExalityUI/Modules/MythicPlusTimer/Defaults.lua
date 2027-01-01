@@ -18,7 +18,6 @@ defaults.SPACING = {
     sparkLabel = 2,
 }
 
-defaults.SKULL_TEXTURE = [[Interface/Addons/ExalityUI/Assets/Images/MythicPlusTimer/skull.png]]
 defaults.BAR_TEXTURE = 'ExalityUI Noisy'
 defaults.SPARK_WIDTH = 2
 

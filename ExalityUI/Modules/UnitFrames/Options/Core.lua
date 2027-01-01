@@ -177,7 +177,6 @@ core.GetSplitViewItems = function(self)
     if not tab then
         return {}
     end
-    local icons = EXUI.const.textures.frame.icons
     local items = {}
     for _, item in ipairs(tab.menu) do
         local entry = {
@@ -188,8 +187,6 @@ core.GetSplitViewItems = function(self)
         if item.allowPreview then
             entry.preview = {
                 enabled = ufCore:IsElementPreviewOn(tab.id, item.id),
-                iconOn = icons.eye,
-                iconOff = icons.eyeOff,
                 onToggle = function(itemID, enabled)
                     ufCore:SetElementPreview(tab.id, itemID, enabled)
                 end,

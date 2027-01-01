@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -75,10 +78,7 @@ end
 local PANEL_MASK = [[Interface/Addons/ExalityUI/Assets/Images/Map/panel-bg.png]]
 local COMPLETE_GLOW_TEXTURE = [[Interface/Addons/ExalityUI/Assets/Images/Map/completed-glow.png]]
 local MAP_ZOOM_WHEEL_FACTOR = 1.15
-local CLOSE_TEXTURE = [[Interface/Addons/ExalityUI/Assets/Images/Map/close-icon.png]]
-local HOME_TEXTURE = [[Interface/Addons/ExalityUI/Assets/Images/Map/home-icon.png]]
 local CAMPAIGN_MASK = [[Interface/Addons/ExalityUI/Assets/Images/Map/campaign-header.png]]
-local SEARCH_TEXTURE = [[Interface/Addons/ExalityUI/Assets/Images/Talents/search-icon.png]]
 local SEARCH_MASK = [[Interface/Addons/ExalityUI/Assets/Images/Talents/talent-mask.png]]
 local SEARCH_ICON = 18
 local SEARCH_BOX_WIDTH = 160
@@ -193,14 +193,14 @@ local function ApplyMapChrome(frame)
     fill:AddMaskTexture(PanelMask(frame, CANVAS_CORNER))
 end
 
-local function CreateCloseButton(parent, onClick)
+local function CreateCloseButton(parent, size, onClick)
     local theme = Theme()
     local close = CreateFrame('Button', nil, parent)
-    close:SetSize(18, 18)
+    close:SetSize(size, size)
     close:SetFrameLevel(parent:GetFrameLevel() + 20)
     local icon = close:CreateTexture(nil, 'ARTWORK')
-    icon:SetAllPoints()
-    icon:SetTexture(CLOSE_TEXTURE)
+    icons:Set(icon, 'mapClose', size)
+    icon:SetPoint('CENTER')
     icon:SetVertexColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
     close:SetScript('OnEnter', function()
         icon:SetVertexColor(theme.dangerHover[1], theme.dangerHover[2], theme.dangerHover[3], 1)
@@ -2181,7 +2181,7 @@ questLog.CreateDetailPanel = function(self, window)
     panel:Hide()
     self.detailPanel = panel
 
-    local close = CreateCloseButton(panel, function()
+    local close = CreateCloseButton(panel, 18, function()
         questLog.selectedQuestID = nil
         questLog:Layout()
         questLog:Refresh()
@@ -2807,8 +2807,8 @@ questLog.CreateSearch = function(self, panel)
     searchButton:SetSize(SEARCH_ICON, SEARCH_ICON)
     searchButton:SetPoint('LEFT', 0, 0)
     local searchIcon = searchButton:CreateTexture(nil, 'ARTWORK')
-    searchIcon:SetAllPoints()
-    searchIcon:SetTexture(SEARCH_TEXTURE)
+    icons:Set(searchIcon, 'search', SEARCH_ICON)
+    searchIcon:SetPoint('CENTER')
     searchIcon:SetAlpha(0.85)
     searchButton:SetScript('OnEnter', function()
         searchIcon:SetAlpha(1)
@@ -2977,10 +2977,9 @@ questLog.Create = function(self)
         unavailable:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
     end
 
-    local close = CreateCloseButton(window, function()
+    local close = CreateCloseButton(window, 24, function()
         window:Hide()
     end)
-    close:SetSize(24, 24)
     close:SetPoint('TOPRIGHT', mapHost, 'TOPRIGHT', -14, -14)
     close:SetFrameLevel(window:GetFrameLevel() + 100)
     self.closeButton = close
@@ -2990,14 +2989,13 @@ questLog.Create = function(self)
     returnButton:SetHeight(29)
     returnButton:SetPoint('BOTTOMLEFT', mapHost, 'BOTTOMLEFT', 14, 14)
     local returnIcon = returnButton:CreateTexture(nil, 'ARTWORK')
-    returnIcon:SetSize(28, 29)
-    returnIcon:SetTexture(HOME_TEXTURE)
-    returnIcon:SetPoint('LEFT', 0, 0)
+    local returnInset = icons:Set(returnIcon, 'mapHome', 28, 29)
+    returnIcon:SetPoint('LEFT', -returnInset, 0)
     local returnLabel = returnButton:CreateFontString(nil, 'OVERLAY')
     returnLabel:SetFont(FontPath(), 12, 'OUTLINE')
     returnLabel:SetText('Return')
     returnLabel:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
-    returnLabel:SetPoint('LEFT', returnIcon, 'RIGHT', 4, 0)
+    returnLabel:SetPoint('LEFT', returnIcon, 'RIGHT', 4 - returnInset, 0)
     local returnWidth = 40
     local widthOk, measured = pcall(returnLabel.GetStringWidth, returnLabel)
     if (widthOk and type(measured) == 'number' and measured > 1) then

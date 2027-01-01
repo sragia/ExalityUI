@@ -1,6 +1,9 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+---@class EXUIIcons
+local icons = EXUI:GetModule('icons')
+
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
@@ -491,14 +494,13 @@ reputation.CreateHeaderRow = function(self, parent)
     button.bg:SetAllPoints()
 
     button.Collapse = button:CreateTexture(nil, 'OVERLAY')
-    button.Collapse:SetTexture(EXUI.const.textures.frame.icons.chevronRight)
-    button.Collapse:SetSize(10, 10)
-    button.Collapse:SetPoint('LEFT', 6, 0)
+    local inset = icons:Set(button.Collapse, 'chevronRight', 10)
+    button.Collapse:SetPoint('LEFT', 6 - inset, 0)
     button.Collapse:SetVertexColor(1, 1, 1, 0.85)
 
     button.Text = button:CreateFontString(nil, 'OVERLAY')
     button.Text:SetFont(EXUI.const.fonts.DEFAULT, 12, 'OUTLINE')
-    button.Text:SetPoint('LEFT', button.Collapse, 'RIGHT', 4, 0)
+    button.Text:SetPoint('LEFT', button.Collapse, 'RIGHT', 4 - inset, 0)
     button.Text:SetPoint('RIGHT', -8, 0)
     button.Text:SetJustifyH('LEFT')
     button.Text:SetWordWrap(false)
@@ -650,7 +652,6 @@ reputation.Update = function(self)
                 row.isCollapsed = data.isCollapsed
                 row.isChild = data.isChild
                 row.Text:SetText(data.name or '')
-                row.Collapse:SetTexture(EXUI.const.textures.frame.icons.chevronRight)
                 if data.isCollapsed then
                     row.Collapse:SetRotation(0)
                 else
@@ -910,8 +911,7 @@ reputation.CreateOptionsPopup = function(self, panel)
     closeBg:SetVertexColor(unpack(theme.faded))
     closeBg:SetAllPoints()
     local closeIcon = close:CreateTexture(nil, 'OVERLAY')
-    closeIcon:SetTexture(EXUI.const.textures.frame.closeIcon)
-    closeIcon:SetSize(10, 10)
+    icons:Set(closeIcon, 'close', 10)
     closeIcon:SetPoint('CENTER')
     close:SetScript('OnEnter', function()
         closeBg:SetVertexColor(unpack(theme.dangerHover))
@@ -1142,7 +1142,7 @@ end
 
 reputation.CreateToggle = function(self, window)
     local button = edgeToggle:Create(window, {
-        icon = EXUI.const.textures.characterFrame.users,
+        icon = 'users',
         offsetY = BUTTON_OFFSET_Y,
         tooltip = REPUTATION or 'Reputation',
         iconColor = TOGGLE_ICON,
@@ -1170,8 +1170,7 @@ reputation.CreateCloseButton = function(self, panel)
     bg:SetAllPoints()
 
     local icon = close:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(EXUI.const.textures.frame.closeIcon)
-    icon:SetSize(12, 12)
+    icons:Set(icon, 'close', 12)
     icon:SetPoint('CENTER')
     icon:SetVertexColor(1, 1, 1, 1)
 
