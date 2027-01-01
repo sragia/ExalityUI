@@ -167,12 +167,18 @@ function sources:GetChargeText(source)
     return true, C_Spell.GetSpellDisplayCount(spellID)
 end
 
+-- isOnGCD is only reliable while handling SPELL_UPDATE_COOLDOWN, other reads keep the last one.
+function sources:ReadGCD(state, source)
+    local spellID = currentSpell(source)
+    local cooldown = spellID and C_Spell.GetSpellCooldown(spellID)
+    state.isOnGCD = cooldown and cooldown.isOnGCD or false
+end
+
 -- isActive / isOnGCD / maxCharges are NeverSecret; counts and timings only go to widgets.
-local function readSpell(state, source, trustGCD)
+local function readSpell(state, source)
     local spellID = currentSpell(source)
     local cooldown = C_Spell.GetSpellCooldown(spellID)
-    -- isOnGCD is only reliable while handling SPELL_UPDATE_COOLDOWN; other reads keep the last one.
-    if trustGCD or state.isOnGCD == nil then
+    if state.isOnGCD == nil then
         state.isOnGCD = cooldown ~= nil and cooldown.isOnGCD or false
     end
     state.onCooldown = cooldown ~= nil and cooldown.isActive and not state.isOnGCD
@@ -259,8 +265,7 @@ function sources:CooldownRunning(source)
     return (start or 0) > 0 and start + (duration or 0) > GetTime()
 end
 
--- trustGCD: the read is handling SPELL_UPDATE_COOLDOWN.
-function sources:Read(state, source, trustGCD)
+function sources:Read(state, source)
     local id = self:GetSourceID(source)
     state.count = nil
     if not id or source.type == 'aura' then
@@ -271,7 +276,7 @@ function sources:Read(state, source, trustGCD)
         return state
     end
     if source.type == 'spell' then
-        readSpell(state, source, trustGCD)
+        readSpell(state, source)
     elseif source.type == 'item' then
         readItem(state, id)
     else

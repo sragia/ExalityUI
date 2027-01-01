@@ -15,6 +15,9 @@ local spellPicker = EXUI:GetModule('action-bars-spell-picker')
 ---@class EXUIActionBarsPing
 local ping = EXUI:GetModule('action-bars-ping')
 
+---@class EXUIActionBarsCooldownBatch
+local cooldownBatch = EXUI:GetModule('action-bars-cooldown-batch')
+
 ---@class EXUIActionBarsButton
 local buttonMod = EXUI:GetModule('action-bars-button')
 
@@ -65,6 +68,7 @@ buttonMod.CreateActionButton = function(self, barId, index, header, barConfig, a
     local name = 'EXUIActionBar_' .. barId .. '_' .. index
     local commandName = definitions:GetCommandName(barId, index)
     local button = LAB:CreateButton(index, name, header, barStyle:BuildLABConfig(barConfig, commandName))
+    cooldownBatch:Attach()
     button.GetLoCCooldownInfo = NoLossOfControl
     button.GetLoCCooldownDuration = NoLossOfControl
     self:DetachFromBlizzardEventDispatch(button)

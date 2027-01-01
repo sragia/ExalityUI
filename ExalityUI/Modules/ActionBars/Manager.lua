@@ -129,12 +129,14 @@ manager.Enable = function(self)
     microMenu:Setup()
     self:CreateBars()
     autoPlace:Enable()
+    EXUI:GetModule('action-bars-cooldown-batch'):Attach()
 end
 
 manager.Disable = function(self)
     if not self.enabled then return end
     self.enabled = false
     autoPlace:Disable()
+    EXUI:GetModule('action-bars-cooldown-batch'):Detach()
     local spellPicker = EXUI:GetModule('action-bars-spell-picker')
     if spellPicker and spellPicker.Hide then
         spellPicker:Hide()

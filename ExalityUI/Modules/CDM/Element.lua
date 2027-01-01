@@ -1074,8 +1074,8 @@ local function takenOver(frame)
     return false
 end
 
-function element:Refresh(frame, trustGCD)
-    local state = frame.previewing and readPreview(frame) or sources:Read(frame.state, frame.source, trustGCD)
+function element:Refresh(frame)
+    local state = frame.previewing and readPreview(frame) or sources:Read(frame.state, frame.source)
     self:RefreshTexture(frame)
     -- Not cleared on zero: clearing cancels the "bling when ready" of a cooldown that just finished.
     frame.Cooldown:SetCooldownFromDurationObject(state.duration, false)
