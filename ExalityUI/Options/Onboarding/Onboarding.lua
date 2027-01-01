@@ -226,6 +226,7 @@ onboarding.RevertToBlizzard = function(self)
     if not data:HasProfile(BLIZZARD_PROFILE) then
         data:CreateProfile(BLIZZARD_PROFILE, false)
     end
+    EXUI:GetModule('character-settings'):Discard(BLIZZARD_PROFILE)
     data:SetCurrentProfile(BLIZZARD_PROFILE)
     features:DisableAll()
     self:MarkDone()
@@ -372,6 +373,7 @@ onboarding.ApplyPending = function(self, pending, context)
     local backupName = self:GetBackupProfileName(pending)
     if backupName then
         data:CreateProfile(backupName, true)
+        EXUI:GetModule('character-settings'):CopyTo(backupName)
     end
     if pending.saveTo == 'new' then
         moveToNewProfile(self:GetNewProfileName())

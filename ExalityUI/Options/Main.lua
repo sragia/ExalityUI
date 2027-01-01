@@ -27,6 +27,9 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIEditor
 local editor = EXUI:GetModule('editor')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 ---@class EXUIProfiles
 local profiles = EXUI:GetModule('profiles')
 
@@ -340,6 +343,25 @@ optionsMain.CreateModeToggle = function(self, window)
     self.modeToggle = toggle
 end
 
+optionsMain.CreateCharacterToggle = function(self, window)
+    local toggle = EXFrames:GetFrame('toggle'):Create({
+        text = L['Only This Character'],
+        value = characterSettings:IsEnabled(),
+    }, window.titleBar)
+    toggle:SetPoint('RIGHT', self.modeToggle, 'LEFT', -HISTORY_GAP, 0)
+    toggle:SetFrameWidth(toggle.switch:GetWidth() + MODE_TOGGLE_LABEL_GAP + toggle.label:GetUnboundedStringWidth())
+    toggle.onChange = function(value)
+        characterSettings:SetEnabled(value and true or false)
+    end
+    AddHeaderTooltip(toggle, L['What you change or move while this is on is saved for this character only. Everything else still follows the profile. It turns off when the UI reloads.'])
+    characterSettings:Observe('enabled', function(value)
+        toggle.suppressOnChange = true
+        toggle:SetValue('value', value)
+        toggle.suppressOnChange = nil
+    end)
+    self.characterToggle = toggle
+end
+
 optionsMain.SetAdvancedMode = function(self, isAdvanced)
     data:SetOptionsMode(isAdvanced and 'advanced' or 'simple')
     self:UpdatePageHint()
@@ -406,7 +428,7 @@ optionsMain.CreateHistoryButtons = function(self, window)
     end, function()
         return history:GetRedoText()
     end)
-    redo:SetPoint('RIGHT', self.modeToggle, 'LEFT', -HISTORY_GAP, 0)
+    redo:SetPoint('RIGHT', self.characterToggle, 'LEFT', -HISTORY_GAP, 0)
     local undo = CreateHistoryButton(window.titleBar, ASSETS.iconUndo, function()
         closeSearch()
         history:Undo()
@@ -640,6 +662,7 @@ optionsMain.CreateWindow = function(self)
         end,
     })
     self:CreateModeToggle(window)
+    self:CreateCharacterToggle(window)
     self:CreateHistoryButtons(window)
     self:CreateBackButton(window)
     self:AddBacking(window)

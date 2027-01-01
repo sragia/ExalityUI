@@ -15,6 +15,9 @@ local data = EXUI:GetModule('data')
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 ---@class EXUIProfiles
 local profiles = EXUI:GetModule('profiles')
 
@@ -481,6 +484,7 @@ profiles.Refresh = function(self)
         return
     end
     self:UpdateProfileLabel()
+    self.removeChangesButton:SetShown(characterSettings:HasChanges())
     if self.specToggle then
         self.specToggle:SetValue('value', data:GetSpecProfiles().enabled and true or false)
     end
@@ -562,6 +566,13 @@ profiles.SetupWindow = function(self)
             self:OpenCreate()
         end)
     newButton:SetPoint('BOTTOMLEFT', PAD, PAD)
+
+    local removeChangesButton = createBarButton(container, L['Remove This Character\'s Changes'], COLOR_DANGER, nil,
+        function()
+            self:ConfirmRemoveChanges()
+        end)
+    removeChangesButton:SetPoint('LEFT', newButton, 'RIGHT', 8, 0)
+    self.removeChangesButton = removeChangesButton
 
     local exportButton = createBarButton(container, L['Export'], COLOR_EXPORT, nil,
         function()
@@ -788,6 +799,19 @@ profiles.ConfirmLoad = function(self, profileName)
             self:LoadProfile(profileName)
         end,
         EXFrames.Theme.accent
+    )
+end
+
+profiles.ConfirmRemoveChanges = function(self)
+    local current = data:GetCurrentProfile()
+    self:Confirm(
+        L['Remove This Character\'s Changes'],
+        L['Everything you changed in |cfff96109%s|r only for this character goes back to the profile. This cannot be undone and reloads the UI.']:format(current),
+        L['Remove & Reload'],
+        function()
+            characterSettings:Discard(current)
+            ReloadUI()
+        end
     )
 end
 

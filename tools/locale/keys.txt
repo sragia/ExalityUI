@@ -323,6 +323,7 @@ Click a specialization icon on a profile to use that profile for the specializat
 Click anything on your screen to change it, or drag it to move it. Escape closes Edit Mode.
 Click the title of a meter to switch between damage, healing, interrupts and others, or add more windows on the Damage Meters page.
 Click to put it back
+Click to use the value of the profile
 Click to use this profile for %s.
 Clickable Area
 Clock
@@ -479,6 +480,7 @@ Direction
 Discard Changes
 Discord
 Dispel
+Dispel Indicator
 Dispel Type Color
 Display
 Display Options WIP
@@ -562,6 +564,7 @@ Everything can move
 Everything in View
 Everything players summon: pets, guardians and totems.
 Everything where the game has always had it, just tidier. Bags, talents and other windows stay the game's own.
+Everything you changed in |cfff96109%s|r only for this character goes back to the profile. This cannot be undone and reloads the UI.
 Exality's Preset
 ExalityUI Setup
 ExalityUI's versions of the character, talent, vendor, map and loot windows.
@@ -1084,11 +1087,14 @@ One style covers frames, bars and icons. Add your own on the Styles page, or giv
 One window
 Only Mine
 Only These Spells
+Only This Character
 Only When Active
 Only auras with a refresh window have one, mostly your own damage and healing over time.
 Only auras you applied.
 Only for These Characters
 Only for This Frame
+Only for this character
+Only for this character. Profile: %s
 Only loaded in %s specialization (inactive right now).
 Only show the countdown once this many seconds or fewer are left. 0 always shows it.
 Opacity
@@ -1245,10 +1251,11 @@ Reload UI
 Reload UI to apply changes.
 Relog (character select) is required for floating damage numbers to use the new font. A /reload is not enough.
 Remaining Time
-Dispel Indicator
 Remove
+Remove & Reload
 Remove Group
 Remove Text
+Remove This Character's Changes
 Rename
 Rename Profile
 Repair Notification (<20%)
@@ -1760,6 +1767,7 @@ What goes in the middle?
 What kind of minimap?
 What should it show?
 What to Show
+What you change or move while this is on is saved for this character only. Everything else still follows the profile. It turns off when the UI reloads.
 When
 Where It Sits
 Where do your unit frames go?

@@ -12,6 +12,9 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 --[[
 Links a registered frame to its options page. The editor uses the page's own fields, so labels, limits and
 saving are the same as in the options. Part of the meta argument of RegisterFrameForEditor:
@@ -117,7 +120,10 @@ local function applyChange(self, key, change, values)
 end
 
 editor.ApplyFieldChange = function(self, change, isUndo)
-    applyChange(self, change.key, change, isUndo and change.before or change.after)
+    local tracked = characterSettings:Track(function()
+        applyChange(self, change.key, change, isUndo and change.before or change.after)
+    end)
+    change.tracked = change.tracked or tracked
 end
 
 editor.SetSizeField = function(self, frame, name, value)

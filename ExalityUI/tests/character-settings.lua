@@ -1,0 +1,340 @@
+local _, EXUI = ...
+
+local data = EXUI:GetModule('data')
+local scope = EXUI:GetModule('character-settings')
+local controller = EXUI:GetModule('options-controller')
+local fields = EXUI:GetModule('options-fields')
+local history = EXUI:GetModule('options-history')
+local main = EXUI:GetModule('options-main')
+local editor = EXUI:GetModule('editor')
+local ufCore = EXUI:GetModule('uf-core')
+local profiles = EXUI:GetModule('profiles')
+
+local function Name() return data:GetCurrentProfile() end
+local function Shared() return scope:GetShared(Name()) end
+local function Saved() return (ExalityUICharData.profileChanges or {})[Name()] end
+
+local function Reload()
+    scope:Close()
+    scope:Load()
+    scope:FinishLoad()
+end
+
+-- Each test starts with a small profile of its own, unless it uses the real modules
+local function Fresh(name, content)
+    scope:Close()
+    data:CreateProfileFromData(name, content)
+    data:SetCurrentProfile(name)
+end
+
+local function OnOtherCharacter(fn)
+    scope:Close()
+    local own = ExalityUICharData.profileChanges
+    ExalityUICharData.profileChanges = {}
+    fn(data.data.profiles[Name()])
+    ExalityUICharData.profileChanges = own
+    scope:Load()
+    scope:FinishLoad()
+end
+
+local original = Name()
+local function Back()
+    history:Clear()
+    data:SetCurrentProfile(original)
+    scope:Discard(original)
+end
+
+test('changes go to the character only while the switch is on', function()
+    Fresh('Switch', { bar = { width = 100, height = 20, color = { r = 1, g = 1, b = 1 } }, list = { 1, 2 } })
+    data:GetData().bar.height = 21
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    data:GetData().bar.color.r = 0.5
+    table.insert(data:GetData().list, 3)
+    scope:SetEnabled(false)
+    data:GetData().bar.height = 30
+    assertEquals(100, Shared().bar.width)
+    assertEquals(30, Shared().bar.height)
+    assertEquals(1, Shared().bar.color.r)
+    assertEquals(2, #Shared().list)
+
+    Reload()
+    assertEquals(150, data:GetData().bar.width)
+    assertEquals(0.5, data:GetData().bar.color.r)
+    assertEquals(3, #data:GetData().list)
+    assertEquals(30, data:GetData().bar.height)
+    assertFalse(scope:IsEnabled())
+
+    OnOtherCharacter(function(profile)
+        assertEquals(100, profile.bar.width)
+        assertEquals(30, profile.bar.height)
+        profile.bar.height = 40
+        profile.bar.width = 110
+    end)
+    assertEquals(150, data:GetData().bar.width)
+    assertEquals(40, data:GetData().bar.height)
+    Back()
+end)
+
+test('a change for everyone replaces the value of the character', function()
+    Fresh('Replace', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    scope:SetEnabled(false)
+    data:GetData().bar.width = 170
+    assertEquals(170, Shared().bar.width)
+    assertFalse(scope:HasChanges())
+    Reload()
+    assertNil(Saved())
+    assertEquals(170, data:GetData().bar.width)
+    Back()
+end)
+
+test('removed and added things stay with the character', function()
+    Fresh('Nodes', { nodes = { a = { x = 1 }, b = { x = 2 } } })
+    scope:SetEnabled(true)
+    data:GetData().nodes.a = nil
+    data:GetData().nodes.c = { x = 3 }
+    scope:SetEnabled(false)
+    -- The new one only exists here, so what is changed in it stays here
+    data:GetData().nodes.c.x = 4
+    assertEquals(1, Shared().nodes.a.x)
+    assertNil(Shared().nodes.c)
+    Reload()
+    assertNil(data:GetData().nodes.a)
+    assertEquals(4, data:GetData().nodes.c.x)
+    OnOtherCharacter(function(profile)
+        profile.nodes.b = nil
+    end)
+    assertNil(data:GetData().nodes.b)
+    Back()
+end)
+
+test('a position is kept as a whole', function()
+    Fresh('Position', { f = { positionXOff = 0, positionYOff = 0, positionAnchorPoint = 'CENTER', width = 5 } })
+    scope:SetEnabled(true)
+    data:GetData().f.positionXOff = 50
+    OnOtherCharacter(function(profile)
+        profile.f.positionAnchorPoint = 'TOPLEFT'
+        profile.f.width = 6
+    end)
+    assertEquals('CENTER', data:GetData().f.positionAnchorPoint)
+    assertEquals(6, data:GetData().f.width)
+    Back()
+end)
+
+test('what modules fill in at login does not carry values of the character over', function()
+    Fresh('Login', { a = { x = 1 } })
+    scope:SetEnabled(true)
+    data:GetData().a.x = 2
+    data:GetData().own = { y = 1 }
+    scope:Close()
+    scope:Load()
+    data:GetData().a.filled = true
+    data:GetData().a.x = 3
+    data:GetData().own.filled = true
+    scope:FinishLoad()
+    assertEquals(1, Shared().a.x)
+    assertTrue(Shared().a.filled)
+    assertNil(Shared().own)
+    Back()
+end)
+
+test('settings of an older version are converted without the values of the character', function()
+    Fresh('Old', CopyTable(data:GetData()))
+    local width = data:GetDataByKey('UF').player.sizeWidth
+    scope:SetEnabled(true)
+    data:GetDataByKey('UF').player.sizeWidth = width + 50
+    scope:Close()
+    Saved().version = '0.0.1'
+    scope:Load()
+    local player = data:GetDataByKey('UF').player
+    player.movedWidth = player.sizeWidth
+    scope:FinishLoad()
+    assertEquals(width, Shared().UF.player.sizeWidth)
+    assertNil(Shared().UF.player.movedWidth)
+    assertEquals(width + 50, data:GetDataByKey('UF').player.sizeWidth)
+    Back()
+end)
+
+test('copies and exports have the shared values', function()
+    Fresh('Copies', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    data:CreateProfile('Copied', true)
+    assertEquals(100, data:GetProfileData('Copied').bar.width)
+    assertEquals(100, data:GetProfileData('Copies').bar.width)
+    assertEquals(150, data:GetData().bar.width)
+    Back()
+end)
+
+test('renamed and deleted profiles take the changes along', function()
+    Fresh('Before', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    data:RenameProfile('Before', 'After')
+    Reload()
+    assertEquals('After', Name())
+    assertEquals(150, data:GetData().bar.width)
+
+    -- Renamed while another character was logged in
+    scope:Close()
+    data.data.profiles.Later, data.data.profiles.After = data.data.profiles.After, nil
+    data.data.profileRenames.After = 'Later'
+    data.currentProfile = 'Later'
+    scope:Load()
+    scope:FinishLoad()
+    assertEquals(150, data:GetData().bar.width)
+
+    data:SetCurrentProfile(original)
+    data:DeleteProfile('Later')
+    assertNil(ExalityUICharData.profileChanges.Later)
+    Back()
+end)
+
+test('a logout stores the shared profile and the changes apart', function()
+    Fresh('Logout', { bar = { width = 100 } })
+    scope:SetEnabled(true)
+    data:GetData().bar.width = 150
+    EXUI.handler:GetScript('OnEvent')(EXUI.handler, 'PLAYER_LOGOUT')
+    assertEquals(100, ExalityUIData.profiles.Logout.bar.width)
+    assertEquals(150, Saved().changes.c.bar.v.width)
+    Back()
+end)
+
+local function Open(name, tabID, itemID)
+    data:SetOptionsMode('advanced')
+    main:Show()
+    fields:OpenPage(name, tabID, itemID)
+    Mecha.AdvanceTime(2)
+    history:Clear()
+end
+
+local function Field(name)
+    for _, field in ipairs(fields.fields) do
+        if field.optionData and field.optionData.name == name then
+            return field
+        end
+    end
+end
+
+local function Width() return ufCore:GetValueForUnit('player', 'sizeWidth') end
+local function SharedWidth() return Shared().UF.player.sizeWidth end
+local function OwnMark()
+    local mark = Field('sizeWidth').exuiOwnMark
+    return mark and mark:IsShown() and mark or nil
+end
+
+test('the mark of the character shows up and puts the profile value back', function()
+    Open('Unit Frames', 'player', 'sizeposition')
+    local before = Width()
+    assertNil(OwnMark())
+    main.characterToggle:SetValue('value', true)
+    assertTrue(scope:IsEnabled())
+    Field('sizeWidth'):SetValue('value', before + 40)
+    assertTrue(OwnMark() ~= nil)
+    assertEquals(before, SharedWidth())
+    main.characterToggle:SetValue('value', false)
+    fields:RefreshOptions()
+    assertTrue(OwnMark() ~= nil)
+
+    OwnMark():GetScript('OnClick')(OwnMark(), 'LeftButton')
+    assertEquals(before, Width())
+    assertNil(OwnMark())
+    assertFalse(scope:HasChanges())
+    history:Undo()
+    assertEquals(before + 40, Width())
+    assertEquals(before, SharedWidth())
+    assertTrue(OwnMark() ~= nil)
+    Back()
+end)
+
+test('undo puts the profile and the character back, whatever the switch says', function()
+    Open('Unit Frames', 'player', 'sizeposition')
+    local before = Width()
+    scope:SetEnabled(true)
+    Field('sizeWidth'):SetValue('value', before + 40)
+    Mecha.AdvanceTime(2)
+    scope:SetEnabled(false)
+    Field('sizeWidth'):SetValue('value', before + 60)
+    assertEquals(before + 60, SharedWidth())
+    assertNil(OwnMark())
+
+    scope:SetEnabled(true)
+    history:Undo()
+    assertEquals(before + 40, Width())
+    assertEquals(before, SharedWidth())
+    history:Redo()
+    assertEquals(before + 60, SharedWidth())
+    assertFalse(scope:HasChanges())
+    scope:SetEnabled(false)
+    history:Undo()
+    history:Undo()
+    assertEquals(before, Width())
+    assertEquals(before, SharedWidth())
+    assertFalse(scope:HasChanges())
+    Back()
+end)
+
+test('moving a frame in Edit Mode for this character leaves the profile alone', function()
+    main:Show()
+    main.window:HideWindowImmediate()
+    assertTrue(editor:EnableEditor())
+    Mecha.AdvanceTime(0.5)
+    assertFalse(scope:HasChanges())
+    local entry
+    for _, candidate in ipairs(editor.frames) do
+        local page = editor:GetPage(candidate)
+        if page and page.module == 'Unit Frames' and page.tab == 'player' and candidate.editorActive then
+            entry = entry or candidate
+        end
+    end
+    local before = CopyTable(Shared().UF.player)
+    editor.optionBar.character:SetValue('value', true)
+    assertTrue(scope:IsEnabled())
+    assertTrue(main.characterToggle.value)
+    editor:ApplyPosition(entry.frame, 'CENTER', UIParent, 'CENTER', -123, -45)
+    editor.optionBar.character:SetValue('value', false)
+    editor:DisableEditor(true)
+    Mecha.AdvanceTime(0.5)
+    assertEquals(before.positionXOff, Shared().UF.player.positionXOff)
+    assertEquals(before.positionAnchorPoint, Shared().UF.player.positionAnchorPoint)
+    assertTrue(scope:HasChanges())
+    Back()
+end)
+
+test('the profiles window offers to remove the changes', function()
+    profiles:Show()
+    assertFalse(profiles.removeChangesButton:IsShown())
+    scope:SetEnabled(true)
+    data:GetDataByKey('UF').player.sizeWidth = Width() + 7
+    profiles:Refresh()
+    assertTrue(profiles.removeChangesButton:IsShown())
+    profiles.window:HideWindowImmediate()
+    Back()
+end)
+
+test('no options page changes settings or breaks with changes of the character', function()
+    main:Show()
+    scope:SetEnabled(true)
+    data:GetDataByKey('UF').player.sizeWidth = Width() + 7
+    scope:SetEnabled(false)
+    local marked = {}
+    for name, entry in pairs(controller:GetAllModules()) do
+        local module = entry.module
+        controller:SetSelectedModule(name)
+        for _, tab in ipairs(module.useTabs and module.GetTabs and module:GetTabs() or { {} }) do
+            fields:OpenPage(name, tab.ID)
+            Mecha.AdvanceTime(0.1)
+            for _, field in ipairs(fields.fields) do
+                if field.exuiOwnMark and field.exuiOwnMark:IsShown() then
+                    table.insert(marked, name .. ':' .. tostring(field.optionData and field.optionData.name))
+                end
+            end
+        end
+    end
+    for _, mark in ipairs(marked) do
+        assertEquals('Unit Frames:sizeWidth', mark)
+    end
+    Back()
+end)

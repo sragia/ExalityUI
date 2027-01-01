@@ -15,6 +15,9 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 ----------------
 
 -- Undo, redo and "changed" marks for the settings of the options window. A step remembers where a setting is (module,
@@ -271,6 +274,40 @@ local function keepsState(node)
     return node.isModuleToggle or node.isElementToggle or node.isFeatureToggle
 end
 
+local function getPageKey(moduleName)
+    return string.format('%s:%s:%s:%s', moduleName, optionsFields.currTabID or '', optionsFields.currItemID or '',
+        tostring(optionsFields:IsAdvancedMode()))
+end
+
+--- What the page shows without the changes of this character. Nil as long as it has none.
+history.GetPageShared = function(self, module)
+    if not characterSettings:IsActive() then
+        self.shared = nil
+        return
+    end
+    local profile = characterSettings:GetShared(data:GetCurrentProfile())
+    local key = string.format('%s:%s:%d', getPageKey(module:GetName()), module.currGroupID or '', characterSettings.revision)
+    if self.shared and self.shared.key == key then
+        return self.shared.values
+    end
+    local values = {}
+    data:ReadFromProfile(profile, function()
+        -- The open item may only exist for this character
+        local isBuilt, nodes = pcall(function()
+            return optionsFields:NormalizeOptions(module:GetOptions(optionsFields.currTabID, optionsFields.currItemID))
+        end)
+        for _, entry in ipairs(isBuilt and collect(nodes) or {}) do
+            local ok, value = pcall(read, entry.node)
+            if ok and value ~= nil then
+                local _, exact = pcall(readExact, entry.node)
+                values[entry.key] = { value = value, exact = exact }
+            end
+        end
+    end)
+    self.shared = { key = key, values = values }
+    return values
+end
+
 --- What the page shows in a profile that was never changed. The page is built a second time for it, because some
 --- options hold on to the profile they were built with.
 history.GetPageDefaults = function(self, module)
@@ -282,7 +319,7 @@ history.GetPageDefaults = function(self, module)
         return
     end
     local tabID, itemID = optionsFields.currTabID, optionsFields.currItemID
-    local pageKey = string.format('%s:%s:%s:%s', name, tabID or '', itemID or '', tostring(optionsFields:IsAdvancedMode()))
+    local pageKey = getPageKey(name)
     if not self.defaults[pageKey] then
         local defaults = {}
         self.defaultProfile = self.defaultProfile or data:BuildDefaultProfile()
@@ -301,7 +338,8 @@ history.GetPageDefaults = function(self, module)
 end
 
 --- Called with the options of the page that is about to be shown.
-history.BeginPage = function(self, module, nodes, defaults)
+---@param shared? table see GetPageShared
+history.BeginPage = function(self, module, nodes, defaults, shared)
     local page = {
         module = module:GetName(),
         tabID = optionsFields.currTabID,
@@ -311,9 +349,11 @@ history.BeginPage = function(self, module, nodes, defaults)
         entries = {},
         byNode = {},
         frames = {},
+        moduleTable = module,
     }
     for _, entry in ipairs(collect(nodes)) do
         entry.undoable = isUndoable(page, entry.node)
+        entry.shared = shared and shared[entry.key]
         page.entries[entry.key] = entry
         page.byNode[entry.node] = entry
     end
@@ -330,6 +370,18 @@ end
 
 local function isChanged(entry)
     return entry.default ~= nil and not equal(read(entry.node), entry.default)
+end
+
+-- Settings that undo leaves alone change others with them, so they can't be put back one by one either
+local function isOwn(entry)
+    local shared = entry.undoable and entry.shared
+    if not shared then
+        return false
+    end
+    if shared.exact ~= nil then
+        return not equal(readExact(entry.node), shared.exact)
+    end
+    return not equal(read(entry.node), shared.value)
 end
 
 --- Settings on screen that differ from their default.
@@ -354,6 +406,7 @@ history.Clear = function(self)
     self.position = 0
     self.defaults = {}
     self.defaultProfile = nil
+    self.shared = nil
     self.profile = data:GetData()
     self:Notify()
 end
@@ -410,7 +463,8 @@ local function canMerge(step, page, entry, token)
     return GetTime() - step.time < MERGE_SECONDS
 end
 
-history.Record = function(self, page, entry, old, new, token, exact)
+---@param tracked? table from characterSettings:Track
+history.Record = function(self, page, entry, old, new, token, exact, tracked)
     local last = self.position == #self.steps and self.steps[self.position]
     if canMerge(last, page, entry, token) then
         local change = last.changes[1]
@@ -419,6 +473,7 @@ history.Record = function(self, page, entry, old, new, token, exact)
             change.exact.new = exact.new
         end
         last.time = GetTime()
+        last.tracked = characterSettings:MergeTracked(last.tracked, tracked)
         if equal(exact and change.exact.old or change.old, exact and exact.new or new) then
             table.remove(self.steps)
             self.position = #self.steps
@@ -429,12 +484,31 @@ history.Record = function(self, page, entry, old, new, token, exact)
         { key = entry.key, node = entry.node, label = entry.label, old = old, new = new, exact = exact },
     })
     step.token = token
+    step.tracked = tracked
     self:AddStep(step)
 end
 
+-- A change for everyone can move what the marks on this page compare with
+local function updateShared(self, page)
+    local values = self:GetPageShared(page.moduleTable)
+    for key, entry in pairs(page.entries) do
+        entry.shared = values and values[key]
+        self:UpdateMark(entry.node)
+    end
+end
+
+characterSettings:Observe('enabled', function()
+    if history.page then
+        updateShared(history, history.page)
+    end
+end)
+
 local function runChange(self, page, entry, frame, onChange, ...)
     local old, exactOld = read(entry.node), readExact(entry.node)
-    onChange(...)
+    local args, count = { ... }, select('#', ...)
+    local tracked = characterSettings:Track(function()
+        onChange(unpack(args, 1, count))
+    end)
     if self.profile ~= data:GetData() then
         self:Clear()
         return
@@ -444,9 +518,13 @@ local function runChange(self, page, entry, frame, onChange, ...)
     local isSame = equal(exact and exact.old or old, exact and exact.new or new)
     -- A setting that was never filled in has no value to go back to
     if entry.undoable and old ~= nil and new ~= nil and not isSame then
-        self:Record(page, entry, old, new, mergeToken(entry, frame), exact)
+        self:Record(page, entry, old, new, mergeToken(entry, frame), exact, tracked)
     end
-    self:UpdateMark(entry.node)
+    if tracked and #tracked > 0 and page == self.page then
+        updateShared(self, page)
+    else
+        self:UpdateMark(entry.node)
+    end
     self:Notify()
 end
 
@@ -536,7 +614,9 @@ end
 
 local function move(self, step, fromKey, toKey, first, last, direction)
     if openStep(step) then
-        apply(step.changes, fromKey, toKey, first, last, direction)
+        characterSettings:Replay(step.tracked, direction < 0, function()
+            apply(step.changes, fromKey, toKey, first, last, direction)
+        end)
         local entry = findEntry(self.page, step.changes[first])
         optionsFields:ShowField(entry and self.page.frames[entry])
     else
@@ -595,30 +675,55 @@ end
 ------------------------------------------------------------
 -- Back to default
 
-history.Reset = function(self, entries)
+local function setValues(self, entries, write)
     local page = self.page
-    local before = {}
+    local before, exactBefore = {}, {}
     for i, entry in ipairs(entries) do
-        before[i] = read(entry.node)
+        before[i], exactBefore[i] = read(entry.node), readExact(entry.node)
     end
-    optionsFields:HoldRefresh(function()
-        for _, entry in ipairs(entries) do
-            entry.node.onChange(copy(entry.default))
-        end
+    local tracked = characterSettings:Track(function()
+        optionsFields:HoldRefresh(function()
+            for _, entry in ipairs(entries) do
+                write(entry)
+            end
+        end)
     end)
     local changes = {}
     for i, entry in ipairs(entries) do
         local new = read(entry.node)
         if before[i] ~= nil and not equal(before[i], new) then
-            table.insert(changes, { key = entry.key, node = entry.node, label = entry.label, old = before[i], new = new })
+            local exact = exactBefore[i] ~= nil and { old = exactBefore[i], new = readExact(entry.node) } or nil
+            table.insert(changes, {
+                key = entry.key, node = entry.node, label = entry.label, old = before[i], new = new, exact = exact,
+            })
         end
     end
     if #changes > 0 then
         local step = newStep(page, changes)
         step.isReset = true
+        step.tracked = tracked
         self:AddStep(step)
     end
     self:Notify()
+end
+
+history.Reset = function(self, entries)
+    setValues(self, entries, function(entry)
+        entry.node.onChange(copy(entry.default))
+    end)
+end
+
+--- Gives a setting the value of the profile again. Only this character changes.
+history.ResetToShared = function(self, entry)
+    characterSettings:RunForCharacter(function()
+        setValues(self, { entry }, function()
+            if entry.shared.exact ~= nil then
+                entry.node.undo.write(copy(entry.shared.exact))
+            else
+                entry.node.onChange(copy(entry.shared.value))
+            end
+        end)
+    end)
 end
 
 history.ConfirmResetPage = function(self)
@@ -665,66 +770,115 @@ history.ConfirmResetPage = function(self)
 end
 
 ------------------------------------------------------------
--- Mark next to the label of a changed setting. Clicking it puts the setting back.
+-- Marks next to the label: changed from the default, and changed for this character only. Clicking one puts the setting
+-- back to the default or to the value of the profile.
 
 local MARK_SIZE = 11
 local MARK_GAP = 9
-local MARK_ICON = [[Interface/Addons/ExalityUI/Options/Assets/icon-reset.png]]
+local ASSETS = [[Interface/Addons/ExalityUI/Options/Assets/]]
 
-local function placeMark(field)
-    local mark = field.exuiMark
+local MARKS = {
+    {
+        key = 'exuiMark',
+        icon = ASSETS .. 'icon-reset.png',
+        color = EXFrames.Theme.accentLight,
+        isShown = isChanged,
+        getText = function(entry)
+            local text = valueText(entry.node, entry.default)
+            return (text and string.format(L['Changed. Default: %s'], text) or L['Changed from the default'])
+                .. '\n' .. L['Click to put it back']
+        end,
+        onClick = function(entry)
+            history:Reset({ entry })
+        end,
+    },
+    {
+        key = 'exuiOwnMark',
+        icon = ASSETS .. 'icon-character.png',
+        color = { 0.45, 0.78, 1, 1 },
+        isShown = isOwn,
+        getText = function(entry)
+            local text = valueText(entry.node, entry.shared.value)
+            return (text and string.format(L['Only for this character. Profile: %s'], text) or L['Only for this character'])
+                .. '\n' .. L['Click to use the value of the profile']
+        end,
+        onClick = function(entry)
+            history:ResetToShared(entry)
+        end,
+    },
+}
+
+local function placeMarks(field)
     local label = field.label or field.Label
-    local width = label:GetUnboundedStringWidth()
-    if isSwitch(mark.entry.node) then
-        -- Long labels of switches end at the edge of their column
-        width = math.min(width, field:GetWidth() - (label:GetLeft() or 0) + (field:GetLeft() or 0) - MARK_SIZE - MARK_GAP)
+    local shown = {}
+    for _, mark in ipairs(MARKS) do
+        local button = field[mark.key]
+        if button and button:IsShown() then
+            table.insert(shown, button)
+        end
     end
-    mark:SetPoint('LEFT', label, 'LEFT', math.max(0, width) + MARK_GAP, 0)
+    if #shown == 0 then
+        return
+    end
+    local width = label:GetUnboundedStringWidth()
+    if isSwitch(shown[1].entry.node) then
+        -- Long labels of switches end at the edge of their column
+        width = math.min(width, field:GetWidth() - (label:GetLeft() or 0) + (field:GetLeft() or 0)
+            - (MARK_SIZE + MARK_GAP) * #shown)
+    end
+    for i, button in ipairs(shown) do
+        button:SetPoint('LEFT', label, 'LEFT', math.max(0, width) + MARK_GAP + (i - 1) * (MARK_SIZE + MARK_GAP), 0)
+    end
 end
 
-local function createMark(field)
-    local mark = CreateFrame('Button', nil, field)
-    mark:SetSize(MARK_SIZE, MARK_SIZE)
-    mark:SetHitRectInsets(-4, -4, -4, -4)
-    local icon = mark:CreateTexture(nil, 'OVERLAY')
-    icon:SetTexture(MARK_ICON)
+local function createMark(field, mark)
+    local button = CreateFrame('Button', nil, field)
+    button:SetSize(MARK_SIZE, MARK_SIZE)
+    button:SetHitRectInsets(-4, -4, -4, -4)
+    local icon = button:CreateTexture(nil, 'OVERLAY')
+    icon:SetTexture(mark.icon)
     icon:SetAllPoints()
-    icon:SetVertexColor(unpack(EXFrames.Theme.accentLight))
-    mark.tooltip = EXFrames:GetFrame('tooltip'):Get({ text = '' }, mark)
-    mark:SetScript('OnEnter', function(self)
+    icon:SetVertexColor(unpack(mark.color))
+    button.tooltip = EXFrames:GetFrame('tooltip'):Get({ text = '' }, button)
+    button:SetScript('OnEnter', function(self)
         icon:SetVertexColor(unpack(EXFrames.Theme.white))
-        local text = valueText(self.entry.node, self.entry.default)
-        self.tooltip:SetText((text and string.format(L['Changed. Default: %s'], text) or L['Changed from the default'])
-            .. '\n' .. L['Click to put it back'])
+        self.tooltip:SetText(mark.getText(self.entry))
         self.tooltip:ShowTooltip()
     end)
-    mark:SetScript('OnLeave', function(self)
-        icon:SetVertexColor(unpack(EXFrames.Theme.accentLight))
+    button:SetScript('OnLeave', function(self)
+        icon:SetVertexColor(unpack(mark.color))
         self.tooltip:HideTooltip()
     end)
-    mark:SetScript('OnHide', function(self)
+    button:SetScript('OnHide', function(self)
         self.tooltip:Hide()
     end)
-    mark:SetScript('OnClick', function(self)
-        history:Reset({ self.entry })
+    button:SetScript('OnClick', function(self)
+        mark.onClick(self.entry)
     end)
-    field:HookScript('OnSizeChanged', function(self)
-        if self.exuiMark:IsShown() then
-            placeMark(self)
+    if not field.exuiMarksPlaced then
+        field.exuiMarksPlaced = true
+        field:HookScript('OnSizeChanged', placeMarks)
+    end
+    return button
+end
+
+local function hideMarks(field)
+    for _, mark in ipairs(MARKS) do
+        if field[mark.key] then
+            field[mark.key]:Hide()
         end
-    end)
-    return mark
+    end
 end
 
 -- Fields go back to a pool that other windows use too.
-local function hideMarkOnDestroy(field)
+local function hideMarksOnDestroy(field)
     if field.exuiMarkDestroy then
         return
     end
     local destroy = field.Destroy
     field.exuiMarkDestroy = true
     field.Destroy = function(self, ...)
-        self.exuiMark:Hide()
+        hideMarks(self)
         self.exuiMarkDestroy = nil
         self.Destroy = destroy
         return destroy(self, ...)
@@ -734,20 +888,20 @@ end
 history.UpdateMark = function(self, node)
     local entry = self.page and self.page.byNode[node]
     local field = entry and self.page.frames[entry]
-    if not field then
+    if not field or not (field.label or field.Label) then
         return
     end
-    if not isChanged(entry) then
-        if field.exuiMark then
-            field.exuiMark:Hide()
+    for _, mark in ipairs(MARKS) do
+        if mark.isShown(entry) then
+            field[mark.key] = field[mark.key] or createMark(field, mark)
+            field[mark.key].entry = entry
+            field[mark.key]:Show()
+            hideMarksOnDestroy(field)
+        elseif field[mark.key] then
+            field[mark.key]:Hide()
         end
-        return
     end
-    field.exuiMark = field.exuiMark or createMark(field)
-    field.exuiMark.entry = entry
-    hideMarkOnDestroy(field)
-    field.exuiMark:Show()
-    placeMark(field)
+    placeMarks(field)
 end
 
 --- Connects a field on screen with its setting. `display` is the localized copy of `node` the widget works with.
@@ -755,9 +909,7 @@ history.Attach = function(self, field, display, node)
     local page = self.page
     local entry = page and page.byNode[node]
     if not entry then
-        if field.exuiMark then
-            field.exuiMark:Hide()
-        end
+        hideMarks(field)
         return
     end
     page.count = (page.count or 0) + 1

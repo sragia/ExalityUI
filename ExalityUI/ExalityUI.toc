@@ -30,6 +30,7 @@ Init.lua
 Locales/Locales.xml
 Core.lua
 Data.lua
+CharacterSettings.lua
 Modules/UnitFrames/oUF/oUF-Plugins.xml
 
 Masque/Masque.xml

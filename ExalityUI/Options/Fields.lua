@@ -1672,9 +1672,10 @@ optionsFields._RefreshFields = function(self)
     end
 
     local defaults = history:GetPageDefaults(currentModule)
+    local shared = history:GetPageShared(currentModule)
     local rawFields = self:GetPageOptions(currentModule)
     local tree = self:NormalizeOptions(rawFields)
-    history:BeginPage(currentModule, tree, defaults)
+    history:BeginPage(currentModule, tree, defaults, shared)
     local width = self:GetContentWidth()
     if self.container and self.container.SetWidth then
         self.container:SetWidth(width)

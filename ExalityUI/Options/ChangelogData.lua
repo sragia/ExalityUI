@@ -104,6 +104,7 @@ EXUI.GetChangelog = function()
                 {
                     title = 'Options & Edit Mode',
                     changes = {
+                        { 'New',      'Only This Character, in the options and in Edit Mode: what you change or move while it is on is saved for this character only, everything else still follows the profile. Such settings have a small blue mark, click it to use the value of the profile again. The Profiles window can remove all of them' },
                         { 'New',      'Options open on a Home page: move things around, set up keybinds, change shape, health colors and font, resize everything, preview party and raid frames, or get back to a setup that worked, without knowing which module does it' },
                         { 'New',      'The Home page lists every part of the UI with a plain description, an on / off switch and a link to its settings. The same descriptions show when pointing at the sidebar, and next to the page title while Advanced Options are off' },
                         { 'New',      'Undo and Redo in the options header. Hover them to see what goes back, e.g. Width 200 > 240. They cover every setting on the options pages, but not buttons, the aura and text editors, or the shape and font on Home' },

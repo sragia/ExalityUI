@@ -12,6 +12,9 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 local MIN_WIDTH = 640
 local PADDING = 12
 local GAP = 8
@@ -101,6 +104,15 @@ editor.EnsureOptionBar = function(self)
         editor:RefreshGrid()
         editor:FocusKeyboardCapture()
     end)
+    bar.character = createToggle(bar, L['Only This Character'], characterSettings:IsEnabled(), function(value)
+        characterSettings:SetEnabled(value)
+        editor:FocusKeyboardCapture()
+    end)
+    characterSettings:Observe('enabled', function(value)
+        bar.character.suppressOnChange = true
+        bar.character:SetValue('value', value)
+        bar.character.suppressOnChange = false
+    end)
     bar.undo = createButton(bar, L['Undo'], function()
         editor:Undo()
     end)
@@ -125,6 +137,7 @@ editor.EnsureOptionBar = function(self)
         { bar.discard, GAP },
         { bar.redo, GAP },
         { bar.undo, GROUP_GAP },
+        { bar.character, GROUP_GAP },
         { bar.grid, GROUP_GAP },
         { bar.snap, GROUP_GAP },
     }) do

@@ -7,6 +7,9 @@ local EXFrames = EXUI.EXFrames
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
+---@class EXUICharacterSettings
+local characterSettings = EXUI:GetModule('character-settings')
+
 data.currentProfile = 'Base'
 ---@type string?
 data.savedVersion = nil
@@ -53,6 +56,7 @@ data.Init = function(self)
     if type(ExalityUICharData.optionsWindowScale) ~= 'number' then
         ExalityUICharData.optionsWindowScale = 1
     end
+    characterSettings:Load()
     EXFrames:SetPersistentStore(self.data)
     if self.data.mythicPlusHistory == nil then
         self.data.mythicPlusHistory = {}
@@ -91,8 +95,9 @@ data.StampVersion = function(self)
 end
 
 data.CreateProfile = function(self, name, copyFromCurrent)
+    characterSettings:Discard(name)
     if (copyFromCurrent) then
-        self.data.profiles[name] = CopyTable(self.data.profiles[self.currentProfile])
+        self.data.profiles[name] = CopyTable(self:GetProfileData(self.currentProfile))
     else
         self.data.profiles[name] = {
             showMinimap = true
@@ -101,10 +106,14 @@ data.CreateProfile = function(self, name, copyFromCurrent)
 end
 
 data.CreateProfileFromData = function(self, name, data)
+    characterSettings:Discard(name)
     self.data.profiles[name] = data
 end
 
 data.SetCurrentProfile = function(self, profile)
+    if profile ~= self.currentProfile then
+        characterSettings:Close()
+    end
     self.currentProfile = profile
 end
 
@@ -126,8 +135,9 @@ data.GetCurrentProfile = function(self)
     return self.currentProfile
 end
 
+---The profile every character shares, for copies and exports.
 data.GetProfileData = function(self, name)
-    return self.data.profiles[name]
+    return characterSettings:GetShared(name)
 end
 
 local function RemapSpecProfiles(specProfiles, oldName, newName)
@@ -143,6 +153,7 @@ data.DeleteProfile = function(self, name)
         return false
     end
     self.data.profiles[name] = nil
+    characterSettings:Discard(name)
     RemapSpecProfiles(self:GetSpecProfiles(), name, nil)
     return true
 end
@@ -153,6 +164,7 @@ data.RenameProfile = function(self, oldName, newName)
     end
     self.data.profiles[newName] = self.data.profiles[oldName]
     self.data.profiles[oldName] = nil
+    characterSettings:OnProfileRenamed(oldName, newName)
     if self.currentProfile == oldName then
         self.currentProfile = newName
         ExalityUICharData.currentProfile = newName
@@ -258,6 +270,21 @@ data.FillDefaults = function(self)
     for _, fill in pairs(defaultFillers) do
         fill()
     end
+end
+
+-- Modules that fill in or convert more than their registered defaults
+local DB_MODULES = { 'np-core', 'np-auras', 'uf-auras', 'action-bars', 'aura-displays', 'resource-displays-core', 'damage-meters' }
+
+data.FillEverything = function(self)
+    self:FillDefaults()
+    for _, id in ipairs(DB_MODULES) do
+        local module = EXUI:GetModule(id)
+        if module.EnsureDB then
+            module:EnsureDB()
+        end
+    end
+    EXUI:GetModule('skins'):EnsureDefaults()
+    EXUI:GetModule('cdm-data'):GetDB()
 end
 
 --- The current profile as a new one would start, for telling what the player changed.
