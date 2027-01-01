@@ -745,6 +745,8 @@ EXUI:RegisterLocale('lvLV', {
     ['Emote'] = 'Emocija',
     ['Empowered Stage Color'] = 'Pastiprinātās stadijas krāsa',
     ['Use Own Colors'] = 'Lietot savas krāsas',
+    ['Around'] = 'Apkārt',
+    ['Icon and Bar'] = 'Ikona un josla',
     ['Hide When Not Learned'] = 'Slēpt, ja nav apgūts',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Paslēpj vienumu un aizver tā vietu, kamēr tev nav šī burvestība, piemēram, neizvēlēts talants. Izslēdz burvestībām, kuru nekad nav burvestību grāmatā, piemēram, priekšmetu burvestībām.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Tev pašlaik nav šīs burvestības, tāpēc vienums redzams tikai tad, kad tas ir šeit izvēlēts.',

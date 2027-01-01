@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('zhTW', {
     ['Empowered Stage Width'] = '蓄力階段寬度',
     ['Empowered Stage Color'] = '蓄力階段顏色',
     ['Use Own Colors'] = '使用單獨的顏色',
+    ['Around'] = '環繞',
+    ['Icon and Bar'] = '圖示和條',
     ['Hide When Not Learned'] = '未學會時隱藏',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = '當你沒有該法術時（例如未選擇的天賦），隱藏該項目並收起其位置。對於從不出現在法術書中的法術（例如物品的法術），請關閉此選項。',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = '你目前沒有這個法術，因此該項目僅在此處選取時顯示。',

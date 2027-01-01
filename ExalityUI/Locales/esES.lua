@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('esES', {
     ['Empowered Stage Width'] = 'Ancho de las etapas de potenciación',
     ['Empowered Stage Color'] = 'Color de las etapas de potenciación',
     ['Use Own Colors'] = 'Usar colores propios',
+    ['Around'] = 'Alrededor de',
+    ['Icon and Bar'] = 'Icono y barra',
     ['Hide When Not Learned'] = 'Ocultar si no se ha aprendido',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Oculta el elemento y cierra su hueco mientras no tengas el hechizo, por ejemplo un talento que no has elegido. Desactívalo para hechizos que nunca están en tu libro de hechizos, como los de objetos.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Ahora mismo no tienes este hechizo, así que el elemento solo se muestra mientras está seleccionado aquí.',

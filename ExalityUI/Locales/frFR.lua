@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('frFR', {
     ['Empowered Stage Width'] = 'Largeur des niveaux de renforcement',
     ['Empowered Stage Color'] = 'Couleur des niveaux de renforcement',
     ['Use Own Colors'] = 'Utiliser ses propres couleurs',
+    ['Around'] = 'Autour de',
+    ['Icon and Bar'] = 'Icône et barre',
     ['Hide When Not Learned'] = 'Masquer si non appris',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Masque l\'élément et libère sa place tant que vous n\'avez pas le sort, par exemple un talent non choisi. Désactivez l\'option pour les sorts qui ne sont jamais dans votre grimoire, comme ceux des objets.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Vous n\'avez pas ce sort actuellement, l\'élément ne s\'affiche donc que lorsqu\'il est sélectionné ici.',

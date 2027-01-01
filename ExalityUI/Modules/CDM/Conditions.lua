@@ -159,6 +159,13 @@ conditions.GLOW_KINDS = {
     pandemic = { label = 'Pandemic', order = 7 },
 }
 
+-- What a border goes around on a bar that shows its icon
+conditions.BORDER_AREAS = {
+    item = { label = 'Icon and Bar', order = 1 },
+    bar = { label = 'Bar', order = 2 },
+    icon = { label = 'Icon', order = 3 },
+}
+
 local SLOT_EFFECTS = { glow = true, border = true }
 
 ------------------------------------------------------------
@@ -376,6 +383,18 @@ end
 -- While an aura item's aura is up its slot covers the icon and bar, so these only show while it is missing.
 local BASE_LOOK = { iconColor = true, barColor = true, desaturate = true }
 
+function conditions:HasBorderAreas(node)
+    return node.display == 'bar' and data:ResolveBar(node).iconPosition ~= 'none'
+end
+
+-- The part of a bar a border goes around, nil for the whole item.
+function conditions:BorderRect(effect, iconRect, barRect)
+    if not iconRect or not barRect then
+        return nil
+    end
+    return effect.area == 'bar' and barRect or effect.area == 'icon' and iconRect or nil
+end
+
 -- While its aura is up the slot's own icon covers the item's, so icon colour has to go into the slot.
 function conditions:SlotDrawsIcon(node, key)
     if node.display == 'bar' and data:ResolveBar(node).iconPosition == 'none' then
@@ -492,7 +511,7 @@ end
 ------------------------------------------------------------
 -- Compile / resolve
 
-local function propsOf(effect, texts, candidateKey)
+local function propsOf(effect, texts, candidateKey, node)
     if effect.type == 'sound' then
         return { 'sound:' .. candidateKey }
     end
@@ -505,6 +524,10 @@ local function propsOf(effect, texts, candidateKey)
             end
         end
         return props
+    end
+    -- Borders around different parts show together
+    if effect.type == 'border' and effect.area ~= 'item' and effect.area and conditions:HasBorderAreas(node) then
+        return { 'border:' .. effect.area }
     end
     return { effect.type }
 end
@@ -548,10 +571,12 @@ function conditions:Compile(node)
                     plan.curve = plan.curve or channel == 'curve'
                     local candidateKey = index .. ':' .. effectIndex
                     local candidate = { key = candidateKey, rule = info, effect = effect, channel = channel }
+                    local props = propsOf(effect, texts, candidateKey, node)
                     if SLOT_EFFECTS[effect.type] then
+                        candidate.prop = props[1]
                         plan.overlays[#plan.overlays + 1] = candidate
                     end
-                    for _, prop in ipairs(propsOf(effect, texts, candidateKey)) do
+                    for _, prop in ipairs(props) do
                         if effect.type == 'sound' then
                             plan.sounds[#plan.sounds + 1] = prop
                         end

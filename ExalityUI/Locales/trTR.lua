@@ -745,6 +745,8 @@ EXUI:RegisterLocale('trTR', {
     ['Emote'] = 'İfade',
     ['Empowered Stage Color'] = 'Güçlendirilmiş aşama rengi',
     ['Use Own Colors'] = 'Kendi renklerini kullan',
+    ['Around'] = 'Çevresinde',
+    ['Icon and Bar'] = 'Simge ve çubuk',
     ['Hide When Not Learned'] = 'Öğrenilmediyse gizle',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Seçmediğin bir yetenek gibi, büyüye sahip olmadığın sürece öğeyi gizler ve yerini kapatır. Eşya büyüleri gibi büyü kitabında hiç bulunmayan büyüler için kapat.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Şu anda bu büyüye sahip değilsin, bu yüzden öğe yalnızca burada seçiliyken görünür.',

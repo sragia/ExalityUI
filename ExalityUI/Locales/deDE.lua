@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('deDE', {
     ['Empowered Stage Width'] = 'Breite der Machtstufen',
     ['Empowered Stage Color'] = 'Farbe der Machtstufen',
     ['Use Own Colors'] = 'Eigene Farben verwenden',
+    ['Around'] = 'Umrandet',
+    ['Icon and Bar'] = 'Symbol und Leiste',
     ['Hide When Not Learned'] = 'Ausblenden, wenn nicht erlernt',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Blendet das Element aus und schließt seine Lücke, solange du den Zauber nicht hast, z. B. bei einem nicht gewählten Talent. Schalte es für Zauber aus, die nie im Zauberbuch stehen, etwa die von Gegenständen.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Du hast diesen Zauber gerade nicht, daher wird das Element nur angezeigt, solange es hier ausgewählt ist.',

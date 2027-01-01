@@ -400,6 +400,8 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
         first[3] = B:Range(id, spec('size', 'Size', 25, {
             tooltip = { text = 'Used when the item has no Style. With a Style the border follows its shape.' },
         }), 1, 10, 1)
+        second = conditions:HasBorderAreas(node)
+            and { B:Spacer(FIRST_WIDTH), B:Dropdown(id, spec('area', 'Around', 25), conditions.BORDER_AREAS) } or nil
     elseif conditions.TEXT_EFFECTS[kind] then
         first[2] = B:Dropdown(id, spec('target', 'Text', 25), function() return textOptions(node) end)
         if kind == 'textColor' then

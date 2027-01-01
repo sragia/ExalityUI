@@ -758,6 +758,8 @@ Hide Tank
 Hide Tooltip In Combat
 Hide When Inactive
 Hide When No Stagger
+Around
+Icon and Bar
 Hide When Not Learned
 Hide When Unit Not Visible
 Hide in Boss Fights

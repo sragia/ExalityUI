@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('ruRU', {
     ['Empowered Stage Width'] = 'Ширина этапа усиления',
     ['Empowered Stage Color'] = 'Цвет этапа усиления',
     ['Use Own Colors'] = 'Свои цвета',
+    ['Around'] = 'Вокруг',
+    ['Icon and Bar'] = 'Значок и полоса',
     ['Hide When Not Learned'] = 'Скрывать, если не изучено',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Скрывает элемент и убирает его место, пока у вас нет заклинания, например невыбранного таланта. Отключите для заклинаний, которых никогда нет в книге заклинаний, например заклинаний предметов.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Сейчас у вас нет этого заклинания, поэтому элемент виден, только пока он выбран здесь.',

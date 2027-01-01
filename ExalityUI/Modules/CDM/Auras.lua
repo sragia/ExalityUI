@@ -337,7 +337,7 @@ end
 -- Drawn over the item's own border: the Style border art, or a pixel border grown outward.
 local function addBorder(button, content, effect, pandemic, level)
     local holder = CreateFrame('Frame', nil, button)
-    holder:SetAllPoints()
+    placeInSlot(holder, button, content.isBar and conditions:BorderRect(effect, content.iconRect, content.barRect) or nil)
     holder:SetFrameLevel(button:GetFrameLevel() + level)
     local color = effect.color
     local regions

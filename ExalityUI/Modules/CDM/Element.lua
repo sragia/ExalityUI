@@ -533,6 +533,8 @@ end
 
 local function clearOverlay(holder)
     local content = holder.Content
+    content:ClearAllPoints()
+    content:SetAllPoints()
     holder.Pulse:Stop()
     holder.Anim = nil
     glows:HideAll(content)
@@ -571,8 +573,12 @@ local function configureGlow(holder, frame, look, effect)
     end
 end
 
-local function configureBorder(holder, look, effect)
+local function configureBorder(holder, frame, look, effect)
     local content = holder.Content
+    local rect = conditions:BorderRect(effect, frame.iconRect, frame.barRect)
+    if rect then
+        placeRect(content, frame, rect)
+    end
     local color = effect.color
     if styles:IsStyle(look.style) then
         local _, borderArt, margins = styles:GetArt(look.style)
@@ -617,7 +623,7 @@ function element:ApplyRules(frame, plan, look)
         if candidate.effect.type == 'glow' then
             configureGlow(holder, frame, look, candidate.effect)
         else
-            configureBorder(holder, look, candidate.effect)
+            configureBorder(holder, frame, look, candidate.effect)
         end
     end
     for index = count + 1, #frame.RuleOverlays do
@@ -948,11 +954,11 @@ function element:ApplyResolved(frame, state)
         end
     end
 
-    -- Glows share one property and borders another; only the winning rule's overlay shows.
+    -- Glows share one property and borders around the same part another; only the winning rule's overlay shows.
     for index, holder in ipairs(frame.RuleOverlays) do
         local candidate = holder.candidate
         if candidate then
-            local value, curve = resolve(frame, 'overlay' .. index, result[candidate.effect.type], function(c)
+            local value, curve = resolve(frame, 'overlay' .. index, result[candidate.prop], function(c)
                 return c == candidate and 1 or 0
             end, 0)
             if curve then

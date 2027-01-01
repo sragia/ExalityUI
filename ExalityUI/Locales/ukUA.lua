@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('ukUA', {
     ['Empowered Stage Width'] = 'Ширина етапу посилення',
     ['Empowered Stage Color'] = 'Колір етапу посилення',
     ['Use Own Colors'] = 'Власні кольори',
+    ['Around'] = 'Навколо',
+    ['Icon and Bar'] = 'Значок і смуга',
     ['Hide When Not Learned'] = 'Ховати, якщо не вивчено',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Ховає елемент і прибирає його місце, поки у вас немає закляття, наприклад невибраного таланту. Вимкніть для заклять, яких ніколи немає в книзі заклять, наприклад заклять предметів.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Зараз у вас немає цього закляття, тому елемент видно, лише поки його вибрано тут.',

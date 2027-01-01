@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('ptBR', {
     ['Empowered Stage Width'] = 'Largura do estágio potencializado',
     ['Empowered Stage Color'] = 'Cor do estágio potencializado',
     ['Use Own Colors'] = 'Usar cores próprias',
+    ['Around'] = 'Ao redor de',
+    ['Icon and Bar'] = 'Ícone e barra',
     ['Hide When Not Learned'] = 'Ocultar se não aprendido',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Oculta o item e fecha o espaço dele enquanto você não tem o feitiço, como um talento não escolhido. Desative para feitiços que nunca aparecem no grimório, como os de itens.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Você não tem este feitiço no momento, então o item só aparece enquanto está selecionado aqui.',

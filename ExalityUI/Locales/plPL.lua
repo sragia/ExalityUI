@@ -745,6 +745,8 @@ EXUI:RegisterLocale('plPL', {
     ['Emote'] = 'Emotka',
     ['Empowered Stage Color'] = 'Kolor wzmocnionego etapu',
     ['Use Own Colors'] = 'Użyj własnych kolorów',
+    ['Around'] = 'Wokół',
+    ['Icon and Bar'] = 'Ikona i pasek',
     ['Hide When Not Learned'] = 'Ukryj, gdy nie wyuczono',
     ['Hides the item and closes its spot while you don\'t have the spell, such as a talent you didn\'t take. Turn it off for spells that are never in your spellbook, such as those of items.'] = 'Ukrywa element i zamyka jego miejsce, gdy nie masz zaklęcia, na przykład niewybranego talentu. Wyłącz dla zaklęć, których nigdy nie ma w księdze zaklęć, takich jak zaklęcia przedmiotów.',
     ['You don\'t have this spell right now, so the item only shows while it is selected here.'] = 'Nie masz teraz tego zaklęcia, więc element jest widoczny tylko wtedy, gdy jest tu wybrany.',

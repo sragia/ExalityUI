@@ -4,7 +4,7 @@ local EXUI = select(2, ...)
 ---@class EXUICDMDefaults
 local defaults = EXUI:GetModule('cdm-defaults')
 
-defaults.SCHEMA_VERSION = 15
+defaults.SCHEMA_VERSION = 16
 
 defaults.QUESTION_MARK_ICON = 134400
 defaults.GROUP_ICON = EXUI.const.textures.logo
@@ -201,7 +201,7 @@ defaults.ITEM = {
 -- Rule effects; every effect carries type plus the keys of its entry here.
 defaults.EFFECTS = {
     glow = { kind = 'style', color = { r = 1, g = 0.82, b = 0, a = 1 }, size = 10, pulse = false },
-    border = { color = { r = 1, g = 0.82, b = 0, a = 1 }, size = 2 },
+    border = { color = { r = 1, g = 0.82, b = 0, a = 1 }, size = 2, area = 'item' },
     alpha = { value = 0.5 },
     desaturate = {},
     iconColor = { color = { r = 1, g = 0.35, b = 0.35, a = 1 } },
