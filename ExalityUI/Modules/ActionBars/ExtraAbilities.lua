@@ -50,12 +50,22 @@ local function getZoneButtons()
             table.insert(buttons, child)
         end
     end
+    table.sort(buttons, function(a, b)
+        return (a.layoutIndex or 0) < (b.layoutIndex or 0)
+    end)
     return buttons
 end
 
+local function getZoneSpacing()
+    return ZoneAbilityFrame.SpellButtonContainer.spacing or 0
+end
+
 local function getButtonsWidth(frame, config)
-    local count = frame == ZoneAbilityFrame and math.max(#getZoneButtons(), 1) or 1
-    return count * config.width + (count - 1) * (ZoneAbilityFrame and ZoneAbilityFrame.SpellButtonContainer.spacing or 0)
+    if frame ~= ZoneAbilityFrame then
+        return config.width
+    end
+    local count = math.max(#getZoneButtons(), 1)
+    return count * config.width + (count - 1) * getZoneSpacing()
 end
 
 ---The area of the buttons, without the room around them in the frames of Blizzard.
@@ -214,8 +224,9 @@ extraAbilities.ApplyPending = function(self)
 end
 
 extraAbilities.ApplyLayout = function(self)
-    local config = self.cachedConfig
-    if not ExtraAbilityContainer or not self.anchorFrame or not config then
+    -- A bar that is off has no style, its buttons are still moved into the hidden frame
+    local config = self.cachedConfig or self.anchorFrame and self.anchorFrame.exuiBarConfig
+    if not ExtraAbilityContainer or not config then
         return
     end
     if InCombatLockdown() then
@@ -272,6 +283,11 @@ extraAbilities.StyleZoneAbilityFrame = function(self, config)
         -- Its height is fixed too, with the buttons in the top left corner
         ZoneAbilityFrame.SpellButtonContainer:ClearAllPoints()
         ZoneAbilityFrame.SpellButtonContainer:SetPoint('TOPLEFT', (width - buttonsWidth) / 2, (config.height - height) / 2)
+        -- Blizzard does not place them again when their size changes
+        for i, button in ipairs(getZoneButtons()) do
+            button:ClearAllPoints()
+            button:SetPoint('TOPLEFT', (i - 1) * (config.width + getZoneSpacing()), 0)
+        end
     end
 end
 
@@ -405,6 +421,7 @@ extraAbilities.Apply = function(self, db)
             self.pendingShown = false
         else
             frame:Hide()
+            self:ApplyLayout()
         end
         return
     end
@@ -550,6 +567,7 @@ extraAbilities.InitHooks = function(self)
         hooksecurefunc(ExtraAbilityContainer, 'UpdateShownState', function()
             if manager.enabled then
                 self:ConfigureClickThrough()
+                self:ScheduleDeferredRefresh(true)
             end
         end)
     end

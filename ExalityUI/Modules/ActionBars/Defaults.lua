@@ -239,7 +239,7 @@ local function migrateExtraPosition(db)
         bar.yOffset = definitions:Get('extra').defaultAnchor.y
         return
     end
-    local source = bar.useGlobalSize ~= false and db.global or bar
+    local source = bar.useGlobalSize ~= false and (db.global or defaults.GLOBAL) or bar
     local width, height = source.width or defaults.GLOBAL.width, source.height or defaults.GLOBAL.height
     local frameWidth, frameHeight = bar.showBlizzardArtwork and 256 or 250, 120
     local x, y = 0, frameHeight / 2 - 64
@@ -249,7 +249,9 @@ local function migrateExtraPosition(db)
     end
     local sideX = point:find('LEFT') and -0.5 or point:find('RIGHT') and 0.5 or 0
     local sideY = point:find('BOTTOM') and -0.5 or point:find('TOP') and 0.5 or 0
-    if sideX ~= 0 or (bar.xOffset or 0) ~= 0 then
+    local parentPoint = bar.relativeAnchor or point
+    local isCentered = sideX == 0 and not parentPoint:find('LEFT') and not parentPoint:find('RIGHT')
+    if not isCentered or (bar.xOffset or 0) ~= 0 then
         bar.xOffset = (bar.xOffset or 0) + x + sideX * (width - frameWidth)
     end
     bar.yOffset = bar.yOffset + y + sideY * (height - frameHeight)
