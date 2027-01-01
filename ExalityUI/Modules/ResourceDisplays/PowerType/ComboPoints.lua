@@ -52,7 +52,8 @@ comboPoints.Create = function(self, frame)
             self:Update()
             return
         end
-        if (unit == 'player' and powerType == 'COMBO_POINTS') or event == 'TRAIT_CONFIG_UPDATED' or event == 'UNIT_POWER_POINT_CHARGE' then
+        if (unit == 'player' and powerType == 'COMBO_POINTS') or event == 'TRAIT_CONFIG_UPDATED'
+            or event == 'PLAYER_ENTERING_WORLD' or event == 'UNIT_POWER_POINT_CHARGE' then
             local maxComboPoints = UnitPowerMax('player', Enum.PowerType.ComboPoints)
             if maxComboPoints ~= #self.ActiveFrames then
                 self:Update()
@@ -69,7 +70,7 @@ comboPoints.Create = function(self, frame)
 
     frame.OnEvent = frame._segmentOnEvent
 
-    local events = { 'UNIT_POWER_UPDATE', 'UNIT_POWER_POINT_CHARGE', 'TRAIT_CONFIG_UPDATED', 'PLAYER_ENTERING_WORLD' }
+    local events = { 'UNIT_POWER_UPDATE', 'UNIT_MAXPOWER', 'UNIT_POWER_POINT_CHARGE', 'TRAIT_CONFIG_UPDATED', 'PLAYER_ENTERING_WORLD' }
     if EXUI:IsForever() then
         table.insert(events, 'PLAYER_TARGET_CHANGED')
     end
