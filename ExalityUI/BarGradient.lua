@@ -266,7 +266,8 @@ barGradient.FillFields = function(self, prefix, get, set, opts)
 end
 
 -- Fill, Direction and the gradient colors of a single bar.
--- opts: label, width, depends, onChange, refreshOptions, texture (LSM name getter), previewColor
+-- opts: label, width, depends, onChange, refreshOptions, texture (LSM name getter), previewColor,
+-- allowBarColor (false when the bar's own color is hidden for gradients, so the start is always picked here)
 barGradient.Fields = function(self, prefix, get, set, opts)
     opts = opts or {}
     local depends = opts.depends
@@ -279,7 +280,7 @@ barGradient.Fields = function(self, prefix, get, set, opts)
         depends = function()
             return (not depends or depends()) and IsGradient(get, prefix)
         end,
-        allowBarColor = true,
+        allowBarColor = opts.allowBarColor ~= false,
         barColor = opts.previewColor,
         presets = PRESETS,
         texture = TextureGetter(opts),

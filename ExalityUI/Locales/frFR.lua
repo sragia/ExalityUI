@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('frFR', {
     ['Empowered Stage Width'] = 'Largeur des niveaux de renforcement',
     ['Empowered Stage Color'] = 'Couleur des niveaux de renforcement',
     ['Use Own Colors'] = 'Utiliser ses propres couleurs',
+    ['Edit General Colors'] = 'Modifier les couleurs générales',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Ouvre les couleurs de la barre d\'incantation dans Général > Couleurs, communes à toutes les unités.',
     ['Spark Width'] = 'Largeur de l\'étincelle',
     ['Can Be Interrupted'] = 'Peut être interrompu',
     ['Cast Bar Fill'] = 'Remplissage de la barre d\'incantation',

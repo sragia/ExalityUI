@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('ruRU', {
     ['Empowered Stage Width'] = 'Ширина этапа усиления',
     ['Empowered Stage Color'] = 'Цвет этапа усиления',
     ['Use Own Colors'] = 'Свои цвета',
+    ['Edit General Colors'] = 'Изменить общие цвета',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Открывает цвета полосы заклинаний в разделе Общие > Цвета, единые для всех юнитов.',
     ['Spark Width'] = 'Ширина искры',
     ['Can Be Interrupted'] = 'Можно прервать',
     ['Cast Bar Fill'] = 'Заполнение полосы заклинаний',

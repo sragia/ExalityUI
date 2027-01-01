@@ -87,6 +87,33 @@ focus.Init = function(self)
         ['powerHeight'] = 3,
         ['powerOrientation'] = 'HORIZONTAL',
         ['powerReverseFill'] = false,
+        -- Cast Bar
+        ['castbarEnable'] = false,
+        ['castbarStyle'] = '',
+        ['castbarAnchorToFrame'] = true,
+        ['castbarAnchorPoint'] = 'TOP',
+        ['castbarRelativeAnchorPoint'] = 'BOTTOM',
+        ['castbarXOff'] = 0,
+        ['castbarYOff'] = 0,
+        ['castbarAnchorPointUIParent'] = 'CENTER',
+        ['castbarRelativeAnchorPointUIParent'] = 'CENTER',
+        ['castbarXOffUIParent'] = 100,
+        ['castbarYOffUIParent'] = -140,
+        ['castbarMatchFrameWidth'] = true,
+        ['castbarWidth'] = 300,
+        ['castbarHeight'] = 18,
+        ['castbarFont'] = 'DMSans',
+        ['castbarFontSize'] = 11,
+        ['castbarFontFlag'] = 'OUTLINE',
+        ['castbarFontColor'] = { r = 1, g = 1, b = 1, a = 1 },
+        ['castbarBackgroundColor'] = { r = 0, g = 0, b = 0, a = 0.5 },
+        ['castbarBackgroundBorderColor'] = { r = 0, g = 0, b = 0, a = 1 },
+        ['castbarForegroundColor'] = { r = 0.35, g = 0.17, b = 0, a = 1 },
+        ['castbarOverrideColor'] = false,
+        ['castbarEmpoweredStageWidth'] = 1,
+        ['castbarEmpoweredStageColor'] = { r = 1, g = 1, b = 1, a = 1 },
+        ['castbarSparkWidth'] = 1,
+        ['castbarSparkColor'] = { r = 1, g = 1, b = 1, a = 1 },
         -- Raid Target Indicator
         ['raidTargetIndicatorEnable'] = true,
         ['raidTargetIndicatorAnchorPoint'] = 'CENTER',
@@ -178,6 +205,7 @@ focus.Create = function(self, frame)
     frame.Power = EXUI:GetModule('uf-element-power'):Create(frame)
     frame.RaidTargetIndicator = EXUI:GetModule('uf-element-raid-target-indicator'):Create(frame)
     frame.RaidRoles = EXUI:GetModule('uf-element-raid-roles'):Create(frame)
+    frame.Castbar = EXUI:GetModule('uf-element-cast-bar'):Create(frame)
     frame.HealthPrediction = EXUI:GetModule('uf-element-healthprediction'):Create(frame)
     frame.PhaseIndicator = EXUI:GetModule('uf-element-phase-indicator'):Create(frame)
     frame.Offline = EXUI:GetModule('uf-element-offline'):Create(frame)

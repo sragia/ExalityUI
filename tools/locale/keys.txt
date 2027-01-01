@@ -511,6 +511,7 @@ Eclipse Colors
 Edge
 Edit
 Edit Box
+Edit General Colors
 Edit Mode
 Edit Mode closed because you entered combat.
 Edit Tab
@@ -1109,6 +1110,7 @@ Open Settings
 Open World
 Open in Cooldown Manager
 Open options
+Opens the Cast Bar colors in General > Colors, shared by all units.
 Opens the switch for it
 Opens this page
 Options closed because you entered combat.

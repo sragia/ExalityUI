@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('deDE', {
     ['Empowered Stage Width'] = 'Breite der Machtstufen',
     ['Empowered Stage Color'] = 'Farbe der Machtstufen',
     ['Use Own Colors'] = 'Eigene Farben verwenden',
+    ['Edit General Colors'] = 'Allgemeine Farben bearbeiten',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Öffnet die Farben der Zauberleiste unter Allgemein > Farben, die für alle Einheiten gelten.',
     ['Spark Width'] = 'Funkenbreite',
     ['Can Be Interrupted'] = 'Unterbrechbar',
     ['Cast Bar Fill'] = 'Füllung der Zauberleiste',

@@ -12,6 +12,20 @@ local LSM = LibStub('LibSharedMedia-3.0')
 ---@class EXUIUnitFramesOptionsCastBar
 local castBar = EXUI:GetModule('uf-options-cast-bar')
 
+local function openGeneralColors()
+    EXUI:GetModule('options-search-panel'):Open({
+        module = 'Unit Frames',
+        tabID = 'general',
+        itemID = 'colors',
+        target = {
+            type = 'dropdown',
+            name = 'castbarGradientMode',
+            label = 'Bar Fill',
+            heading = 'Cast Bar',
+        },
+    })
+end
+
 castBar.GetOptions = function(self, unit)
     local function get(key)
         return core:GetValueForUnit(unit, key)
@@ -22,6 +36,9 @@ castBar.GetOptions = function(self, unit)
     end
     local function overridden()
         return get('castbarOverrideColor')
+    end
+    local function solidOverride()
+        return overridden() and get('castbarGradientMode') ~= 'gradient'
     end
     local function anchoredToFrame()
         return get('castbarAnchorToFrame')
@@ -230,7 +247,18 @@ castBar.GetOptions = function(self, unit)
             end,
             width = 50
         },
-        color({ name = 'castbarForegroundColor', label = 'Bar Color', depends = overridden }),
+        {
+            type = 'button',
+            label = 'Edit General Colors',
+            name = 'castbarEditGeneralColors',
+            tooltip = { text = 'Opens the Cast Bar colors in General > Colors, shared by all units.' },
+            depends = function()
+                return not overridden()
+            end,
+            onClick = openGeneralColors,
+            width = 25
+        },
+        color({ name = 'castbarForegroundColor', label = 'Bar Color', depends = solidOverride }),
         {
             type = 'spacer',
             width = 25
@@ -246,6 +274,7 @@ castBar.GetOptions = function(self, unit)
                 return override ~= '' and override or core:GetValueForUnit('general', 'statusBarTexture')
             end,
             previewColor = function() return get('castbarForegroundColor') end,
+            allowBarColor = false,
             onChange = function() core:UpdateFrameForUnit(unit) end,
             refreshOptions = function() optionsCore:RefreshCurrentView() end,
         }))

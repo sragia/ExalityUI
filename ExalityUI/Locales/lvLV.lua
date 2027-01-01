@@ -745,6 +745,8 @@ EXUI:RegisterLocale('lvLV', {
     ['Emote'] = 'Emocija',
     ['Empowered Stage Color'] = 'Pastiprinātās stadijas krāsa',
     ['Use Own Colors'] = 'Lietot savas krāsas',
+    ['Edit General Colors'] = 'Rediģēt vispārīgās krāsas',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Atver burvestības joslas krāsas sadaļā Vispārīgi > Krāsas, kas kopīgas visām vienībām.',
     ['Empowered Stage Width'] = 'Pastiprinātās stadijas platums',
     ['Enable Button Drawer'] = 'Ieslēgt pogu atvilktni',
     ['Collects the buttons of other addons in a small panel that opens at the minimap.'] = 'Savāc citu papildinājumu pogas mazā panelī, kas atveras pie minikartes.',

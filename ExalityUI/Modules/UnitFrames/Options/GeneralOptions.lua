@@ -486,6 +486,7 @@ for _, menu in ipairs(generalOption.menu) do
         EXUI.utils.spreadTable(options, EXUI.barGradient:Fields('castbar', generalGet, generalSet, {
             texture = statusBarTexture,
             previewColor = function() return generalGet('castbarForegroundColor') end,
+            allowBarColor = false,
             onChange = updateFrames,
             refreshOptions = function() core:RefreshCurrentView() end,
         }))
@@ -493,6 +494,7 @@ for _, menu in ipairs(generalOption.menu) do
             type = 'color-picker',
             label = 'Bar Color',
             name = 'castbarForegroundColor',
+            depends = function() return not isGradient('castbar')() end,
             currentValue = function() return generalGet('castbarForegroundColor') end,
             onChange = function(value)
                 generalSet('castbarForegroundColor', value)

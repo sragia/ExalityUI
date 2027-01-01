@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('itIT', {
     ['Empowered Stage Width'] = 'Larghezza fase potenziata',
     ['Empowered Stage Color'] = 'Colore fase potenziata',
     ['Use Own Colors'] = 'Usa colori propri',
+    ['Edit General Colors'] = 'Modifica colori generali',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Apre i colori della barra di lancio in Generale > Colori, condivisi da tutte le unità.',
     ['Spark Width'] = 'Larghezza scintilla',
     ['Can Be Interrupted'] = 'Può essere interrotto',
     ['Cast Bar Fill'] = 'Riempimento barra di lancio',

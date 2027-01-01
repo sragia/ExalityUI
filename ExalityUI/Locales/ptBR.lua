@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('ptBR', {
     ['Empowered Stage Width'] = 'Largura do estágio potencializado',
     ['Empowered Stage Color'] = 'Cor do estágio potencializado',
     ['Use Own Colors'] = 'Usar cores próprias',
+    ['Edit General Colors'] = 'Editar cores gerais',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Abre as cores da barra de conjuração em Geral > Cores, compartilhadas por todas as unidades.',
     ['Spark Width'] = 'Largura do brilho',
     ['Can Be Interrupted'] = 'Pode ser interrompido',
     ['Cast Bar Fill'] = 'Preenchimento da barra de conjuração',

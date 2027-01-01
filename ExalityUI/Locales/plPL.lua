@@ -745,6 +745,8 @@ EXUI:RegisterLocale('plPL', {
     ['Emote'] = 'Emotka',
     ['Empowered Stage Color'] = 'Kolor wzmocnionego etapu',
     ['Use Own Colors'] = 'Użyj własnych kolorów',
+    ['Edit General Colors'] = 'Edytuj ogólne kolory',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Otwiera kolory paska rzucania w Ogólne > Kolory, wspólne dla wszystkich jednostek.',
     ['Empowered Stage Width'] = 'Szerokość wzmocnionego etapu',
     ['Enable Button Drawer'] = 'Włącz szufladę przycisków',
     ['Collects the buttons of other addons in a small panel that opens at the minimap.'] = 'Zbiera przyciski innych dodatków w małym panelu otwieranym przy minimapie.',

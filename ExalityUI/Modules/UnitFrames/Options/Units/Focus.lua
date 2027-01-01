@@ -120,6 +120,19 @@ core:AddOption({
             }
         },
         {
+            name = 'Cast Bar',
+            id = 'castbar',
+            allowPreview = true,
+            options = {
+                function()
+                    return EXUI:GetModule('uf-options-generic-enable'):GetOptions('focus', 'castbar')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-cast-bar'):GetOptions('focus')
+                end
+            }
+        },
+        {
             name = 'Buffs & Debuffs',
             id = 'auras',
             options = {

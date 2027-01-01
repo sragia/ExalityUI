@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('zhCN', {
     ['Empowered Stage Width'] = '蓄力阶段宽度',
     ['Empowered Stage Color'] = '蓄力阶段颜色',
     ['Use Own Colors'] = '使用单独的颜色',
+    ['Edit General Colors'] = '编辑常规颜色',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = '打开常规 > 颜色中的施法条颜色，所有单位共用。',
     ['Spark Width'] = '火花宽度',
     ['Can Be Interrupted'] = '可以打断',
     ['Cast Bar Fill'] = '施法条填充方式',

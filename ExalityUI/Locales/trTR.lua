@@ -745,6 +745,8 @@ EXUI:RegisterLocale('trTR', {
     ['Emote'] = 'İfade',
     ['Empowered Stage Color'] = 'Güçlendirilmiş aşama rengi',
     ['Use Own Colors'] = 'Kendi renklerini kullan',
+    ['Edit General Colors'] = 'Genel renkleri düzenle',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Tüm birimlerin ortak kullandığı büyü çubuğu renklerini Genel > Renkler bölümünde açar.',
     ['Empowered Stage Width'] = 'Güçlendirilmiş aşama genişliği',
     ['Enable Button Drawer'] = 'Düğme çekmecesini etkinleştir',
     ['Collects the buttons of other addons in a small panel that opens at the minimap.'] = 'Diğer eklentilerin düğmelerini mini haritada açılan küçük bir panelde toplar.',

@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('ukUA', {
     ['Empowered Stage Width'] = 'Ширина етапу посилення',
     ['Empowered Stage Color'] = 'Колір етапу посилення',
     ['Use Own Colors'] = 'Власні кольори',
+    ['Edit General Colors'] = 'Редагувати загальні кольори',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = 'Відкриває кольори смуги заклинань у розділі Загальні > Кольори, спільні для всіх юнітів.',
     ['Spark Width'] = 'Ширина іскри',
     ['Can Be Interrupted'] = 'Можна перервати',
     ['Cast Bar Fill'] = 'Заповнення смуги заклинань',

@@ -1344,6 +1344,8 @@ EXUI:RegisterLocale('koKR', {
     ['Empowered Stage Width'] = '강화 단계 너비',
     ['Empowered Stage Color'] = '강화 단계 색상',
     ['Use Own Colors'] = '별도 색상 사용',
+    ['Edit General Colors'] = '일반 색상 편집',
+    ['Opens the Cast Bar colors in General > Colors, shared by all units.'] = '모든 유닛이 함께 쓰는 시전 바 색상을 일반 > 색상에서 엽니다.',
     ['Spark Width'] = '불꽃 너비',
     ['Can Be Interrupted'] = '차단 가능',
     ['Cast Bar Fill'] = '시전 바 채우기',
