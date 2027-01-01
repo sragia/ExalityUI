@@ -60,10 +60,14 @@ test('a button that comes up in combat is where the box was', function()
     clear()
     configure()
     extra:ApplyLayout()
-    -- No layout of ours, as in combat
-    ExtraAbilityContainer:AddFrame(ExtraActionBarFrame, 100)
+    -- Blizzard's own layout only, as in combat
+    extra.applyingLayout = true
+    ExtraActionBarFrame:SetParent(ExtraAbilityContainer)
+    ExtraActionBarFrame.layoutIndex = 1
+    ExtraActionBarFrame:Show()
     ExtraAbilityContainer:Layout()
     checkInBox(ExtraActionBarFrame.button, 0)
+    extra.applyingLayout = false
     clear()
 end)
 
@@ -134,12 +138,56 @@ test('zone abilities with several buttons fill the box', function()
     configure()
     local container = ZoneAbilityFrame.SpellButtonContainer
     local buttons = { CreateFrame('Button', nil, container), CreateFrame('Button', nil, container) }
+    for i, button in ipairs(buttons) do
+        button.layoutIndex = i
+    end
     extra:StyleZoneAbilityFrame(extra.cachedConfig)
     show(ZoneAbilityFrame, 200)
     container:SetSize(84, 52)
     near(84, extra.anchorFrame:GetWidth(), 'width')
     near(extra.anchorFrame:GetLeft(), container:GetLeft(), 'x')
+    for _, size in ipairs({ 60, 40 }) do
+        configure({ width = size, height = size })
+        container:SetSize(1, 52)
+        near(extra.anchorFrame:GetLeft(), buttons[1]:GetLeft(), 'first')
+        near(extra.anchorFrame:GetRight(), buttons[2]:GetRight(), 'second')
+        near(extra.anchorFrame:GetTop(), buttons[2]:GetTop(), 'top')
+    end
     for _, button in ipairs(buttons) do button:Hide() end
     clear()
     configure()
+end)
+
+test('the box shrinks when one of two abilities goes away', function()
+    clear()
+    configure()
+    show(ExtraActionBarFrame, 100)
+    show(ZoneAbilityFrame, 200)
+    near(84, extra.anchorFrame:GetWidth(), 'both')
+    ExtraAbilityContainer:RemoveFrame(ExtraActionBarFrame)
+    Mecha.AdvanceTime(0.1)
+    near(40, extra.anchorFrame:GetWidth(), 'one')
+    clear()
+end)
+
+test('a bar that is off at login hides the button', function()
+    clear()
+    configure()
+    extra.cachedConfig = nil
+    ExtraAbilityContainer:SetParent(UIParent)
+    configure({ enable = false })
+    ExtraAbilityContainer:AddFrame(ExtraActionBarFrame, 100)
+    Mecha.AdvanceTime(0.1)
+    assertFalse(ExtraActionBarFrame.button:IsVisible())
+    clear()
+    configure({ enable = true })
+end)
+
+test('a bar on a side of the screen is not taken for a centered one', function()
+    local db = defaults:BuildFullDefaults()
+    db.__exuiDefaultsVersion = 5
+    local bar = db.bars.extra
+    bar.anchorPoint, bar.relativeAnchor, bar.xOffset, bar.yOffset = 'BOTTOM', 'BOTTOMLEFT', 0, 100
+    defaults:MergeIntoDB(db)
+    assertEquals(-103, bar.xOffset)
 end)
