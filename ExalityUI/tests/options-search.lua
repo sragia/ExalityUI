@@ -356,7 +356,7 @@ test('escape clears first, enter opens the first result', function()
     assertTrue(main.window:IsShown())
 
     Mecha.Type('minimap')
-    Mecha.AdvanceTime(1)
+    WaitForResults()
     Mecha.PressKey('ENTER')
     Mecha.AdvanceTime(0.3)
     assertEquals('Minimap', controller:GetSelectedModuleName())
