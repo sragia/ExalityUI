@@ -146,7 +146,11 @@ statusBar.Update = function(self, frame)
     helpers:ClearResourceBarColorCurve(bar)
 
     self:ApplyBaseColor(frame)
-    EXUI.barGradient:Apply(bar, 'bar', function(key) return db[key] end)
+    if helpers:UsesColorByAmount(bar, db) then
+        helpers:ApplyAmountGradient(bar, db)
+    else
+        EXUI.barGradient:Apply(bar, 'bar', function(key) return db[key] end)
+    end
 
     self:UpdateTickMarks(frame)
 end

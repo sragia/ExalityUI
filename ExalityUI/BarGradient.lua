@@ -178,6 +178,11 @@ barGradient.SyncMasks = function(self, region)
     end
 end
 
+-- Used until the player picks colors
+barGradient.GetDefaultColors = function(self)
+    return DEFAULT_COLORS
+end
+
 -- Labels are English, options pages translate them.
 barGradient.GetDirections = function(self)
     return DIRECTIONS

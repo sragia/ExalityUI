@@ -204,6 +204,7 @@ function helpers:ClearResourceBarColorCurve(bar)
     end
     bar._lowResourceColorCurve = nil
     bar._lowResourceColorCurveSig = nil
+    bar._lowResourceEndCurve = nil
 end
 
 local curveCache = setmetatable({}, { __mode = 'k' })
@@ -250,12 +251,29 @@ function helpers:GetResourceColorCurvePoints(db)
     return points
 end
 
+local function usesGradient(db)
+    return db.barGradientMode == 'gradient'
+end
+
+local function getGradientColors(db)
+    return db.barGradientColors or EXUI.barGradient:GetDefaultColors()
+end
+
+function helpers:UsesColorByAmount(bar, db)
+    return db.resourceColorCurveEnabled and not bar.NOCOLOR and C_CurveUtil and C_CurveUtil.CreateColorCurve
+        and #self:GetResourceColorCurvePoints(db) > 0 or false
+end
+
 function helpers:GetResourceColorCurveSignature(db, normalColor)
     normalColor = normalColor or self:GetResourceBarNormalColor(db)
     local cache = GetCurveCache(db)
     local base = cache.sigBase
     if not base then
-        local parts = { tostring(db.resourceColorCurveEnabled) }
+        local parts = { tostring(db.resourceColorCurveEnabled), tostring(db.barGradientMode) }
+        if usesGradient(db) then
+            local to = getGradientColors(db).to
+            parts[#parts + 1] = string.format('%s|%s|%s|%s', to.r, to.g, to.b, to.a or 1)
+        end
         for _, point in ipairs(self:GetResourceColorCurvePoints(db)) do
             local color = point.color or {}
             parts[#parts + 1] = string.format(
@@ -279,7 +297,8 @@ function helpers:GetResourceColorCurveSignature(db, normalColor)
     return cache.sig
 end
 
-function helpers:BuildResourcePercentColorCurve(db, normalColor)
+---@param convert? fun(color: table): table applied to the color of every point
+function helpers:BuildResourcePercentColorCurve(db, normalColor, convert)
     if not C_CurveUtil or not C_CurveUtil.CreateColorCurve or not CreateColor then
         return nil
     end
@@ -302,6 +321,7 @@ function helpers:BuildResourcePercentColorCurve(db, normalColor)
         local fraction = math.min(math.max((point.percent or 0) / 100, 0), 1)
         local color = point.color
         if color then
+            color = convert and convert(color) or color
             curve:AddPoint(fraction, CreateColor(color.r, color.g, color.b, color.a or 1))
         end
     end
@@ -309,58 +329,73 @@ function helpers:BuildResourcePercentColorCurve(db, normalColor)
     local last = points[#points]
     local lastFraction = math.min(math.max((last.percent or 0) / 100, 0), 1)
     if last and last.color and lastFraction < 1 then
-        curve:AddPoint(1, CreateColor(last.color.r, last.color.g, last.color.b, last.color.a or 1))
+        local color = convert and convert(last.color) or last.color
+        curve:AddPoint(1, CreateColor(color.r, color.g, color.b, color.a or 1))
     end
 
     return curve
 end
 
-function helpers:ApplyResourceBarColor(bar, db, current, max, normalColor, powerType)
-    if not bar or not db or not db.resourceColorCurveEnabled then
-        return false
+-- The color at the start of the bar by amount, and with a gradient fill the color at its end
+local function getAmountCurves(bar, db)
+    local normalColor = helpers:GetResourceBarNormalColor(db)
+    local gradient = usesGradient(db) and getGradientColors(db)
+    if gradient and gradient.from then
+        normalColor = gradient.from
     end
-    if not C_CurveUtil or not C_CurveUtil.CreateColorCurve or not CreateColor then
-        return false
-    end
-
-    normalColor = normalColor or self:GetResourceBarNormalColor(db)
-
-    local signature = self:GetResourceColorCurveSignature(db, normalColor)
-    local curve = bar._lowResourceColorCurve
-    if not curve or bar._lowResourceColorCurveSig ~= signature then
-        if #self:GetResourceColorCurvePoints(db) == 0 then
-            return false
-        end
-        curve = self:BuildResourcePercentColorCurve(db, normalColor)
-        bar._lowResourceColorCurve = curve
+    local signature = helpers:GetResourceColorCurveSignature(db, normalColor)
+    if not bar._lowResourceColorCurve or bar._lowResourceColorCurveSig ~= signature then
+        bar._lowResourceColorCurve = helpers:BuildResourcePercentColorCurve(db, normalColor)
+        bar._lowResourceEndCurve = gradient and helpers:BuildResourcePercentColorCurve(db, gradient.to, function(color)
+            return EXUI.barGradient:DefaultEnd(color)
+        end) or nil
         bar._lowResourceColorCurveSig = signature
     end
+    return bar._lowResourceColorCurve, bar._lowResourceEndCurve
+end
 
-    if not curve then
+-- evaluate returns the color of a curve. It can be secret, so it only goes on to the bar.
+local function applyAmountColor(bar, db, evaluate, ...)
+    local startCurve, endCurve = getAmountCurves(bar, db)
+    local color = startCurve and evaluate(startCurve, ...)
+    if not color then
         return false
     end
+    bar:SetStatusBarColor(color:GetRGB())
+    bar._amountEndColor = endCurve and evaluate(endCurve, ...) or nil
+    EXUI.barGradient:SetEndColor(bar, bar._amountEndColor)
+    return true
+end
 
-    if powerType and UnitPowerPercent then
-        local color = UnitPowerPercent('player', powerType, false, curve)
-        if color and color.GetRGB then
-            bar:SetStatusBarColor(color:GetRGB())
-            return true
-        end
-    end
+local function evaluatePower(curve, powerType)
+    return UnitPowerPercent('player', powerType, false, curve)
+end
 
-    if current ~= nil and max > 0 and not issecretvalue(current) then
-        local color = curve:Evaluate(current / max)
-        if color and color.GetRGB then
-            bar:SetStatusBarColor(color:GetRGB())
-            return true
-        end
-    end
+local function evaluateFraction(curve, fraction)
+    return curve:Evaluate(fraction)
+end
 
-    return false
+local function evaluateDuration(curve, duration)
+    return duration:EvaluateRemainingPercent(curve)
+end
+
+-- A gradient whose colors follow the amount, painted again with the last ones
+function helpers:ApplyAmountGradient(bar, db)
+    EXUI.barGradient:ApplyRamp(bar, usesGradient(db), db.barGradientDirection)
+    EXUI.barGradient:SetEndColor(bar, bar._amountEndColor)
 end
 
 function helpers:ApplyBarThresholdColor(bar, db, current, max, powerType)
-    return self:ApplyResourceBarColor(bar, db, current, max, self:GetResourceBarNormalColor(db), powerType)
+    if not bar or not db or not self:UsesColorByAmount(bar, db) then
+        return false
+    end
+    if powerType and UnitPowerPercent and applyAmountColor(bar, db, evaluatePower, powerType) then
+        return true
+    end
+    if current ~= nil and max > 0 and not issecretvalue(current) then
+        return applyAmountColor(bar, db, evaluateFraction, current / max)
+    end
+    return false
 end
 
 function helpers:UsesPowerFade(db)
@@ -416,38 +451,11 @@ function helpers:ApplyPowerFadeAlpha(frame, current, max, powerType)
 end
 
 function helpers:ApplyDurationBarColor(bar, db, duration)
-    if not bar or not db or not duration or not db.resourceColorCurveEnabled then
+    if not bar or not db or not duration or not duration.EvaluateRemainingPercent
+        or not self:UsesColorByAmount(bar, db) then
         return false
     end
-    if not C_CurveUtil or not C_CurveUtil.CreateColorCurve or not CreateColor then
-        return false
-    end
-    if not duration.EvaluateRemainingPercent then
-        return false
-    end
-
-    local normalColor = self:GetResourceBarNormalColor(db)
-    local signature = self:GetResourceColorCurveSignature(db, normalColor)
-    local curve = bar._lowResourceColorCurve
-    if not curve or bar._lowResourceColorCurveSig ~= signature then
-        if #self:GetResourceColorCurvePoints(db) == 0 then
-            return false
-        end
-        curve = self:BuildResourcePercentColorCurve(db, normalColor)
-        bar._lowResourceColorCurve = curve
-        bar._lowResourceColorCurveSig = signature
-    end
-    if not curve then
-        return false
-    end
-
-    local color = duration:EvaluateRemainingPercent(curve)
-    if color ~= nil and color.GetRGB then
-        bar:SetStatusBarColor(color:GetRGB())
-        return true
-    end
-
-    return false
+    return applyAmountColor(bar, db, evaluateDuration, duration)
 end
 
 function helpers:ApplyReverseFill(bar, reverseFill)

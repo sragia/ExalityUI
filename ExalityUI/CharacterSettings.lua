@@ -41,9 +41,17 @@ local function positionGroup(key)
     end
 end
 
--- Lists and colors are kept or replaced as a whole
+local function isColor(value)
+    return type(value) == 'table' and type(value.r) == 'number' and type(value.g) == 'number' and type(value.b) == 'number'
+end
+
+local function isListOrColor(value)
+    return value[1] ~= nil or isColor(value)
+end
+
+-- Lists, colors and gradients are kept or replaced as a whole
 local function isWhole(value)
-    return value[1] ~= nil or (type(value.r) == 'number' and type(value.g) == 'number' and type(value.b) == 'number')
+    return isListOrColor(value) or isColor(value.to)
 end
 
 local function copy(value)
@@ -137,7 +145,8 @@ local function apply(target, patch)
         end
     end
     for key, inner in pairs(patch.c or {}) do
-        if type(target[key]) == 'table' and not isWhole(target[key]) then
+        -- Saved changes can still have parts of a gradient
+        if type(target[key]) == 'table' and not isListOrColor(target[key]) then
             local innerInverse = apply(target[key], inner)
             if innerInverse then
                 inverse = put(inverse, 'c', key, innerInverse)

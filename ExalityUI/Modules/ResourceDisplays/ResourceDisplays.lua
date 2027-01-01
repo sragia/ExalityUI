@@ -1663,6 +1663,8 @@ core.UpdateValueForDisplay = function(self, displayID, key, value)
         or key == 'resourceColorCurveEnabled'
         or key == 'barColor'
         or key == 'useClassColor'
+        or key == 'barGradientMode'
+        or key == 'barGradientColors'
         or key == 'lowResourceColor' then
         helpers:InvalidateResourceColorCurveCache(displayDB[displayID])
     end

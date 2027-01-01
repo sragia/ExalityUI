@@ -257,6 +257,9 @@ function preview:ApplyBarPreview(frame, resourceType)
     if frame.StatusBar then
         frame.StatusBar:SetMinMaxValues(0, max)
         frame.StatusBar:SetValue(current)
+        if frame.db and not frame.StatusBar.NOCOLOR then
+            EXUI:GetModule('resource-displays-helpers'):ApplyBarThresholdColor(frame.StatusBar, frame.db, current, max)
+        end
     end
     if frame.CostClip then
         frame.CostClip:Hide()

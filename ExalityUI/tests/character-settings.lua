@@ -90,6 +90,36 @@ test('a change for everyone replaces the value of the character', function()
     Back()
 end)
 
+local function Gradient(r, g)
+    return { from = { r = r, g = 0, b = 0, a = 1 }, to = { r = 0, g = g, b = 0, a = 1 } }
+end
+
+test('a gradient is changed for everyone as a whole', function()
+    Fresh('Gradient', { bar = { width = 1 }, other = { gradient = Gradient(1, 1) } })
+    scope:SetEnabled(true)
+    data:GetData().bar.gradient = Gradient(1, 0)
+    data:GetData().other.gradient = Gradient(0.5, 0.5)
+    scope:SetEnabled(false)
+    data:GetData().bar.gradient = Gradient(1, 1)
+    data:GetData().other.gradient = Gradient(0.5, 0.7)
+    assertEquals(1, Shared().bar.gradient.to.g)
+    assertEquals(0.5, Shared().other.gradient.from.r)
+    assertFalse(scope:HasChanges())
+    Back()
+end)
+
+test('changes saved with only a part of a gradient still load', function()
+    Fresh('GradientPart', { bar = { gradient = Gradient(1, 1) } })
+    scope:SetEnabled(true)
+    data:GetData().bar.gradient = Gradient(1, 0.5)
+    scope:Close()
+    Saved().changes = { c = { bar = { c = { gradient = { v = { to = { r = 0, g = 0.3, b = 0, a = 1 } } } } } } }
+    Reload()
+    assertEquals(0.3, data:GetData().bar.gradient.to.g)
+    assertEquals(1, Shared().bar.gradient.to.g)
+    Back()
+end)
+
 test('removed and added things stay with the character', function()
     Fresh('Nodes', { nodes = { a = { x = 1 }, b = { x = 2 } } })
     scope:SetEnabled(true)

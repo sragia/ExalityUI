@@ -15,6 +15,7 @@ local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 
 devourerFury.Create = function(self, frame)
+    frame.powerType = Enum.PowerType.Fury
     frame.IsActive = function(self) return devourerFury:IsActive(self) end
     frame.KeepsAlpha = function(self)
         return helpers:UsesPowerFade(self.db) and not self.editing and not preview:ShouldUsePreview(self)
