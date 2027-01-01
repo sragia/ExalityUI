@@ -150,6 +150,12 @@ local function readUses(spellID)
     return C_StringUtil.TruncateWhenZero(uses)
 end
 
+function sources:HasCharges(source)
+    local spellID = source.type == 'spell' and tonumber(source.spellID)
+    local charges = spellID and C_Spell.GetSpellCharges(spellID)
+    return charges and charges.maxCharges > 1 or false
+end
+
 -- isActive / isOnGCD / maxCharges are NeverSecret; counts and timings only go to widgets.
 local function readSpell(state, spellID, source, trustGCD)
     local cooldown = C_Spell.GetSpellCooldown(spellID)

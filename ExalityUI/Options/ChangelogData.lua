@@ -45,6 +45,7 @@ EXUI.GetChangelog = function()
                         { 'Fixed',    'Tracked debuffs on yourself showing the icon and timer of another debuff you cast on yourself earlier' },
                         { 'Fixed',    'Gap of 1px between the icon and the bottom border, visible on buffs and debuffs' },
                         { 'Fixed',    'Use counts of spells, such as the orbs on Expel Harm, not showing' },
+                        { 'Fixed',    'Charges of a spell always showing 2 while its item is selected in the options' },
                         { 'Fixed',    "Icon Color rules on a linked buff or debuff not working when Blizzard's Cooldown Manager does not track it" },
                     },
                 },
