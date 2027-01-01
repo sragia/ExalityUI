@@ -867,6 +867,7 @@ EXUI:RegisterLocale('zhTW', {
     ['Set Alpha'] = '設定透明度',
     ['Desaturate Icon'] = '圖示去色',
     ['Icon Color'] = '圖示顏色',
+    ['Bar Background'] = '條背景',
     ['Bar Color'] = '條顏色',
     ['Text Color'] = '文字顏色',
     ['Aura Time Text Color'] = '光環時間文字顏色',

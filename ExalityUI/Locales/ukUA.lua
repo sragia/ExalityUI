@@ -867,6 +867,7 @@ EXUI:RegisterLocale('ukUA', {
     ['Set Alpha'] = 'Задати прозорість',
     ['Desaturate Icon'] = 'Знебарвити значок',
     ['Icon Color'] = 'Колір значка',
+    ['Bar Background'] = 'Фон смуги',
     ['Bar Color'] = 'Колір смуги',
     ['Text Color'] = 'Колір тексту',
     ['Aura Time Text Color'] = 'Колір тексту часу аури',

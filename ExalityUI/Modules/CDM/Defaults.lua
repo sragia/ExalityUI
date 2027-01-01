@@ -206,6 +206,7 @@ defaults.EFFECTS = {
     desaturate = {},
     iconColor = { color = { r = 1, g = 0.35, b = 0.35, a = 1 } },
     barColor = { color = { r = 1, g = 0.35, b = 0.35, a = 1 } },
+    barBackground = { color = { r = 1, g = 0.35, b = 0.35, a = 0.5 } },
     textColor = { target = 'all', color = { r = 1, g = 0.2, b = 0.2, a = 1 } },
     textSize = { target = 'all', size = 16 },
     textPosition = { target = 'all', anchorPoint = 'CENTER', relativePoint = 'CENTER', XOff = 0, YOff = 0 },

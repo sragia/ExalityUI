@@ -867,6 +867,7 @@ EXUI:RegisterLocale('deDE', {
     ['Set Alpha'] = 'Alpha setzen',
     ['Desaturate Icon'] = 'Symbol entsättigen',
     ['Icon Color'] = 'Symbolfarbe',
+    ['Bar Background'] = 'Leistenhintergrund',
     ['Bar Color'] = 'Leistenfarbe',
     ['Text Color'] = 'Textfarbe',
     ['Aura Time Text Color'] = 'Textfarbe der Auradauer',

@@ -867,6 +867,7 @@ EXUI:RegisterLocale('koKR', {
     ['Set Alpha'] = '투명도 설정',
     ['Desaturate Icon'] = '아이콘 흑백 처리',
     ['Icon Color'] = '아이콘 색상',
+    ['Bar Background'] = '바 배경',
     ['Bar Color'] = '바 색상',
     ['Text Color'] = '텍스트 색상',
     ['Aura Time Text Color'] = '효과 시간 텍스트 색상',

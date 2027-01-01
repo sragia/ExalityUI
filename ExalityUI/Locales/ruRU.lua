@@ -867,6 +867,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Set Alpha'] = 'Задать прозрачность',
     ['Desaturate Icon'] = 'Обесцветить значок',
     ['Icon Color'] = 'Цвет значка',
+    ['Bar Background'] = 'Фон полосы',
     ['Bar Color'] = 'Цвет полосы',
     ['Text Color'] = 'Цвет текста',
     ['Aura Time Text Color'] = 'Цвет текста времени ауры',

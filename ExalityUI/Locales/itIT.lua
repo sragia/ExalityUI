@@ -867,6 +867,7 @@ EXUI:RegisterLocale('itIT', {
     ['Set Alpha'] = 'Imposta trasparenza',
     ['Desaturate Icon'] = 'Desatura icona',
     ['Icon Color'] = 'Colore icona',
+    ['Bar Background'] = 'Sfondo della barra',
     ['Bar Color'] = 'Colore barra',
     ['Text Color'] = 'Colore testo',
     ['Aura Time Text Color'] = 'Colore testo durata aura',

@@ -130,12 +130,13 @@ conditions.EFFECTS = {
     desaturate = { label = 'Desaturate Icon', order = 4 },
     iconColor = { label = 'Icon Color', order = 5 },
     barColor = { label = 'Bar Color', order = 6 },
-    textColor = { label = 'Text Color', order = 7 },
-    auraTextColor = { label = 'Aura Time Text Color', order = 8 },
-    textSize = { label = 'Text Size', order = 9 },
-    textPosition = { label = 'Text Position', order = 10 },
-    textVisibility = { label = 'Show / Hide Text', order = 11 },
-    sound = { label = 'Play Sound', order = 12 },
+    barBackground = { label = 'Bar Background', order = 7 },
+    textColor = { label = 'Text Color', order = 8 },
+    auraTextColor = { label = 'Aura Time Text Color', order = 9 },
+    textSize = { label = 'Text Size', order = 10 },
+    textPosition = { label = 'Text Position', order = 11 },
+    textVisibility = { label = 'Show / Hide Text', order = 12 },
+    sound = { label = 'Play Sound', order = 13 },
 }
 
 -- Per-text effects and the property each resolves into, 'text:' (color) followed by the text id.
@@ -381,7 +382,7 @@ function conditions:TextInSlot(node, text)
 end
 
 -- While an aura item's aura is up its slot covers the icon and bar, so these only show while it is missing.
-local BASE_LOOK = { iconColor = true, barColor = true, desaturate = true }
+local BASE_LOOK = { iconColor = true, barColor = true, barBackground = true, desaturate = true }
 
 function conditions:HasBorderAreas(node)
     return node.display == 'bar' and data:ResolveBar(node).iconPosition ~= 'none'
@@ -433,7 +434,7 @@ function conditions:Support(node, rule, effectType)
     if not self.EFFECTS[effectType] then
         return nil
     end
-    if effectType == 'barColor' and node.display ~= 'bar' then
+    if (effectType == 'barColor' or effectType == 'barBackground') and node.display ~= 'bar' then
         return nil
     end
     local live = self:Live(rule)

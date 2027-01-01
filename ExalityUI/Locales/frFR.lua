@@ -867,6 +867,7 @@ EXUI:RegisterLocale('frFR', {
     ['Set Alpha'] = 'Définir l\'opacité',
     ['Desaturate Icon'] = 'Désaturer l\'icône',
     ['Icon Color'] = 'Couleur de l\'icône',
+    ['Bar Background'] = 'Fond de la barre',
     ['Bar Color'] = 'Couleur de la barre',
     ['Text Color'] = 'Couleur du texte',
     ['Aura Time Text Color'] = 'Couleur du texte de durée d\'aura',

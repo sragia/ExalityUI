@@ -867,6 +867,7 @@ EXUI:RegisterLocale('zhCN', {
     ['Set Alpha'] = '设置透明度',
     ['Desaturate Icon'] = '图标去色',
     ['Icon Color'] = '图标颜色',
+    ['Bar Background'] = '条背景',
     ['Bar Color'] = '状态条颜色',
     ['Text Color'] = '文字颜色',
     ['Aura Time Text Color'] = '光环时间文字颜色',

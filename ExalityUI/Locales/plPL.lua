@@ -567,6 +567,7 @@ EXUI:RegisterLocale('plPL', {
     ['Bar 8'] = 'Pasek 8',
     ['Bar Border'] = 'Ramka paska',
     ['Bar Border Thickness'] = 'Grubość ramki paska',
+    ['Bar Background'] = 'Tło paska',
     ['Bar Color'] = 'Kolor paska',
     ['Bar Height'] = 'Wysokość paska',
     ['Bar Icon'] = 'Ikona paska',

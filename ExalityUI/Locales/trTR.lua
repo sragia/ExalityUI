@@ -567,6 +567,7 @@ EXUI:RegisterLocale('trTR', {
     ['Bar 8'] = 'Çubuk 8',
     ['Bar Border'] = 'Çubuk kenarlığı',
     ['Bar Border Thickness'] = 'Çubuk kenarlık kalınlığı',
+    ['Bar Background'] = 'Çubuk Arka Planı',
     ['Bar Color'] = 'Çubuk rengi',
     ['Bar Height'] = 'Çubuk yüksekliği',
     ['Bar Icon'] = 'Çubuk simgesi',

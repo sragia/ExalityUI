@@ -422,7 +422,7 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
                 B:Range(id, spec('YOff', 'Y Offset', 25, { advanced = false }), -200, 200, 1),
             }
         end
-    elseif kind == 'iconColor' or kind == 'barColor' or kind == 'auraTextColor' then
+    elseif kind == 'iconColor' or kind == 'barColor' or kind == 'barBackground' or kind == 'auraTextColor' then
         first[2] = B:Color(id, spec('color', 'Color', 25))
     elseif kind == 'sound' then
         local soundFile = effect.sound and effect.sound ~= 'None' and LSM and LSM:Fetch('sound', effect.sound, true)

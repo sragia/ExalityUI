@@ -708,6 +708,7 @@ local APPLY = {
         frame.Bar:SetStatusBarColor(r, g, b, a)
         frame.BarReady:SetVertexColor(r, g, b, a)
     end,
+    barBackground = function(frame, r, g, b, a) frame.BarBackground:SetVertexColor(r, g, b, a) end,
     text = function(_, r, g, b, a, entry) entry.FontString:SetTextColor(r, g, b, a) end,
     textShown = function(_, value, entry) entry.Holder:SetAlpha(value) end,
     overlay = function(_, value, holder) holder:SetAlpha(value) end,
@@ -921,6 +922,17 @@ function element:ApplyResolved(frame, state)
             addLive(frame, 'barColor', barCurve, nil, true)
         else
             APPLY.barColor(frame, barColor.r, barColor.g, barColor.b, barColor.a)
+        end
+        if frame.plan.props.barBackground then
+            local own = look.backgroundColor
+            -- A rule's color has its own alpha, so it is not faded like the rest of a missing aura
+            local bg, bgCurve = resolve(frame, 'barBackground', result.barBackground, effectColor(placeholder > 0 and 1 or 0),
+                { r = own.r, g = own.g, b = own.b, a = own.a * placeholder }, true)
+            if bgCurve then
+                addLive(frame, 'barBackground', bgCurve, nil, true)
+            else
+                APPLY.barBackground(frame, bg.r, bg.g, bg.b, bg.a)
+            end
         end
     end
 

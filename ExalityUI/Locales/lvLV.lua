@@ -567,6 +567,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Bar 8'] = 'Josla 8',
     ['Bar Border'] = 'Joslas apmale',
     ['Bar Border Thickness'] = 'Joslas apmales biezums',
+    ['Bar Background'] = 'Joslas fons',
     ['Bar Color'] = 'Joslas krāsa',
     ['Bar Height'] = 'Joslas augstums',
     ['Bar Icon'] = 'Joslas ikona',
