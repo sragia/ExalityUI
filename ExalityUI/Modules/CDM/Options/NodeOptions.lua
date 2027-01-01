@@ -647,11 +647,6 @@ local MODE_INFO = {
 function nodeOptions:GetLayoutFields(id)
     local mode = data:GetValue(id, 'layout.mode')
     local fields = {}
-    if mode ~= 'free' then
-        append(fields, {
-            { type = 'cdm-designer', name = 'designer', groupID = id, width = 100 },
-        })
-    end
     append(fields, contentsNotice(id))
     append(fields, { section('Layout') })
     local first = { B:Dropdown(id, { path = 'layout.mode', label = 'Mode', width = 50, refresh = true }, layout.MODES) }

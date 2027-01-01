@@ -1931,9 +1931,6 @@ optionsFields.GetField = function(self, field)
         ['style-gallery'] = function()
             return EXUI:GetModule('options-style-gallery'):Create()
         end,
-        ['cdm-designer'] = function()
-            return EXUI:GetModule('cdm-designer'):Create()
-        end,
         ['cdm-item-id-input'] = function()
             local f = EXUI:GetModule('cdm-item-id-input'):Create({})
             return f

@@ -26,7 +26,7 @@ EXUI.GetChangelog = function()
                         { 'New',      'Conditions tab with "When ... then ..." rules for glow, border, alpha, desaturate, colors and texts, as far as Blizzard allows' },
                         { 'New',      'Copy Conditions between items via right-click Copy / Paste or Copy Conditions on the Conditions tab' },
                         { 'New',      'Items and equipment slots you add, such as potions and trinkets, show for every character on the profile. Spells, buffs and debuffs stay with their class and specialization. Show For changes either' },
-                        { 'New',      'Grid, Custom Lines and Aura Row layouts, with a live preview to drag, reorder and add items' },
+                        { 'New',      'Grid, Custom Lines and Aura Row layouts, with a live preview above the option tabs to drag, reorder and add items' },
                         { 'New',      'Fade In / Out and export / import of single cooldowns or whole groups. Old Cooldowns strings can be imported too' },
                         { 'New',      'Icon Color for icons and bar icons. Icon Color rules on Is Active also color a buff or debuff icon while it is up' },
                         { 'New',      'Play Sound condition effect with channel and test button' },

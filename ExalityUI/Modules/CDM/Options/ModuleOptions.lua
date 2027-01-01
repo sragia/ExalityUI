@@ -46,6 +46,15 @@ local conditions = EXUI:GetModule('cdm-conditions')
 ---@class EXUICDMPreview
 local preview = EXUI:GetModule('cdm-preview')
 
+---@class EXUICDMLayout
+local layout = EXUI:GetModule('cdm-layout')
+
+---@class EXUICDMDesigner
+local designer = EXUI:GetModule('cdm-designer')
+
+---@class EXUIOptionsController
+local optionsController = EXUI:GetModule('options-controller')
+
 local EXFrames = EXUI.EXFrames
 local L = EXUI.L
 
@@ -710,6 +719,21 @@ function cdm:GetSectionTabs(id)
     }
     tabs[#tabs + 1] = { ID = 'load', label = 'Who & Where' }
     return tabs
+end
+
+function cdm:UpdateOptionsChrome(fields)
+    local id = fields.currItemID
+    local node = data:GetNode(id)
+    if fields.innerTabs and node and node.kind == 'group' and not layout:IsFree(node)
+        and not optionsController:IsModuleOff(self) then
+        designer:ShowAbove(fields.innerTabs, id)
+    else
+        designer:Hide()
+    end
+end
+
+function cdm:TeardownOptionsChrome()
+    designer:Hide()
 end
 
 local function emptyFields()

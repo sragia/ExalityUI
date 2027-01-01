@@ -30,7 +30,7 @@ local resourceDisplay = EXUI:GetModule('cdm-resource-display')
 ---@class EXUICDMDesigner
 local designer = EXUI:GetModule('cdm-designer')
 
--- Miniature of a group's layout (not shown for free groups): click a child to open it, drag to reorder, "+" to add one.
+-- Miniature of a group's layout above its option tabs (not shown for free groups): click a child to open it, drag to reorder, "+" to add one.
 -- In Custom Lines mode, dropping above or below every line starts a new one.
 
 local PADDING = 10
@@ -38,6 +38,12 @@ local ADD_SIZE = 24
 local MIN_HEIGHT = 70
 local GROUP_TILE = 36
 local NEW_LINE_MARGIN = 6
+-- Room above and below the lines to aim at when dropping onto a new one
+local NEW_LINE_SPACE = 20
+-- Part of the options page the preview may take, bigger layouts are scaled down
+local MAX_PAGE_SHARE = 0.4
+local PAGE_INSET = 5
+local TABS_GAP = 12
 
 local bindDrag
 
@@ -571,12 +577,10 @@ local function styleGroupTile(self, tile, id, node, depth)
     return width + padX * 2, height + padY * 2
 end
 
--- Lays out one group's children in container; returns width, height, largest row size and the settings.
+-- Lays out one group's children in container; returns width, height and the settings.
 function renderChildren(self, container, groupID, depth)
     local settings = settingsFor(data:GetNode(groupID))
-    local horizontal = settings.direction == 'horizontal'
     local cells = {}
-    local rowSize = 0
     local ownIndex, ownLine
     for _, child in ipairs(data:GetContents(groupID)) do
         if child.id == self.dragging then
@@ -592,7 +596,6 @@ function renderChildren(self, container, groupID, depth)
             else
                 width, height = styleTile(tile, child.node, tileSize(child.node))
             end
-            rowSize = math.max(rowSize, horizontal and height or width)
             self.childTiles[#self.childTiles + 1] = tile
             cells[#cells + 1] = { frame = tile, width = width, height = height, line = child.node.line }
         end
@@ -622,7 +625,7 @@ function renderChildren(self, container, groupID, depth)
     if #cells > 0 then
         width, height = layout:Arrange(container, cells, settings)
     end
-    return width, height, rowSize, settings
+    return width, height, settings
 end
 
 ------------------------------------------------------------
@@ -640,6 +643,8 @@ local function configure(frame)
     local side = PADDING * 2 + ADD_SIZE
     frame.Canvas:SetPoint('TOPLEFT', side, -PADDING)
     frame.Canvas:SetPoint('BOTTOMRIGHT', -side, PADDING)
+    -- The height is fixed while dragging, a big item on a new line must not cover the tabs
+    frame.Canvas:SetClipsChildren(true)
     frame.Inner = CreateFrame('Frame', nil, frame.Canvas)
     frame.Inner:SetPoint('CENTER')
     frame.tiles = {}
@@ -675,7 +680,6 @@ local function configure(frame)
     frame.EmptyText:SetPoint('RIGHT', frame.Canvas, 'RIGHT')
 
     frame.Refresh = function(self)
-        self.groupID = self.optionData and self.optionData.groupID
         wipe(self.childTiles)
         self.used = 0
         self.Placeholder:Hide()
@@ -684,17 +688,19 @@ local function configure(frame)
         self.EmptyText:SetText(empty and L['This group is empty. Click + to add items.'] or '')
         self.EmptyText:SetShown(empty)
         if group and self.frameWidth then
-            local width, height, rowSize, settings = renderChildren(self, self.Inner, self.groupID, 1)
+            local width, height, settings = renderChildren(self, self.Inner, self.groupID, 1)
             width, height = math.max(1, width), math.max(1, height)
             self.Inner:SetSize(width, height)
             local available = math.max(1, self.frameWidth - (PADDING * 2 + ADD_SIZE) * 2)
-            local scale = self.dragging and self.dragScale or math.min(1, available / width)
+            local spare = settings.mode == 'custom' and settings.direction == 'horizontal' and NEW_LINE_SPACE or 0
+            local extra = (spare + PADDING) * 2
+            local availableHeight = math.max(1, self.maxHeight - extra)
+            local scale = self.dragging and self.dragScale
+                or math.min(1, available / width, availableHeight / height)
             self.dragScale = scale
             self.Inner:SetScale(scale)
-            -- One empty row of room above and below, so dropping onto a new line is easy to aim.
-            local spare = rowSize > 0 and (rowSize + settings.spacingY) * scale or 0
             if not self.dragging then
-                self:SetHeight(math.max(MIN_HEIGHT, (height * scale + spare * 2) + PADDING * 2))
+                self:SetHeight(math.max(MIN_HEIGHT, height * scale + extra))
             end
         end
         -- Only leftover tiles are hidden; the dragged one stays (hiding it would end the drag).
@@ -728,16 +734,28 @@ local function configure(frame)
         end
     end
 
-    frame.SetOptionData = function(self, option)
-        self.optionData = option
+    frame.SetGroup = function(self, groupID)
+        if groupID ~= self.groupID then
+            self:CancelDrag()
+            self.groupID = groupID
+        end
         self:Refresh()
     end
 
-    frame.SetFrameWidth = function(self, width)
-        self.frameWidth = width
-        self:SetWidth(width)
+    frame.SetPageSize = function(self, width, height)
+        self.frameWidth = width - PAGE_INSET * 2
+        self.maxHeight = height * MAX_PAGE_SHARE
+        self:SetWidth(self.frameWidth)
         self:Refresh()
     end
+
+    -- Follows the page when the options window is resized
+    frame.Page = CreateFrame('Frame', nil, frame)
+    frame.Page:SetScript('OnSizeChanged', function(_, width, height)
+        if designer.tabs then
+            frame:SetPageSize(width, height)
+        end
+    end)
 
     frame:SetScript('OnHide', function(self)
         self:CancelDrag()
@@ -785,7 +803,6 @@ local function configure(frame)
         self:Refresh()
     end
 
-    frame.configured = true
 end
 
 -- The click that can follow a drag is swallowed once; the next mouse down clears the flag.
@@ -839,38 +856,51 @@ function bindDrag(frame, tile)
     end)
 end
 
--- Layout settings only rebuild the real frames, so open previews follow every rebuild.
+-- Layout settings only rebuild the real frames, so an open preview follows every rebuild.
 function designer:RefreshShown()
-    if not self.pool then
+    local frame = self.frame
+    if not frame or not frame:IsVisible() or frame.dragging then
         return
     end
-    local resized = false
-    for frame in self.pool:EnumerateActive() do
-        if frame:IsVisible() and not frame.dragging then
-            local height = frame:GetHeight()
-            frame:Refresh()
-            resized = resized or frame:GetHeight() ~= height
-        end
-    end
-    -- Fields below are placed from the old height, so they need one relayout when it changes.
-    if resized then
+    local height = frame:GetHeight()
+    frame:Refresh()
+    -- The page below gets a new height, so its scrolling needs one relayout.
+    if frame:GetHeight() ~= height then
         optionsFields:LayoutMountedFields()
     end
 end
 
-function designer:Create()
-    if not self.pool then
-        self.pool = CreateFramePool('Frame', UIParent)
-    end
-    local frame = self.pool:Acquire()
-    if not frame.configured then
+--- Shows the preview of a group at the top of the page, with the option tabs below it.
+function designer:ShowAbove(tabs, groupID)
+    local frame = self.frame
+    if not frame then
+        frame = CreateFrame('Frame', nil, UIParent)
         configure(frame)
+        self.frame = frame
     end
-    frame.frameWidth = nil
-    frame.dragging = nil
-    frame.Destroy = function(selfFrame)
-        designer.pool:Release(selfFrame)
+    if self.tabs ~= tabs then
+        self.tabs = tabs
+        local page = tabs:GetParent()
+        frame:SetParent(page)
+        frame:ClearAllPoints()
+        frame:SetPoint('TOPLEFT', PAGE_INSET, -PAGE_INSET)
+        frame.Page:ClearAllPoints()
+        frame.Page:SetAllPoints(page)
+        tabs:SetPoint('TOPLEFT', frame, 'BOTTOMLEFT', 0, -TABS_GAP)
+        frame:Show()
+        frame:SetPageSize(page:GetSize())
     end
-    frame:Show()
-    return frame
+    frame:SetGroup(groupID)
+end
+
+function designer:Hide()
+    local tabs = self.tabs
+    if not tabs then
+        return
+    end
+    self.tabs = nil
+    self.frame:Hide()
+    self.frame:SetParent(UIParent)
+    self.frame.Page:ClearAllPoints()
+    tabs:SetPoint('TOPLEFT', tabs:GetParent(), 'TOPLEFT', PAGE_INSET, -PAGE_INSET)
 end
