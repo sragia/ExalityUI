@@ -422,6 +422,21 @@ local function OwnMark()
     return mark and mark:IsShown() and mark or nil
 end
 
+test('marks over a control stand on the line of the letters', function()
+    Open('Unit Frames', 'player', 'sizeposition')
+    main.characterToggle:SetValue('value', true)
+    Field('sizeWidth'):SetValue('value', Width() + 40)
+    local field = Field('sizeWidth')
+    local _, labelY = field.label:GetCenter()
+    local _, resetY = field.exuiMark:GetCenter()
+    local _, ownY = field.exuiOwnMark:GetCenter()
+    local resetBottom, ownBottom = resetY - 11 * 20 / 48, ownY - 11 * 24 / 48
+    assertTrue(math.abs(resetBottom - ownBottom) < 0.01)
+    assertTrue(math.abs(labelY - resetBottom - 3.4) < 0.01)
+    OwnMark():GetScript('OnClick')(OwnMark(), 'LeftButton')
+    main.characterToggle:SetValue('value', false)
+end)
+
 test('the mark of the character shows up and puts the profile value back', function()
     Open('Unit Frames', 'player', 'sizeposition')
     local before = Width()
