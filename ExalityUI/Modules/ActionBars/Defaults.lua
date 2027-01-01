@@ -7,7 +7,7 @@ local definitions = EXUI:GetModule('action-bars-definitions')
 ---@class EXUIActionBarsDefaults
 local defaults = EXUI:GetModule('action-bars-defaults')
 
-defaults.SCHEMA_VERSION = 5
+defaults.SCHEMA_VERSION = 6
 defaults._barTemplates = {}
 
 local function textDefaults(overrides)
@@ -226,6 +226,35 @@ local function mergeTextBlocks(target, template)
     end
 end
 
+---Before version 6 the position was the one of the frame of Blizzard, which is much bigger than the button. Keeps the
+---button where it was. Without the artwork it was in the top left corner, bars centered on the screen are centered now.
+local function migrateExtraPosition(db)
+    local bar = db.bars and db.bars.extra
+    if not bar or not bar.yOffset then
+        return
+    end
+    local point = bar.anchorPoint or 'BOTTOM'
+    if point == 'BOTTOM' and (bar.relativeAnchor or point) == 'BOTTOM' and (bar.xOffset or 0) == 0 and bar.yOffset == 160 then
+        -- Never moved
+        bar.yOffset = definitions:Get('extra').defaultAnchor.y
+        return
+    end
+    local source = bar.useGlobalSize ~= false and db.global or bar
+    local width, height = source.width or defaults.GLOBAL.width, source.height or defaults.GLOBAL.height
+    local frameWidth, frameHeight = bar.showBlizzardArtwork and 256 or 250, 120
+    local x, y = 0, frameHeight / 2 - 64
+    if not bar.showBlizzardArtwork then
+        local buttonFrame = math.max(width, height) + 8
+        x, y = (buttonFrame - frameWidth) / 2, (frameHeight - buttonFrame) / 2
+    end
+    local sideX = point:find('LEFT') and -0.5 or point:find('RIGHT') and 0.5 or 0
+    local sideY = point:find('BOTTOM') and -0.5 or point:find('TOP') and 0.5 or 0
+    if sideX ~= 0 or (bar.xOffset or 0) ~= 0 then
+        bar.xOffset = (bar.xOffset or 0) + x + sideX * (width - frameWidth)
+    end
+    bar.yOffset = bar.yOffset + y + sideY * (height - frameHeight)
+end
+
 defaults.MergeIntoDB = function(self, db)
     if db.__exuiDefaultsVersion == self.SCHEMA_VERSION then
         return db
@@ -233,6 +262,10 @@ defaults.MergeIntoDB = function(self, db)
 
     if db.enable == nil then
         db.enable = false
+    end
+
+    if (db.__exuiDefaultsVersion or 0) < 6 then
+        migrateExtraPosition(db)
     end
 
     if not db.global then

@@ -25,6 +25,60 @@ extraAbilities.refreshScheduled = false
 ---@type boolean|nil desired anchor shown state deferred until combat ends
 extraAbilities.pendingShown = nil
 
+local ARTWORK_WIDTH, ARTWORK_HEIGHT = 256, 128
+local BUTTON_GAP = 4
+
+---Blizzard overlaps the frames next to each other for the artwork around the buttons.
+local function getOverlap()
+    return -(ExtraAbilityContainer.spacing or 0)
+end
+
+---@return number frameWidth
+---@return number frameHeight
+local function getFrameSize(config, buttonsWidth)
+    local width = buttonsWidth + getOverlap() + BUTTON_GAP
+    if config.showBlizzardArtwork then
+        return math.max(ARTWORK_WIDTH, width), math.max(ARTWORK_HEIGHT, config.height)
+    end
+    return width, config.height
+end
+
+local function getZoneButtons()
+    local buttons = {}
+    for _, child in ipairs({ ZoneAbilityFrame.SpellButtonContainer:GetChildren() }) do
+        if child:IsShown() then
+            table.insert(buttons, child)
+        end
+    end
+    return buttons
+end
+
+local function getButtonsWidth(frame, config)
+    local count = frame == ZoneAbilityFrame and math.max(#getZoneButtons(), 1) or 1
+    return count * config.width + (count - 1) * (ZoneAbilityFrame and ZoneAbilityFrame.SpellButtonContainer.spacing or 0)
+end
+
+---The area of the buttons, without the room around them in the frames of Blizzard.
+---@return number width
+---@return number insetX how far the frames reach over the buttons on the left
+---@return number insetY the same at the top
+local function getButtonArea(config)
+    local width, insetX, insetRight = 0, nil, nil
+    for i, entry in ipairs(ExtraAbilityContainer.frames or {}) do
+        local buttonsWidth = getButtonsWidth(entry.frame, config)
+        local frameWidth = getFrameSize(config, buttonsWidth)
+        insetRight = (frameWidth - buttonsWidth) / 2
+        insetX = insetX or insetRight
+        width = width + frameWidth - (i > 1 and getOverlap() or 0)
+    end
+    local emptyWidth, frameHeight = getFrameSize(config, config.width)
+    local insetY = (frameHeight - config.height) / 2
+    if not insetX then
+        return config.width, (emptyWidth - config.width) / 2, insetY
+    end
+    return width - insetX - insetRight, insetX, insetY
+end
+
 local function canModifyExtraFrames()
     return not InCombatLockdown()
 end
@@ -160,7 +214,8 @@ extraAbilities.ApplyPending = function(self)
 end
 
 extraAbilities.ApplyLayout = function(self)
-    if not ExtraAbilityContainer or not self.anchorFrame then
+    local config = self.cachedConfig
+    if not ExtraAbilityContainer or not self.anchorFrame or not config then
         return
     end
     if InCombatLockdown() then
@@ -171,32 +226,22 @@ extraAbilities.ApplyLayout = function(self)
     self.applyingLayout = true
     self:ClearManagedContainer()
 
+    -- The container keeps the size Blizzard gives it and puts its frames in the top left corner
+    local width, insetX, insetY = getButtonArea(config)
+    EXUI:SetSize(self.anchorFrame, width, config.height)
+
     ExtraAbilityContainer:SetParent(self.anchorFrame)
     ExtraAbilityContainer:SetToplevel(false)
     if ExtraAbilityContainer.ClearAllPointsBase then
         ExtraAbilityContainer:ClearAllPointsBase()
-        ExtraAbilityContainer:SetPointBase('CENTER', self.anchorFrame, 'CENTER', 0, 0)
+        ExtraAbilityContainer:SetPointBase('TOPLEFT', self.anchorFrame, 'TOPLEFT', -insetX, insetY)
     else
         ExtraAbilityContainer:ClearAllPoints()
-        ExtraAbilityContainer:SetPoint('CENTER', self.anchorFrame, 'CENTER', 0, 0)
-    end
-
-    local config = self.cachedConfig
-    if config and ExtraAbilityContainer.SetMinimumWidth then
-        ExtraAbilityContainer:SetMinimumWidth(1)
-        if ExtraAbilityContainer.ClearFixedSize then
-            ExtraAbilityContainer:ClearFixedSize()
-        end
+        ExtraAbilityContainer:SetPoint('TOPLEFT', self.anchorFrame, 'TOPLEFT', -insetX, insetY)
     end
 
     if ExtraAbilityContainer.Layout then
         ExtraAbilityContainer:Layout()
-    end
-
-    if self.anchorFrame and ExtraAbilityContainer then
-        local width = math.max(ExtraAbilityContainer:GetWidth() or 1, 1)
-        local height = math.max(ExtraAbilityContainer:GetHeight() or 1, 1)
-        self.anchorFrame:SetSize(width, height)
     end
 
     self:ConfigureClickThrough()
@@ -220,11 +265,13 @@ extraAbilities.StyleZoneAbilityFrame = function(self, config)
         end
     end
 
-    local buttonSize = math.max(config.width, config.height)
-    if config.showBlizzardArtwork then
-        ZoneAbilityFrame:SetSize(256, 128)
-    else
-        ZoneAbilityFrame:SetSize(buttonSize + 8, buttonSize + 8)
+    local buttonsWidth = getButtonsWidth(ZoneAbilityFrame, config)
+    local width, height = getFrameSize(config, buttonsWidth)
+    ZoneAbilityFrame:SetSize(width, height)
+    if ZoneAbilityFrame.SpellButtonContainer then
+        -- Its height is fixed too, with the buttons in the top left corner
+        ZoneAbilityFrame.SpellButtonContainer:ClearAllPoints()
+        ZoneAbilityFrame.SpellButtonContainer:SetPoint('TOPLEFT', (width - buttonsWidth) / 2, (config.height - height) / 2)
     end
 end
 
@@ -240,12 +287,7 @@ extraAbilities.StyleExtraActionFrame = function(self, config)
 
     barStyle:StyleBlizzardAbilityButton(button, 'extra', config)
 
-    local buttonSize = math.max(config.width, config.height)
-    if config.showBlizzardArtwork then
-        ExtraActionBarFrame:SetSize(256, 128)
-    else
-        ExtraActionBarFrame:SetSize(buttonSize + 8, buttonSize + 8)
-    end
+    ExtraActionBarFrame:SetSize(getFrameSize(config, config.width))
 end
 
 extraAbilities.ApplyStyle = function(self, config)
@@ -371,7 +413,7 @@ extraAbilities.Apply = function(self, db)
         point = 'BOTTOM',
         relativePoint = 'BOTTOM',
         x = 0,
-        y = 160,
+        y = 280,
     })
 
     self:ApplyStyle(config)

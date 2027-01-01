@@ -186,6 +186,8 @@ EXUI.GetChangelog = function()
                     changes = {
                         { 'New',      'Marching Ants and Pandemic glow types' },
                         { 'Improved', 'Spell picker (Ctrl + Right Click) lists spells that are not on any bar at the top' },
+                        { 'Improved', 'The Edit Mode box of Extra Abilities is only as big as its buttons, which makes it easy to center' },
+                        { 'Fixed',    'Extra Abilities buttons overlapping when two of them are up' },
                         { 'Fixed',    'Lua errors on buttons with charges during combat on 12.2' },
                         { 'Fixed',    'Queue status eye overlapping the micro menu on 12.2' },
                     },
