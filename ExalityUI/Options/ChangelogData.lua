@@ -254,6 +254,8 @@ EXUI.GetChangelog = function()
                         { 'Fixed',    'General: UI Scale being set to 1 on new characters and profiles' },
                         { 'Fixed',    "Bags: \"AddOn 'ExalityUI' tried to call the protected function\" errors in combat while the housing decor bag tip is shown" },
                         { 'Fixed',    'Bags: window closing and clearing the search when swapping bags' },
+                        { 'New',      'Skins: "ExalityUI Rounded" bar style for BigWigs, with rounded bars and a separate rounded icon. Pick it in the BigWigs bar settings' },
+                        { 'Fixed',    'Skins: BigWigs bars keeping our border after switching to another bar style' },
                         { 'Removed',  'General: Paper Doll Improvements option. Use the Character Frame in Custom Windows instead' },
                     },
                 },

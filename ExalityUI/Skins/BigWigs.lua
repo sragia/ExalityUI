@@ -4,9 +4,13 @@ local EXUI = select(2, ...)
 ---@class EXUISkinsBigWigs
 local bigWigs = EXUI:GetModule('big-wigs')
 
+---@class EXUIStyles
+local styles = EXUI:GetModule('styles')
+
 bigWigs.skinApplied = false
 
 local BORDER_THICKNESS = 1
+local ROUNDED_STYLE = 'round-4'
 
 ---Inset fill/icon inside the PP border. Top/sides inset; bottom stays flush (bottom border is outward).
 local function ApplyBarInsets(bar)
@@ -77,11 +81,11 @@ bigWigs.Init = function(self)
 end
 
 bigWigs.ApplyStyle = function(self, bar)
-    if (not bar.EXUI) then
-        bar.EXUI = {}
-
+    bar.EXUI = bar.EXUI or {}
+    if (not bar.EXUI.Border) then
         bar.EXUI.Border = EXUI:AddPixelPerfectBorder(bar, BORDER_THICKNESS, { layer = 'OVERLAY', register = false })
     end
+    bar.EXUI.Border:Show()
     bar.EXUI.Border:SetBorderColor(0, 0, 0, 1)
     bar.EXUI.Border:SetBorderThickness(BORDER_THICKNESS)
     ApplyBarInsets(bar)
@@ -90,8 +94,61 @@ bigWigs.ApplyStyle = function(self, bar)
     bar.candyBarDuration:SetPoint('RIGHT', bar.candyBarBar, 'RIGHT', -5, 0)
 end
 
-bigWigs.Stopped = function(self, bar)
-    -- Maybe something here later?
+bigWigs.BarStopped = function(self, bar)
+    bar.EXUI.Border:Hide()
+end
+
+---Sliced art keeps its corner size on wide bars, icons stretch it whole like the other icon masks.
+local function CreateRoundedArt(parent, region, sliced)
+    local maskTexture, borderTexture, margins = styles:GetArt(ROUNDED_STYLE)
+
+    local mask = parent:CreateMaskTexture()
+    mask:SetTexture(maskTexture, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
+    mask:SetAllPoints(region)
+
+    -- Lowest OVERLAY sublevel stays under the bar's texts
+    local border = parent:CreateTexture(nil, 'OVERLAY', nil, -8)
+    border:SetTexture(borderTexture)
+    border:SetAllPoints(region)
+    border:SetVertexColor(0, 0, 0, 1)
+
+    if (sliced) then
+        styles:ApplySlices(mask, margins)
+        styles:ApplySlices(border, margins)
+    end
+
+    return { Mask = mask, Border = border }
+end
+
+bigWigs.ApplyRoundedStyle = function(self, bar)
+    local statusbar = bar.candyBarBar
+    local icon = bar.candyBarIconFrame
+
+    bar.EXUI = bar.EXUI or {}
+    if (not bar.EXUI.Rounded) then
+        bar.EXUI.Rounded = {
+            Bar = CreateRoundedArt(statusbar, statusbar, true),
+            Icon = CreateRoundedArt(bar, icon, false),
+        }
+    end
+
+    local rounded = bar.EXUI.Rounded
+    statusbar:GetStatusBarTexture():AddMaskTexture(rounded.Bar.Mask)
+    bar.candyBarBackground:AddMaskTexture(rounded.Bar.Mask)
+    rounded.Bar.Border:Show()
+
+    icon:AddMaskTexture(rounded.Icon.Mask)
+    rounded.Icon.Border:SetShown(bar:IsIconVisible())
+end
+
+bigWigs.RoundedBarStopped = function(self, bar)
+    local rounded = bar.EXUI.Rounded
+    bar.candyBarBar:GetStatusBarTexture():RemoveMaskTexture(rounded.Bar.Mask)
+    bar.candyBarBackground:RemoveMaskTexture(rounded.Bar.Mask)
+    rounded.Bar.Border:Hide()
+
+    bar.candyBarIconFrame:RemoveMaskTexture(rounded.Icon.Mask)
+    rounded.Icon.Border:Hide()
 end
 
 bigWigs.InstallSkin = function(self)
@@ -104,8 +161,24 @@ bigWigs.InstallSkin = function(self)
             barSpacing = 1,
             barHeight = 16,
             ApplyStyle = function(bar) self:ApplyStyle(bar) end,
-            Stopped = function(bar) self:Stopped(bar) end,
+            BarStopped = function(bar) self:BarStopped(bar) end,
             GetStyleName = function() return 'ExalityUI' end,
+        })
+        BigWigsAPI:RegisterBarStyle('ExalityUI Rounded', {
+            apiVersion = 1,
+            version = 1,
+            barDecorationEnabled = true,
+            barSpacing = 3,
+            barHeight = 18,
+            detachedIcon = true,
+            iconOffset = 3,
+            textOffsetX = 3,
+            timeOffsetX = -3,
+            spellIndicatorsOffset = 5,
+            barBackground = { 0, 0, 0, 0.7 },
+            ApplyStyle = function(bar) self:ApplyRoundedStyle(bar) end,
+            BarStopped = function(bar) self:RoundedBarStopped(bar) end,
+            GetStyleName = function() return 'ExalityUI Rounded' end,
         })
     end
 end
