@@ -2923,6 +2923,11 @@ local function SetListMenuRowIcon(texture, icon)
         return
     end
     texture:Show()
+    if (type(icon) == 'table') then
+        texture:SetTexture(icon.texture)
+        texture:SetTexCoord(unpack(icon.texCoord))
+        return
+    end
     if (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(icon)) then
         texture:SetAtlas(icon)
     else

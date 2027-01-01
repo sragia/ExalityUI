@@ -56,3 +56,57 @@ test('icons in texts show only the icon', function()
     assertEquals('|TInterface/Addons/ExalityUI/Assets/Images/Icons/icons.png:16:16:0:0:640:560:256:304:16:64|t',
         icons:GetInline('reset', 16))
 end)
+
+test('the minimap drawer shows the mail icon', function()
+    local minimap = EXUI:GetModule('minimap')
+    local buttons = CopyTable(minimap.Data:GetDB().blizzButtons)
+    buttons.mail = 'drawer'
+    minimap.Data:SetValue('blizzButtons', buttons)
+    local texture, texCoord = icons:GetBody('mail')
+    local entry
+    for _, candidate in ipairs(minimap:GetDrawerMenuEntries()) do
+        if type(candidate.icon) == 'table' then
+            entry = candidate
+        end
+    end
+    assertNotNil(entry)
+    minimap:OpenDrawerMenu(UIParent)
+    local found
+    local frame = EnumerateFrames()
+    while frame do
+        local icon = rawget(frame, 'icon')
+        if type(icon) == 'table' and icon.GetTexCoord and frame:IsVisible() then
+            local left, top, _, bottom, right = icon:GetTexCoord()
+            if math.abs(left - texCoord[1]) + math.abs(right - texCoord[2]) + math.abs(top - texCoord[3])
+                + math.abs(bottom - texCoord[4]) < 0.001 then
+                found = icon
+            end
+        end
+        frame = EnumerateFrames(frame)
+    end
+    assertNotNil(found)
+    assertEquals(texture, entry.icon.texture)
+    minimap:CloseDrawerMenu()
+end)
+
+test('collapse buttons of the objective tracker show one icon', function()
+    local button = EXUI:GetModule('objective-tracker-display'):CreateMinimizeButton(UIParent)
+    for _, name in ipairs({ 'minus', 'plus' }) do
+        local icon = name == 'minus' and button.iconMinus or button.iconPlus
+        local left, top, _, _, right = icon:GetTexCoord()
+        local expected = icons:Get(name, 10).texCoord
+        Near(expected[1], left)
+        Near(expected[2], right)
+        Near(expected[3], top)
+    end
+end)
+
+test('the search icon of the options stays at its place', function()
+    EXUI:GetModule('options-main'):Show()
+    Mecha.AdvanceTime(0.5)
+    local panel = EXUI:GetModule('options-search-panel')
+    panel:SetCompact(false)
+    local center = panel.icon:GetCenter()
+    Near(7 + 8, center - panel.holder:GetLeft())
+    EXUI:GetModule('options-main').window:Hide()
+end)
