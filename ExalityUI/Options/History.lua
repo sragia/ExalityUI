@@ -790,11 +790,21 @@ end
 
 local MARK_SIZE = 11
 local MARK_GAP = 9
+-- From the middle of a label down to the bottom of its letters
+local LABEL_BASELINE = 3.4
+local LABEL_BESIDE = {
+    ['toggle'] = true,
+    ['checkbox'] = true,
+    ['tri-state-checkbox'] = true,
+    ['color-picker'] = true,
+    ['gradient-picker'] = true,
+}
 
 local MARKS = {
     {
         key = 'exuiMark',
         icon = 'reset',
+        bottom = MARK_SIZE * 20 / 48,
         color = EXFrames.Theme.accentLight,
         isShown = isChanged,
         getText = function(entry)
@@ -809,6 +819,7 @@ local MARKS = {
     {
         key = 'exuiOwnMark',
         icon = 'character',
+        bottom = MARK_SIZE * 24 / 48,
         color = { 0.45, 0.78, 1, 1 },
         isShown = isOwn,
         getText = function(entry)
@@ -840,14 +851,18 @@ local function placeMarks(field)
         width = math.min(width, field:GetWidth() - (label:GetLeft() or 0) + (field:GetLeft() or 0)
             - (MARK_SIZE + MARK_GAP) * #shown)
     end
+    -- Over a control, marks stand on the line of the letters to keep the same distance to it
+    local isBeside = LABEL_BESIDE[shown[1].entry.node.type]
     for i, button in ipairs(shown) do
-        button:SetPoint('LEFT', label, 'LEFT', math.max(0, width) + MARK_GAP + (i - 1) * (MARK_SIZE + MARK_GAP), 0)
+        button:SetPoint('LEFT', label, 'LEFT', math.max(0, width) + MARK_GAP + (i - 1) * (MARK_SIZE + MARK_GAP),
+            isBeside and 0 or button.bottom - LABEL_BASELINE)
     end
 end
 
 local function createMark(field, mark)
     local button = CreateFrame('Button', nil, field)
     button:SetSize(MARK_SIZE, MARK_SIZE)
+    button.bottom = mark.bottom
     button:SetHitRectInsets(-4, -4, -4, -4)
     local icon = button:CreateTexture(nil, 'OVERLAY')
     icons:Set(icon, mark.icon, MARK_SIZE)
