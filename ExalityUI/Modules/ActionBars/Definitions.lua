@@ -135,7 +135,7 @@ definitions.BARS = {
         numButtons = 1,
         commandPrefix = 'EXTRAACTIONBUTTON',
         defaultEnabled = true,
-        defaultAnchor = { point = 'BOTTOM', relativePoint = 'BOTTOM', x = 0, y = 160 },
+        defaultAnchor = { point = 'BOTTOM', relativePoint = 'BOTTOM', x = 0, y = 280 },
     },
     vehicleLeave = {
         id = 'vehicleLeave',

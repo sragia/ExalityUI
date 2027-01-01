@@ -378,7 +378,7 @@ local function saveActionBars(choices, context, pieces)
         bar.useGlobalSize = true
         bar.buttonsPerRow = bar.numButtons
         bar.paddingX, bar.paddingY = gap, gap
-        -- The frame of the extra abilities is larger than its buttons, which are in its middle.
+        -- The room for the extra abilities is larger than one button, which goes in its middle.
         local point = barId == 'extra' and 'CENTER' or 'BOTTOM'
         bar.anchorPoint, bar.relativeAnchor = point, point
         bar.xOffset, bar.yOffset = layout:GetOffsets(piece, context, point)
