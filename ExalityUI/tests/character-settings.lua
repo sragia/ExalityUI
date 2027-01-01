@@ -287,6 +287,37 @@ test('things without a place go back to the one in the profile', function()
     Back()
 end)
 
+test('a loop that only appears while sorting out another one is solved too', function()
+    Fresh('Loops', { nodes = { X = {}, A = { parentID = 'X' }, B = { parentID = 'A' } } })
+    scope:SetEnabled(true)
+    local nodes = data:GetData().nodes
+    nodes.A.parentID, nodes.B.parentID, nodes.X.parentID = 'B', nil, 'B'
+    OnOtherCharacter(function(profile)
+        profile.nodes.B.parentID = 'A'
+    end)
+    for key in pairs(data:GetData().nodes) do
+        local id, steps = key, 0
+        while id do
+            id, steps = data:GetData().nodes[id].parentID, steps + 1
+            assert(steps < 10, 'loop')
+        end
+    end
+    Back()
+end)
+
+test('something moved to this character does not stay behind in a deleted group', function()
+    Fresh('Behind', { nodes = { g = { kind = 'group' }, a = { parentID = 'g', x = 1 } } })
+    scope:SetEnabled(true)
+    data:GetData().nodes.own = { kind = 'group' }
+    scope:SetEnabled(false)
+    data:GetData().nodes.a.parentID = 'own'
+    data:GetData().nodes.g = nil
+    assertNil(next(Shared().nodes))
+    Reload()
+    assertEquals('own', data:GetData().nodes.a.parentID)
+    Back()
+end)
+
 test('profiles written without IDs keep the changes', function()
     Fresh('NoID', { bar = { width = 100 } })
     scope:SetEnabled(true)
