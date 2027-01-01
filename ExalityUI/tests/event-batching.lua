@@ -218,7 +218,7 @@ test('buttons that cannot be seen are skipped, and a faded bar catches up when i
 end)
 
 test('bars catch up through their own alpha changes', function()
-    local _, bar = next(barMod.instances)
+    local bar = barMod:Create('bar8', EXUI:GetModule('action-bars'):EnsureDB())
     assertNotNil(bar)
     local updateBar, updated = batch.UpdateBar, nil
     batch.UpdateBar = function(_, frame)
@@ -226,6 +226,7 @@ test('bars catch up through their own alpha changes', function()
     end
     bar:SetAlpha(bar:GetAlpha())
     batch.UpdateBar = updateBar
+    barMod:Destroy('bar8')
     assertEquals(bar, updated)
 end)
 
